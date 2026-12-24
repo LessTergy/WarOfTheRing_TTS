@@ -26,7 +26,7 @@
 
 | Где | Что учитывать при изменениях |
 | --- | --- |
-| [Корень сохранения](../mod/src/WarOfTheRing.json) | `Save.SaveName` равен `WarOfTheRing` в EN и `Война Кольца RUS + All DLC` в RU. Два пути в `ObjectPaths` ведут к другим справочникам. У обеих версий в `Save.GameMode` уже есть искажённая строка `Р’Рѕ…`. Проверять отдельно от названия сохранения. |
+| [Корень сохранения](../mod/src/WarOfTheRing.json) | `Save.SaveName` равен `WarOfTheRing` в EN и `Война Кольца RUS + All DLC` в RU. Два пути в `ObjectPaths` ведут к другим справочникам. В обеих версиях искажение `Р’Рѕ…` уже есть в `Save.GameMode`. На [снимке TTS от 24.12.2026](tts-baseline.md#карточка-сохранения-ru) оно видно в поле `Game Name`, а заголовок `SaveName` отображается корректно. |
 | [Колоды и объекты](../mod/src/WarOfTheRing/) | Различаются `FaceURL`, `ImageURL`, `ImageSecondaryURL` и `PDFUrl`. В [deck_order_updater.py](../tool/python/deck_order_updater.py#L99) также различается адрес, по которому утилита отбирает данные. |
 | [Карта](../mod/src/WarOfTheRing/Map.034932.json) и Woodland Realm | У карты отличаются масштаб и смещение по Z. Подвинуты поселение, маркер контроля и начальные позиции эльфов в [ArmySpawnController](../mod/src/includes/ArmySpawnController.ttslua). Их связь с русской картой отражена в коммите `0fe325f`. |
 | [The Fate of Erebor](../mod/src/includes/FateOfEreborExpansionController.ttslua) и [Kings](../mod/src/includes/KingsExpansionController.ttslua) | Проверять размеры и позиции накладок, Эребор, Железные холмы, укрепление Дейла и Хельмову Падь. Координаты менялись в `e2222a3` и `6894160`. Разница затрагивает и Lua, и JSON. |
