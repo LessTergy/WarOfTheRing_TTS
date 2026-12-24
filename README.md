@@ -3,11 +3,20 @@
 This project is a community-contributed open source mod for
 [Tabletop Simulator][1], emulating some features and game play of
 [War of the Ring][2].
-It is periodically updated to the [Steam Workshop][3].
+The [Russian edition on Steam Workshop][3] is based on
+[War of the Ring 2E by DevKev][5]. The `master` branch contains the English
+game materials. The `lang-ru` branch includes Russian assets and placement
+adjustments for the localized map.
+
+The [Star Wars: Legion mod for Tabletop Simulator][4] inspired this project's
+build workflow. We keep Lua scripts, XML layouts, and game objects in separate
+files and assemble them into a single Tabletop Simulator save.
 
 [1]: https://store.steampowered.com/app/286160/Tabletop_Simulator/
 [2]: https://boardgamegeek.com/boardgame/115746/war-of-the-ring-second-edition
 [3]: https://steamcommunity.com/sharedfiles/filedetails/?id=3174790136
+[4]: https://github.com/swlegion/tts
+[5]: https://steamcommunity.com/sharedfiles/filedetails/?id=1831369203
 
 
 ## Contributing
