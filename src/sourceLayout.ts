@@ -1,11 +1,7 @@
-import {
-    ExpandedObjectState,
-    ExpandedSaveState,
-    SplitObjectState,
-    SplitSaveState,
-} from "@matanlurey/tts-expander";
+import { SplitObjectState, SplitSaveState } from "@matanlurey/tts-expander";
 import fs from "fs-extra";
 import path from "path";
+import { objectFolder, readObjectTree } from "./objectTree";
 
 type Node = SplitSaveState | SplitObjectState;
 type ObjectData = SplitObjectState["metadata"]["contents"];
@@ -35,46 +31,25 @@ function localPath(reference: string) {
 }
 
 async function readSources(manifest: string) {
-    const root: ExpandedSaveState = await fs.readJson(manifest);
-    if (!root.Save) {
-        throw new Error(
-            `Expected an existing source manifest at "${manifest}".`
-        );
-    }
+    const tree = await readObjectTree(manifest);
     const objects = new Map<string, Source>();
-    async function readObject(folder: string, reference: string) {
-        const file = path.join(folder, localPath(reference));
-        const data: ExpandedObjectState = await fs.readJson(file);
-        const key = identity(data.Object);
-        if (data.Object.GUID) {
-            if (objects.has(key)) {
-                throw new Error(`Ambiguous object ${key} in "${file}".`);
-            }
-            objects.set(key, {
-                file,
-                reference,
-                script: data.Object.LuaScript,
-            });
+    for (const entry of tree.objects) {
+        // Extraction may only reuse references local to the destination container.
+        localPath(entry.reference);
+        if (!entry.object.GUID) continue;
+        const key = identity(entry.object);
+        const file = path.join(path.dirname(manifest), entry.path);
+        const previous = objects.get(key);
+        if (previous) {
+            throw new Error(`Ambiguous object ${key} in "${previous.file}" and "${file}".`);
         }
-        const base = path.join(
-            path.dirname(file),
-            path.basename(file).split(".")[0]
-        );
-        for (const child of data.ContainedObjectPaths || []) {
-            await readObject(base, child);
-        }
-        for (const state of Object.values(data.StatesPaths || {})) {
-            await readObject(base + ".States", state);
-        }
+        objects.set(key, {
+            file,
+            reference: entry.reference,
+            script: entry.object.LuaScript,
+        });
     }
-    const base = path.join(
-        path.dirname(manifest),
-        path.basename(manifest).split(".")[0]
-    );
-    for (const child of root.ObjectPaths || []) {
-        await readObject(base, child);
-    }
-    return { objects, script: root.Save.LuaScript };
+    return { objects, script: tree.global.save.LuaScript };
 }
 
 function requiredModules(script: string) {
@@ -165,15 +140,12 @@ export async function reuseSourceLayout(
                 fragment.filePath
             )}`;
         }
-        const base = path.join(
-            path.dirname(file),
-            path.basename(name).split(".")[0]
-        );
+        const base = objectFolder(file);
         for (const nested of node.children || []) await visit(nested, base);
         for (const state of Object.values(node.states))
             await visit(state, base + ".States");
     }
     for (const child of tree.children || []) {
-        await visit(child, tree.metadata.filePath.split(".")[0]);
+        await visit(child, objectFolder(tree.metadata.filePath));
     }
 }

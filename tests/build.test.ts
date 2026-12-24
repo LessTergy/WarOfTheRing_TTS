@@ -206,6 +206,21 @@ saveTest(
     }
 );
 
+saveTest("extract: refuse ambiguous GUID and CardID before overwriting either source", async files => {
+    const { input, source, manifest } = files;
+    const first = path.join(source, "Example", "A.json");
+    const second = path.join(source, "Example", "B.json");
+    await fs.outputJson(manifest, { Save: {}, ObjectPaths: ["A.json", "B.json"] });
+    for (const file of [first, second]) {
+        await fs.outputJson(file, { Object: { GUID: "abc123", CardID: 10 } });
+    }
+    await checkFailure(
+        () => extractSaveFile(input, source),
+        [manifest, first, second],
+        /Ambiguous object.*A\.json.*B\.json/
+    );
+});
+
 saveTest(
     "extract: refuse to overwrite a require with inline Lua",
     async ({ input, source, manifest }) => {

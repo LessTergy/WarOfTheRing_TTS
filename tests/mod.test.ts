@@ -1,9 +1,33 @@
+import { ObjectState } from "@matanlurey/tts-save-files";
 import assert from "assert";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { isDeepStrictEqual } from "util";
 import { compileSaveFile, extractSaveFile } from "../src";
+import { readObjectTree } from "../src/objectTree";
+
+// Verify the source walk against the expander's independently assembled save.
+async function verifyTree(manifest: string, objects: ObjectState[]) {
+    const tree = await readObjectTree(manifest);
+    let index = 0;
+    function check(object: ObjectState, parent: string, state?: string) {
+        const entry = tree.objects[index++];
+        assert.ok(entry, `Missing child of ${parent}`);
+        assert.strictEqual(entry.parent, parent);
+        assert.strictEqual(entry.state, state);
+        for (const key of ["GUID", "CardID", "Name", "Nickname"] as const) {
+            assert.strictEqual(entry.object[key], object[key], entry.path);
+        }
+        if (object.GUID) assert.ok(tree.byGuid.get(object.GUID)?.includes(entry), entry.path);
+        for (const child of object.ContainedObjects || []) check(child, entry.path);
+        for (const [key, child] of Object.entries(object.States || {})) check(child, entry.path, key);
+    }
+    for (const object of objects) check(object, tree.global.path);
+    assert.strictEqual(index, tree.objects.length);
+    const repeated = Array.from(tree.byGuid.values()).filter(matches => matches.length > 1);
+    console.info(`Tree: ${index} objects, ${tree.byGuid.size} GUIDs, ${repeated.length} repeated GUIDs`);
+}
 
 // Keep this independent of the extractor's own comparison and path matching.
 async function snapshot(folder: string, relative = "", files = new Map<string, Buffer>()) {
@@ -30,6 +54,7 @@ async function verifyMod() {
         const originals = await snapshot(source);
         await compileSaveFile(manifest, save);
         const expected = await fs.readJson(save);
+        await verifyTree(manifest, expected.ObjectStates);
         for (let cycle = 1; cycle <= 2; cycle++) {
             await extractSaveFile(save, source);
             await compileSaveFile(manifest, save);

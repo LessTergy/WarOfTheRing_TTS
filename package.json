@@ -1,7 +1,7 @@
 {
     "name": "war-of-the-ring-tts-mod",
     "scripts": {
-        "test": "ts-node tests/build.test.ts",
+        "test": "ts-node tests/build.test.ts && ts-node tests/objectTree.test.ts",
         "test:mod": "ts-node tests/mod.test.ts",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
         "extract": "npx ts-node tool/main.ts extract dist/WarOfTheRing.json mod/src",
