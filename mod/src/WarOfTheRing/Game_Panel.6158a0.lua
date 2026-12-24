@@ -5189,29 +5189,7 @@ function SetupCompanionsStep()
         Player["Blue"].changeColor("Green")
         coroutine.yield(0)
         Player["Green"].changeColor("Blue")
-        --clear and move combat dice
-        for O, Obj in pairs(getAllObjects()) do
-            if Obj.getName() == "(Free Peoples Combat Die)" or Obj.getName() == "(Shadow Combat Die)" then
-                Obj.destruct()
-            end
-        end
-        -- for O,Obj
-        Global.call(
-            "MoveObject",
-            { ID = "637507", Position = { -23.75, 1.01, -15.75 }, Rotation = { 0, 180, 0 }, Smooth = false }
-        )
-        Global.call(
-            "MoveObject",
-            { ID = "f50dab", Position = { -23.75, 1.01, -17.25 }, Rotation = { 0, 180, 0 }, Smooth = false }
-        )
-        Global.call(
-            "MoveObject",
-            { ID = "9847f7", Position = { -3, 1.01, -21.5 }, Rotation = { 0, 180, 0 }, Smooth = false }
-        )
-        Global.call(
-            "MoveObject",
-            { ID = "63319b", Position = { -3, 1.01, -23 }, Rotation = { 0, 180, 0 }, Smooth = false }
-        )
+        -- Move the combat and hunt panels.
         Global.call(
             "MoveObject",
             { ID = "92a611", Position = { -1.9, 1.01, -21.5 }, Rotation = { 0, 0, 0 }, Smooth = false }
@@ -5220,17 +5198,12 @@ function SetupCompanionsStep()
             "MoveObject",
             { ID = "4b6f4c", Position = { -23.7, 1.01, -14.2 }, Rotation = { 0, 0, 0 }, Smooth = false }
         )
-        local CombatDiceIndex = 0
         --move shadow objects first
         for O, Obj in pairs(getAllObjects()) do
             --what side is it on?
             if string.find(Obj.getDescription(), "Shadow;") ~= nil then
                 --which object type is it?
-                if Obj.getName() == "(Shadow Combat Die)" then
-                    CombatDiceIndex = CombatDiceIndex + 1
-                    Obj.setPosition({ -6 + CombatDiceIndex, 1.5, -22 })
-                    coroutine.yield(0)
-                elseif string.find(Obj.getDescription(), "Dice;Action;Shadow;1of10;") ~= nil then
+                if string.find(Obj.getDescription(), "Dice;Action;Shadow;1of10;") ~= nil then
                     Obj.setPosition(Spots.CompactShadowDiceLine[1])
                 elseif string.find(Obj.getDescription(), "Dice;Action;Shadow;2of10;") ~= nil then
                     Obj.setPosition(Spots.CompactShadowDiceLine[2])
@@ -5250,7 +5223,6 @@ function SetupCompanionsStep()
 
         coroutine.yield(0)
         --move FP objects second
-        CombatDiceIndex = 0
         for O, Obj in pairs(getAllObjects()) do
             --what side is it on?
             if string.find(Obj.getDescription(), "FreePeoples;") ~= nil then
@@ -5312,13 +5284,6 @@ function SetupCompanionsStep()
                     coroutine.yield(0)
                 elseif Obj.getName() == "(Narya Action Die)" then
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -44.5, 1.6, -39 }, Smooth = false })
-                elseif Obj.getName() == "(Free Peoples Combat Die)" then
-                    CombatDiceIndex = CombatDiceIndex + 1
-                    Global.call(
-                        "MoveObject",
-                        { ID = Obj.getGUID(), Position = { -27 + CombatDiceIndex, 1.5, -15 }, Smooth = false }
-                    )
-                    coroutine.yield(0)
                 elseif string.find(Obj.getDescription(), "Dice;Action;FreePeoples;1of6;") ~= nil then
                     Global.call(
                         "MoveObject",
@@ -5418,38 +5383,6 @@ function SetupCompanionsStep()
         --re-move combat dice panels (they seem to get lag/stuck in certain games)
         for I = 1, 30 do
             coroutine.yield(0)
-        end
-
-        if getObjectFromGUID("637507") ~= nil then
-            getObjectFromGUID("637507").setPosition({ -23.75, 1.01, -15.75 })
-        end
-
-        if getObjectFromGUID("637507") ~= nil then
-            getObjectFromGUID("637507").setRotation({ 0, 180, 0 })
-        end
-
-        if getObjectFromGUID("f50dab") ~= nil then
-            getObjectFromGUID("f50dab").setPosition({ -23.75, 1.01, -17.25 })
-        end
-
-        if getObjectFromGUID("f50dab") ~= nil then
-            getObjectFromGUID("f50dab").setRotation({ 0, 180, 0 })
-        end
-
-        if getObjectFromGUID("9847f7") ~= nil then
-            getObjectFromGUID("9847f7").setPosition({ -3, 1.01, -21.5 })
-        end
-
-        if getObjectFromGUID("9847f7") ~= nil then
-            getObjectFromGUID("9847f7").setRotation({ 0, 180, 0 })
-        end
-
-        if getObjectFromGUID("63319b") ~= nil then
-            getObjectFromGUID("63319b").setPosition({ -3, 1.01, -23 })
-        end
-
-        if getObjectFromGUID("63319b") ~= nil then
-            getObjectFromGUID("63319b").setRotation({ 0, 180, 0 })
         end
 
         if getObjectFromGUID("92a611") ~= nil then
