@@ -2,6 +2,7 @@ import { splitSave, SplitIO, SplitObjectState } from "@matanlurey/tts-expander";
 import fs from "fs-extra";
 import path from "path";
 import { isDeepStrictEqual } from "util";
+import { reuseSourceLayout } from "./sourceLayout";
 
 type Save = Parameters<typeof splitSave>[0];
 type SaveObject = Save["ObjectStates"][number];
@@ -47,6 +48,12 @@ async function stageSave(source: string, staging: string, output: string) {
         tree.metadata.contents.LuaScriptState = `#include ./${tree.luaScriptState.filePath}`;
     }
     tree.children?.forEach((child) => checkObjectNames(child.contents));
+    if (
+        path.relative(source, path.join(output, tree.metadata.filePath)) === ""
+    ) {
+        throw new Error(`Cannot overwrite the source save "${source}".`);
+    }
+    await reuseSourceLayout(tree, output, staging);
 
     const splitter = new SplitIO({ normalizeNewLines: false });
     const manifest = await splitter.writeSplit(staging, tree);
@@ -67,6 +74,21 @@ interface Change {
     existing: boolean;
 }
 
+// Keep the original formatting and Unicode escapes of unchanged metadata.
+async function unchanged(target: string, staged: string) {
+    if (target.endsWith(".json") && !target.endsWith(".state.json")) {
+        const before = await fs.readJson(target, { throws: false });
+        const after = await fs.readJson(staged);
+        // The expander emits an empty state map even for objects without states.
+        if (before?.Object) {
+            normalizeScripts(before.Object);
+            if (!("StatesPaths" in before)) before.StatesPaths = {};
+        }
+        return isDeepStrictEqual(before, after);
+    }
+    return (await fs.readFile(target)).equals(await fs.readFile(staged));
+}
+
 async function planChanges(source: string, staging: string, output: string) {
     const input = await fs.stat(source);
     const changes: Change[] = [];
@@ -85,6 +107,11 @@ async function planChanges(source: string, staging: string, output: string) {
                     `Cannot overwrite the source save "${source}".`
                 );
             }
+            if (
+                !directory &&
+                (await unchanged(target, path.join(staging, relative)))
+            )
+                return;
         }
         if (!directory || !current) {
             changes.push({ relative, directory, existing: !!current });

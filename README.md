@@ -36,6 +36,11 @@ scripts and objects.
 
 > _WARNING_: Currently only Windows-based development is fully supported.
 
+**Save your table edits before building.** Both `npm start` and
+`npm run compile` replace `dist/WarOfTheRing.json` on success. Copy any
+edits made in TTS outside `dist/` first. Both language branches use the
+same output path.
+
 Once you've cloned the repository, you can build the mod:
 
 ```sh
@@ -56,10 +61,36 @@ npm run compile
 npm run compile -- --reload
 ```
 
-If you make any edits to the save file directly, you will need to reflect
-(extract) the changes into the `mod/**` folder:
+### Import edits from Tabletop Simulator
+
+Use the source tree for the language of your edited save. Keep a separate
+copy of the save and place the version to import at `dist/WarOfTheRing.json`.
+Run the following command before rebuilding.
 
 ```sh
-# This is a rarer workflow, but still supported.
 npm run extract
 ```
+
+Extraction checks a temporary rebuild before updating `mod/src/`. It uses
+the existing manifest to recover object paths and shared Lua links. An
+empty directory lacks this information. If a shared script in the save
+conflicts with the local module, extraction stops. Compare the scripts and
+merge the intended edits in the source files. Review `git status` and
+`git diff -- mod/src` after importing, including any newly created files.
+
+### Recovery
+
+Before replacing existing files, extraction prints the path
+to a backup under `mod/.wotr-backup-*/`. A failed replacement triggers a
+rollback. If the process was interrupted or you want to undo the import,
+copy the affected files from that run's backup to their matching paths
+under `mod/src/`. Check newly created files separately. The backup covers
+only replaced files. Keep the rest of the source tree in place.
+
+### Verify the build without opening TTS
+
+Run `npm test` for the small fixtures and failure cases. Run
+`npm run test:mod` for two full cycles on a temporary copy of the current
+mod. This checks the save data, the original source files byte for byte,
+and whether shared marker scripts still receive module edits. Both commands
+were tested with Node.js 24.21.0 on Windows.

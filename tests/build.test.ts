@@ -112,6 +112,7 @@ async function previousSources({ source, manifest, marker }: Workspace) {
     for (const file of files) {
         await fs.outputFile(file, "local edits to " + path.basename(file));
     }
+    await fs.writeJson(manifest, { Save: { SaveName: "Local edits" }, ObjectPaths: [] });
     return files;
 }
 
@@ -156,6 +157,74 @@ saveTest("extract: preserve local edits when a module cannot be resolved", async
         /Missing\.ttslua/
     );
 });
+
+saveTest(
+    "extract: keep grouped cards and shared scripts when cards change order",
+    async (files) => {
+        const { input, source, manifest, output } = files;
+        const folder = path.join(source, "Example", "Cards");
+        const script = path.join(source, "includes", "Shared.ttslua");
+        const reference = "#include ../../includes/Shared.ttslua";
+        await fs.outputFile(script, "print('shared')");
+        const save = await fs.readJson(input);
+        save.ObjectStates = [];
+        await fs.outputJson(manifest, {
+            Save: save,
+            ObjectPaths: ["./Cards/A.json", "./Cards/B.json"],
+        });
+        for (const [name, id] of [
+            ["A", 10],
+            ["B", 20],
+        ] as const) {
+            await fs.outputJson(path.join(folder, name + ".json"), {
+                Object: { Name: "Card", GUID: "abc123", CardID: id, LuaScript: reference },
+            });
+        }
+        await compileSaveFile(manifest, input);
+        const edited = await fs.readJson(input);
+        edited.ObjectStates.reverse();
+        edited.ObjectStates[0].Nickname = "Changed";
+        await fs.writeJson(input, edited);
+        await extractSaveFile(input, source);
+        assert.deepStrictEqual((await fs.readJson(manifest)).ObjectPaths, [
+            "./Cards/B.json",
+            "./Cards/A.json",
+        ]);
+        const card = await fs.readJson(path.join(folder, "B.json"));
+        assert.strictEqual(card.Object.Nickname, "Changed");
+        assert.strictEqual(card.Object.LuaScript, reference);
+        await compileSaveFile(manifest, output);
+        assert.deepStrictEqual(await fs.readJson(output), edited);
+
+        edited.ObjectStates[0].LuaScript = "print('diverged')";
+        await fs.writeJson(input, edited);
+        await checkFailure(
+            () => extractSaveFile(input, source),
+            [manifest, script, path.join(folder, "B.json")],
+            /Rebuilding/
+        );
+    }
+);
+
+saveTest(
+    "extract: refuse to overwrite a require with inline Lua",
+    async ({ input, source, manifest }) => {
+        const module = path.join(source, "includes", "Local.ttslua");
+        const script = path.join(source, "Example.lua");
+        await fs.outputFile(module, "print(1)");
+        const save = await fs.readJson(input);
+        save.LuaScript = "----#include !/Local\nprint(1)\n----#include !/Local\n";
+        await fs.writeJson(input, save);
+        await extractSaveFile(input, source);
+        save.LuaScript = "print(1)\n";
+        await fs.writeJson(input, save);
+        await checkFailure(
+            () => extractSaveFile(input, source),
+            [manifest, script, module],
+            /remove the reference/
+        );
+    }
+);
 
 async function findBackup(source: string) {
     const parent = path.dirname(source);
