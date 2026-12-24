@@ -1,5 +1,6 @@
 import { SplitIO } from "@matanlurey/tts-expander";
 import assert from "assert";
+import { spawnSync } from "child_process";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
@@ -85,6 +86,20 @@ async function previousBuild(output: string) {
     return [output, neighbor];
 }
 
+async function checkOutputDirectory(output: string) {
+    assert.deepStrictEqual((await fs.readdir(path.dirname(output))).sort(), [
+        "Example.json",
+        "Other.json",
+    ]);
+}
+
+async function checkBuildFailure(files: Workspace, reason: RegExp) {
+    const { manifest, output } = files;
+    const previous = await previousBuild(output);
+    await checkFailure(() => compileSaveFile(manifest, output), previous, reason);
+    await checkOutputDirectory(output);
+}
+
 async function previousSources({ source, manifest, marker }: Workspace) {
     const files = [
         manifest,
@@ -102,15 +117,11 @@ async function previousSources({ source, manifest, marker }: Workspace) {
 
 for (const kind of ["missing", "malformed"]) {
     const reason = kind === "missing" ? /ENOENT|No source|not found/i : /SyntaxError|JSON/i;
-    saveTest(`compile: preserve the last build on ${kind} input`, async ({ manifest, output }) => {
+    saveTest(`compile: preserve the last build on ${kind} input`, async (files) => {
         if (kind === "malformed") {
-            await fs.outputFile(manifest, "{");
+            await fs.outputFile(files.manifest, "{");
         }
-        await checkFailure(
-            () => compileSaveFile(manifest, output),
-            await previousBuild(output),
-            reason
-        );
+        await checkBuildFailure(files, reason);
     });
 
     saveTest(`extract: preserve local edits on ${kind} input`, async (files) => {
@@ -128,18 +139,11 @@ for (const kind of ["missing", "malformed"]) {
     });
 }
 
-saveTest(
-    "compile: missing nested Lua include",
-    async ({ input, source, marker, manifest, output }) => {
-        await extractSaveFile(input, source);
-        await fs.unlink(marker + ".lua");
-        await checkFailure(
-            () => compileSaveFile(manifest, output),
-            await previousBuild(output),
-            /Маркер\.d4e5f6\.lua/
-        );
-    }
-);
+saveTest("compile: missing nested Lua include", async (files) => {
+    await extractSaveFile(files.input, files.source);
+    await fs.unlink(files.marker + ".lua");
+    await checkBuildFailure(files, /Маркер\.d4e5f6\.lua/);
+});
 
 saveTest("extract: preserve local edits when a module cannot be resolved", async (files) => {
     const { input, source, manifest, output } = files;
@@ -162,15 +166,24 @@ async function failWrite(file: string) {
     throw new Error("simulated write failure");
 }
 
-saveTest("compile: partial write", async ({ input, source, manifest, output }) => {
-    await extractSaveFile(input, source);
-    const previous = await previousBuild(output);
+saveTest("compile: partial write", async (files) => {
+    await extractSaveFile(files.input, files.source);
     mock.method(fs, "writeJson", failWrite);
-    await checkFailure(
-        () => compileSaveFile(manifest, output),
-        previous,
-        /simulated write failure/
-    );
+    await checkBuildFailure(files, /simulated write failure/);
+});
+
+saveTest("compile: reject a valid but incomplete temporary JSON", async (files) => {
+    await extractSaveFile(files.input, files.source);
+    mock.method(fs, "writeJson", (file: string) => fs.writeFile(file, "{}"));
+    await checkBuildFailure(files, /verify/);
+});
+
+saveTest("compile: failed replacement preserves the previous build", async (files) => {
+    await extractSaveFile(files.input, files.source);
+    mock.method(fs, "rename", async () => {
+        throw new Error("simulated rename failure");
+    });
+    await checkBuildFailure(files, /simulated rename failure/);
 });
 
 saveTest("extract: partial write", async (files) => {
@@ -189,7 +202,11 @@ saveTest(
     "compile: output collides with input manifest",
     async ({ input, source, manifest, marker }) => {
         await extractSaveFile(input, source);
-        await checkFailure(() => compileSaveFile(manifest, manifest), [manifest, marker + ".lua"]);
+        await checkFailure(
+            () => compileSaveFile(manifest, manifest),
+            [manifest, marker + ".lua"],
+            /overwrite the source/
+        );
     }
 );
 
@@ -202,14 +219,47 @@ saveTest("extract: output manifest collides with the original save", async ({ in
 
 saveTest(
     "compile: repeated build preserves neighboring saves",
-    async ({ input, source, manifest, output }) => {
+    async ({ input, source, marker, manifest, output }) => {
         await extractSaveFile(input, source);
         await compileSaveFile(manifest, output);
         const neighbor = path.join(path.dirname(output), "Other.json");
         await fs.writeFile(neighbor, "independent save");
+        const expected = await fs.readJson(input);
+        const updated = "print('Updated')\n";
+        expected.ObjectStates[0].ContainedObjects[0].LuaScript = updated;
+        await fs.writeFile(marker + ".lua", updated);
         await compileSaveFile(manifest, output);
-        assert.deepStrictEqual(await fs.readJson(output), await fs.readJson(input));
+        assert.deepStrictEqual(await fs.readJson(output), expected);
         assert.strictEqual(await fs.readFile(neighbor, "utf8"), "independent save");
+        await checkOutputDirectory(output);
+    }
+);
+
+saveTest(
+    "compile: CLI reports success and failure",
+    async ({ input, source, manifest, output }) => {
+        await extractSaveFile(input, source);
+        const compile = () =>
+            spawnSync(
+                process.execPath,
+                [
+                    "-r",
+                    require.resolve("ts-node/register"),
+                    path.resolve(__dirname, "../tool/main.ts"),
+                    "compile",
+                    manifest,
+                    output,
+                ],
+                { encoding: "utf8" }
+            );
+        const success = compile();
+        assert.strictEqual(success.status, 0, success.stderr);
+        const expected = await fs.readFile(output);
+        await fs.writeFile(manifest, "{");
+        const failure = compile();
+        assert.strictEqual(failure.status, 1, failure.stderr);
+        assert.ok(/SyntaxError/.test(failure.stderr), failure.stderr);
+        assert.deepStrictEqual(await fs.readFile(output), expected);
     }
 );
 

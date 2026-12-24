@@ -60,24 +60,42 @@ export async function compileSaveFile(
     output: string,
     options?: { reload: boolean }
 ): Promise<void> {
-    if (!fs.pathExists(source)) {
-        throw new Error(`No source directory "${source}".`);
+    if (!(await fs.pathExists(source))) {
+        throw new Error(`No source file "${source}".`);
     }
-    const outputDir = path.dirname(output);
-    if (!fs.pathExists(outputDir)) {
-        console.info(`Creating output directory "${outputDir}"`);
-        await fs.mkdirp(outputDir);
-    } else {
-        console.info(`Clearing output directory "${outputDir}"`);
-        await fs.remove(outputDir);
-        await fs.mkdirp(outputDir);
+    if (await fs.pathExists(output)) {
+        const input = await fs.stat(source);
+        const target = await fs.stat(output);
+        if (input.dev === target.dev && input.ino === target.ino) {
+            throw new Error(`Cannot overwrite the source file "${source}".`);
+        }
     }
 
     console.info(`Reading "${source}"...`);
     const splitter = new expander.SplitIO();
     const saveFile = await splitter.readAndCollapse(source);
     console.info(`Writing "${output}"...`);
-    await fs.writeJson(output, saveFile);
+    const outputDir = path.dirname(output);
+    await fs.ensureDir(outputDir);
+    // Keep the staging file on the same volume so replacement needs one rename.
+    const staging = await fs.mkdtemp(path.join(outputDir, ".wotr-"));
+    try {
+        const temporary = path.join(staging, path.basename(output));
+        await fs.writeJson(temporary, saveFile);
+        const written = await fs.readJson(temporary);
+        if (JSON.stringify(written) !== JSON.stringify(saveFile)) {
+            throw new Error(`Failed to verify the save for "${output}".`);
+        }
+        await fs.rename(temporary, output);
+    } finally {
+        // A cleanup error must not mask a failed build or report a committed save as failed.
+        await fs.remove(staging).catch((error) => {
+            console.warn(
+                `Could not remove temporary directory "${staging}".`,
+                error
+            );
+        });
+    }
     console.info(`Wrote "${output}"...`);
     if (options?.reload) {
         const api = new TTS();
