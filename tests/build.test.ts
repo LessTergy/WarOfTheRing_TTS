@@ -146,19 +146,155 @@ saveTest("compile: missing nested Lua include", async (files) => {
 });
 
 saveTest("extract: preserve local edits when a module cannot be resolved", async (files) => {
-    const { input, source, manifest, output } = files;
+    const { input, source } = files;
     const save = await fs.readJson(input);
     save.LuaScript = "----#include !/Missing\nprint(1)\n----#include !/Missing\n";
     await fs.writeJson(input, save);
-    // The original extractor restores require('!/Missing') without reading the module.
     await checkFailure(
-        async () => {
-            await extractSaveFile(input, source);
-            await compileSaveFile(manifest, output);
-        },
+        () => extractSaveFile(input, source),
         [input, ...(await previousSources(files))],
         /Missing\.ttslua/
     );
+});
+
+async function findBackup(source: string) {
+    const parent = path.dirname(source);
+    const entries = await fs.readdir(parent);
+    assert.ok(!entries.some((name) => name.startsWith(".wotr-extract-")));
+    const backups = entries.filter((name) => name.startsWith(".wotr-backup-"));
+    assert.strictEqual(backups.length, 1);
+    return path.join(parent, backups[0]);
+}
+
+async function prepareLocalizedSave(files: Workspace) {
+    const previous = await previousSources(files);
+    const state = path.join(files.source, "Example.state.json");
+    const notes = path.join(files.source, "Example", "notes.txt");
+    await fs.outputFile(notes, "local notes");
+    await fs.outputFile(state, "local state");
+    const save = await fs.readJson(files.input);
+    save.SaveName = "Война Кольца RUS + All DLC";
+    save.LuaScript = "----#include !/Local\nlocal edits to Local.ttslua\n----#include !/Local\n";
+    save.LuaScriptState = '{"turn":2}';
+    save.XmlUI = '<Text id="info">Ход</Text>';
+    await fs.writeJson(files.input, save);
+    return [...previous, state, notes];
+}
+
+saveTest("extract: back up local changes and preserve localized save data", async (files) => {
+    const { input, source, manifest, marker, output } = files;
+    const previous = await prepareLocalizedSave(files);
+    const originals = previous.map((file) => fs.readFileSync(file));
+    await extractSaveFile(input, source);
+    const backup = await findBackup(source);
+    for (let i = 0; i < previous.length; i++) {
+        const file = previous[i];
+        const copy = path.join(backup, path.relative(source, file));
+        if (file.endsWith(".txt") || file.endsWith(".ttslua")) {
+            assert.deepStrictEqual(await fs.readFile(file), originals[i]);
+            assert.strictEqual(await fs.pathExists(copy), false);
+        } else {
+            assert.deepStrictEqual(await fs.readFile(copy), originals[i]);
+        }
+    }
+    assert.ok(await fs.pathExists(marker + ".xml"));
+    assert.strictEqual(
+        await fs.readFile(path.join(source, "Example.lua"), "utf8"),
+        "require('!/Local')\n"
+    );
+    await compileSaveFile(manifest, output);
+    assert.deepStrictEqual(await fs.readJson(output), await fs.readJson(input));
+});
+
+saveTest(
+    "extract: restore the first replaced file if the next replacement fails",
+    async (files) => {
+        const { input, source } = files;
+        const previous = await prepareLocalizedSave(files);
+        // Make every generated file an existing local edit, regardless of enumeration order.
+        for (const suffix of [".json", ".xml", ".state.json"]) {
+            const file = files.marker + suffix;
+            await fs.outputFile(file, "local edit");
+            previous.push(file);
+        }
+        const bag = path.join(source, "Example", "Bag.a1b2c3.json");
+        await fs.outputFile(bag, "local bag");
+        previous.push(bag);
+        const rename = fs.rename;
+        let replaced = "";
+        mock.method(fs, "rename", async (from: string, to: string) => {
+            if (replaced) throw new Error("interrupted after first file");
+            const before = await fs.readFile(to);
+            await rename(from, to);
+            assert.ok(!(await fs.readFile(to)).equals(before));
+            replaced = to;
+        });
+        await checkFailure(
+            () => extractSaveFile(input, source),
+            [input, ...previous],
+            /interrupted after first file/
+        );
+        assert.ok(previous.includes(replaced));
+        const backup = await findBackup(source);
+        assert.deepStrictEqual(
+            await fs.readFile(path.join(backup, path.relative(source, replaced))),
+            await fs.readFile(replaced)
+        );
+    }
+);
+
+saveTest(
+    "extract: remove newly installed files and directories on rollback",
+    async ({ input, source }) => {
+        const rename = fs.rename;
+        let writes = 0;
+        mock.method(fs, "rename", async (from: string, to: string) => {
+            if (++writes === 2) throw new Error("interrupted installation");
+            await rename(from, to);
+        });
+        await checkFailure(
+            () => extractSaveFile(input, source),
+            [input],
+            /interrupted installation/
+        );
+        assert.strictEqual(await fs.pathExists(source), false);
+    }
+);
+
+saveTest("extract: stop before replacing any file if the backup is incomplete", async (files) => {
+    const previous = await prepareLocalizedSave(files);
+    const copy = fs.copy;
+    let backups = 0;
+    mock.method(fs, "copy", async (from: string, to: string) => {
+        if (to.includes(".wotr-backup-") && ++backups === 2) throw new Error("backup failed");
+        await copy(from, to);
+    });
+    const rename = mock.method(fs, "rename");
+    await checkFailure(() => extractSaveFile(files.input, files.source), previous, /backup failed/);
+    assert.strictEqual(rename.mock.callCount(), 0);
+    assert.deepStrictEqual((await fs.readdir(path.dirname(files.source))).sort(), [
+        "input",
+        "source",
+    ]);
+});
+
+saveTest("extract: reject changed data even if the staged files compile", async (files) => {
+    const previous = await prepareLocalizedSave(files);
+    const write = SplitIO.prototype.writeSplit;
+    mock.method(
+        SplitIO.prototype,
+        "writeSplit",
+        async function (this: SplitIO, dir: string, tree: Parameters<typeof write>[1]) {
+            const manifest = await write.call(this, dir, tree);
+            await fs.writeFile(path.join(dir, "Example.xml"), "<Text>changed</Text>");
+            return manifest;
+        }
+    );
+    await checkFailure(() => extractSaveFile(files.input, files.source), previous, /Rebuilding/);
+    assert.deepStrictEqual((await fs.readdir(path.dirname(files.source))).sort(), [
+        "input",
+        "source",
+    ]);
 });
 
 async function failWrite(file: string) {
