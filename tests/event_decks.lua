@@ -1,0 +1,101 @@
+-- Model the table and containers used by the compiled event setup functions.
+local objects, played = {}, {}
+local function noop() end
+
+local function add(guid, kind, name, description)
+    local obj = {
+        type = kind == "DeckCustom" and "Deck" or kind,
+        guid = guid, name = name, description = description, contents = {},
+        getGUID = function() return guid end,
+        getName = function() return name end,
+        getDescription = function() return description end,
+        getPosition = noop, setPosition = noop, setRotation = noop,
+        setPositionSmooth = noop, setRotationSmooth = noop, shuffle = noop,
+    }
+    objects[guid] = obj
+    function obj.getObjects() return obj.contents end
+    function obj.takeObject(params)
+        for i, card in ipairs(obj.contents) do
+            if card.guid == params.guid then
+                table.remove(obj.contents, i)
+                local taken = add(card.guid, "Card", card.name, card.description)
+                taken.setPositionSmooth = function() played[card.guid] = true end
+                return taken
+            end
+        end
+        error("Unknown card " .. params.guid)
+    end
+    function obj.putObject(source)
+        objects[source.guid] = nil
+        if obj.type == "Deck" then
+            -- Incoming cards first to expose ambiguous same-title replacements.
+            for _, card in ipairs(source.type == "Deck" and source.contents or {source}) do
+                table.insert(obj.contents, 1, card)
+            end
+        end
+    end
+    return obj
+end
+
+local function run(globalScript, panelScript, fate, lords, warriors, kings, botf, hunt)
+    local env = setmetatable({
+        Color = {}, addHotkey = noop,
+        log = noop, printToAll = function(text) assert(not text:find("could not"), text) end,
+        getObjectFromGUID = function(id) return objects[id] end,
+        getAllObjects = function()
+            local all = {}
+            for _, obj in pairs(objects) do table.insert(all, obj) end
+            return all
+        end,
+    }, {__index = _G})
+    env._G = env
+    local setupCards = assert(load(globalScript .. "\nIDs = IDsBase; return SetupBotFEventCards", "Global", "t", env))()
+    env.UpdateIDs = noop
+    local panel = setmetatable({self = {clearButtons = noop, createButton = noop}}, {__index = env})
+    panel.Global = {call = function(name, args)
+        if name == "SetupTheFateOfErebor" or name == "SetupTheFateOfErebor_NewCities" then return end
+        return env[name](args)
+    end}
+    local configure = assert(load(panelScript .. [[
+        return function(fate, lords, warriors, kings, botf, hunt)
+            TheFateOfErebor, LordsOfMiddleEarth, WarriorsOfMiddleEarth = fate, lords, warriors
+            KingsOfMiddleEarth, TheBreakingOfTheFellowship, HuntForTheRing = kings, botf, hunt
+        end
+    ]], "Game Panel", "t", panel))()
+    configure(fate, lords, warriors, kings, botf, hunt)
+    panel.ShowInformationText, panel.SpawnCharactersLords, panel.SpawnFactions = noop, noop, noop
+    panel.SpawnCharactersKings, panel.SpawnTreebeard = noop, noop
+    local thread = coroutine.create(function()
+        panel.CreateHuntForTheRingMenu()
+        for _, id in pairs(env.IDs.HftR) do
+            assert((objects[id] ~= nil) == hunt, "Unexpected HftR token state: " .. id)
+        end
+        panel.SetupExpansionsStep()
+        if botf then setupCards({LoME = lords, WoME = warriors}) end
+        for _, id in ipairs({"792f54", "e7073a", "b9f8d6"}) do
+            assert((objects[id] ~= nil) == (lords and not botf), "Unexpected Balrog component: " .. id)
+        end
+    end)
+    for frame = 1, 300 do
+        assert(coroutine.resume(thread))
+        if coroutine.status(thread) == "dead" then return end
+        -- TTS invalidates the handle to a deck absorbed by putObject.
+        if debug.getinfo(thread, 1, "f").func == panel.SetupWarriorsExpansion then
+            for i = 1, 20 do
+                local key, value = debug.getlocal(thread, 1, i)
+                if key == "TempObj" and value and not objects[value.guid] then
+                    debug.setlocal(thread, 1, i, nil)
+                end
+            end
+        end
+    end
+    error("Setup timed out")
+end
+
+return {
+    add = add, run = run, played = played,
+    insert = function(deck, id, name, description)
+        table.insert(objects[deck].contents, {guid = id, name = name, description = description})
+    end,
+    deck = function(id) return objects[id].contents end,
+}

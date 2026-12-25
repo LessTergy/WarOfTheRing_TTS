@@ -111,6 +111,8 @@ git diff master origin/lang-ru -- mod/src/includes tool/python/deck_order_update
 
 Наличие ветви в коде подтверждает реализацию конкретного сценария. Полноту поддержки правил дополнений и их совместимость устанавливают игровые проверки.
 
+**Подготовка событий, сверено 25.12.2026.** Панель применяет замены TFoE, LoME, WoME и KoME до BotF. TFoE убирает исходные карты до добавления одноимённых замен. Панель передаёт флаги LoME и WoME прямо в `SetupBreakingOfTheFellowship`, поскольку `UpdateFlags` публикует текущие настройки позже. Для карты в колоде передавай `BagID` и имя. `RemoveObjectFromGame` возвращает признак успеха, а `FetchObject` возвращает извлечённый объект. [Состав колод и тесты](analysis-baseline.md#подготовка-колод-событий).
+
 ## Как проследить действие игрока
 
 **Пример с маркером контроля.** [JSON Woodland Realm](../mod/src/WarOfTheRing/ControlMarkers/Woodland_Realm.e0771f.json) подключает [SettlementsControlMarker](../mod/src/includes/SettlementsControlMarker.ttslua). При столкновении `onCollisionEnter` передаёт объект и событие `Collide` в `Global.call("SettlementControlMarkerEvent", …)`. [Обработчик в Global](../mod/src/WarOfTheRing.lua#L1111) определяет регион по позиции, сторону по повороту и сравнивает её с предыдущим контролем из GM Notes. При смене контроля вызывает `UpdateHelmsDeepControl` и `CalculateVictoryPoints`. Если [GetGridRegion](../mod/src/includes/MapController.ttslua#L11649) вернул пустую строку, обработка заканчивается раньше. При неверных очках проверь положение маркера на карте соответствующего языка, затем пересчёт.

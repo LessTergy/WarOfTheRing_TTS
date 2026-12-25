@@ -1,4 +1,60 @@
-function SetupBreakingOfTheFellowship()
+local function RemoveBotFEvents(deckID, names)
+    local removed = {}
+    for _, name in ipairs(names) do
+        if RemoveObjectFromGame({ BagID = deckID, Name = name, Description = "Card;Event;" }) then
+            table.insert(removed, name)
+        else
+            printToAll("BotF: could not remove " .. name .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+        end
+        coroutine.yield(0)
+    end
+    if #removed > 0 then
+        printToAll("Removed Event Cards:\n" .. table.concat(removed, "\n"))
+    end
+end
+
+local function SetupBotFEventCards(expansions)
+    local decks = GetIDs()
+    if expansions.LoME then
+        RemoveObjectFromGame({ Name = "Balrog Status Counter" })
+        RemoveObjectFromGame({ Name = "(Balrog Die)", Description = "Dice;Action;Balrog;" })
+        RemoveObjectFromGame({ Name = "The Balrog of Moria (Evil of the Ancient World)", Description = "Card;" })
+    end
+    RemoveBotFEvents(decks.FreePeoplesCharacterEventDeck, {
+        "Mithril Coat and Sting", "Mirror of Galadriel", "Elven Rope", "Elven Cloaks", "Phial of Galadriel"
+    })
+    RemoveBotFEvents(decks.FreePeoplesStrategyEventDeck, {
+        "A Power too Great", "Kindred of Glorfindel", "Eomer, Son of Eomund"
+    })
+    RemoveBotFEvents(decks.ShadowCharacterEventDeck, {
+        "Cruel Weather", "Foul Thing from the Deep", "Lure of the Ring", "The Breaking of the Fellowship",
+        "Worn with Sorrow and Toil", "Flocks of Crebain",
+        expansions.LoME and "A Balrog is Come!" or "Balrog of Moria"
+    })
+    -- WoME already removed Rage of the Dunlendings when replacing the Shadow events.
+    local strategy = { "Return to Valinor" }
+    if not expansions.WoME then
+        table.insert(strategy, "Rage of the Dunlendings")
+    end
+    RemoveBotFEvents(decks.ShadowStrategyEventDeck, strategy)
+
+    local function PlayEvent(deckID, name, x)
+        local card = FetchObject({
+            BagID = deckID, Name = name, Description = "Card;Event;",
+            Position = { x, 1, -6 }, Rotation = { 0, 180, 0 }, Smooth = true
+        })
+        if not card then
+            printToAll("BotF: could not play " .. name .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+        end
+        coroutine.yield(0)
+    end
+    PlayEvent(decks.ShadowCharacterEventDeck, "The Palantir of Orthanc", -26.5)
+    PlayEvent(decks.ShadowCharacterEventDeck, "Wormtongue", -21.5)
+    PlayEvent(decks.ShadowStrategyEventDeck, "Threats and Promises", -16.5)
+end
+
+function SetupBreakingOfTheFellowship(expansions)
+    expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth }
     function SetupBotFCoroutine()
         ShowInformationText("Setting up\nThe Breaking of the Fellowship\nMini-Expansion Content")
 
@@ -890,12 +946,7 @@ function SetupBreakingOfTheFellowship()
 
         -- flip saruman's card
         getObjectFromGUID("8039f2").setRotation({ 0, 180, 0 })
-        -- balrog is dead
         printToAll("The Balrog is Dead.", { 1, 1, 0 })
-        RemoveObjectFromGame({ Name = "A Balrog is Come!" })
-        RemoveObjectFromGame({ Name = "Balrog Status Counter" })
-        RemoveObjectFromGame({ Description = "Dice;Action;Balrog;" })
-        RemoveObjectFromGame({ Name = "The Balrog of Moria (Evil of the Ancient World)", Description = "Card;" })
 
         -- move ring-bearers to Eastemnet
         PositionUnit(
@@ -1120,82 +1171,7 @@ function SetupBreakingOfTheFellowship()
             getObjectFromGUID("8ff093").setPositionSmooth({ -39.3, 1, -22.5 }, false, false)
         end
         coroutine.yield(0)
-        -- remove cards
-        printToAll(
-            "Removing Free Peoples Character Event Cards:\nMithril Coat and Sting\nMirror of Galadriel\nElven Cloaks\nElven Rope\nPhial of Galadriel\n"
-        )
-        RemoveObjectFromGame({ Name = "Mithril Coat and Sting" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Mirror of Galadriel" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Elven Rope" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Elven Cloaks" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Phial of Galadriel" })
-        coroutine.yield(0)
-        printToAll("Removing Free Peoples Strategy Event Cards:\nMithril Coat and Sting\nMirror of Galadriel\n")
-        RemoveObjectFromGame({ Name = "A Power too Great" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Kindred of Glorfindel" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Eomer, Son of Eomund" })
-        coroutine.yield(0)
-        printToAll(
-            "Removing Shadow Character Event Cards:\nFoul Thing from the Deep\nCruel Weather\nLure of the Ring\nThe Breaking of the Fellowship\nWorn With Sorrow and Toil\nFlocks of Crebain\nBalrog of Moria\n"
-        )
-        RemoveObjectFromGame({ Name = "Cruel Weather" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Foul Thing from the Deep" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Lure of the Ring" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "The Breaking of the Fellowship" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Worn with Sorrow and Toil" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Flocks of Crebain" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Balrog of Moria" })
-        coroutine.yield(0)
-        printToAll("Removing Shadow Strategy Event Cards:\nReturn to Valinor\nRage of the Dunlendings\n")
-        RemoveObjectFromGame({ Name = "Return to Valinor" })
-        coroutine.yield(0)
-        RemoveObjectFromGame({ Name = "Rage of the Dunlendings" })
-        coroutine.yield(0)
-        -- put shadow cards into play
-        printToAll("Placing Shadow Event Cards into Play:\nThe Palantir of Orthanc\nWormtongue\nThreats and Promises\n")
-
-        FetchObject(
-            {
-                Name = "The Palantir of Orthanc",
-                Description = "Card;",
-                Position = { -26.5, 1, -6 },
-                Rotation = { 0, 180, 0 },
-                Smooth = true
-            }
-        )
-        coroutine.yield(0)
-        FetchObject(
-            {
-                Name = "Wormtongue",
-                Description = "Card;",
-                Position = { -21.5, 1, -6 },
-                Rotation = { 0, 180, 0 },
-                Smooth = true
-            }
-        )
-        coroutine.yield(0)
-        FetchObject(
-            {
-                Name = "Threats and Promises",
-                Description = "Card;",
-                Position = { -16.5, 1, -6 },
-                Rotation = { 0, 180, 0 },
-                Smooth = true
-            }
-        )
-        coroutine.yield(0)
+        SetupBotFEventCards(expansions)
         -- signal next step is ok to proceed
         getObjectFromGUID(GamePanelID).setVar("Step", "")
         return 1
@@ -1233,7 +1209,7 @@ function FetchObject(Params)
         Params.Smooth = false
     end
     local FetchedObj = nil
-    if getObjectFromGUID(Params.ID) ~= nil then
+    if Params.ID ~= "" and getObjectFromGUID(Params.ID) ~= nil then
         FetchedObj = getObjectFromGUID(Params.ID)
     else
         for O, Obj in pairs(getAllObjects()) do
@@ -1246,16 +1222,16 @@ function FetchObject(Params)
                         (Params.ID == "" or Params.ID == Item.guid) and
                         (Params.Name == "" or string.upper(Params.Name) == string.upper(Item.name)) and
                         (Params.Description == "" or string.find(Item.description, Params.Description) ~= nil) and
-                        (Params.GMnotes == "" or string.find(Item.gm_notes, Params.GMNotes) ~= nil)
+                        (Params.GMNotes == "" or string.find(Item.gm_notes, Params.GMNotes) ~= nil)
                     then
                         FetchedObj = Obj.takeObject({ guid = Item.guid })
                         break
                     end
                 end
-            elseif
+            elseif Params.BagID == "" and
                 (Params.Name == "" or string.upper(Obj.getName()) == string.upper(Params.Name)) and
                 (Params.Description == "" or string.find(Obj.getDescription(), Params.Description) ~= nil) and
-                (Params.GMnotes == "" or string.find(Obj.getGMNotes(), Params.GMnotes) ~= nil)
+                (Params.GMNotes == "" or string.find(Obj.getGMNotes(), Params.GMNotes) ~= nil)
             then
                 FetchedObj = Obj
                 break
@@ -1272,4 +1248,5 @@ function FetchObject(Params)
             FetchedObj.setRotation(Params.Rotation)
         end
     end
+    return FetchedObj
 end

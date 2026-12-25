@@ -571,16 +571,16 @@ function RemoveObjectFromGame(Params)
     end
 
     local GraveObj = getObjectFromGUID("416864")
-    local Obj = getObjectFromGUID(Params.ID)
+    local Obj = Params.ID ~= "" and getObjectFromGUID(Params.ID) or nil
     if Obj ~= nil then
         if Params.Logs then
             print("Removing Object:", Params.ID, " ", Obj.getName())
         end
         GraveObj.putObject(Obj)
-        return
+        return true
     end
 
-    local bagObj = getObjectFromGUID(Params.BagID)
+    local bagObj = Params.BagID ~= "" and getObjectFromGUID(Params.BagID) or nil
     if bagObj ~= nil then
         local bagObjects = bagObj.getObjects()
         for _, Item in pairs(bagObjects) do
@@ -597,23 +597,28 @@ function RemoveObjectFromGame(Params)
                         " from Container:", bagObj.getGUID())
                 end
                 GraveObj.putObject(FoundObj)
-                return
+                return true
             end
         end
     end
 
+    if Params.ID ~= "" or Params.BagID ~= "" or Params.Name == "" then
+        return false
+    end
+
     for _, Obj in pairs(getAllObjects()) do
         if
-            Params.ID == nil and (Params.Name == "" or Obj.getName() == Params.Name) and
+            Obj.getName() == Params.Name and
             (Params.Description == "" or string.find(Obj.getDescription(), Params.Description) ~= nil)
         then
             if Params.Logs then
                 print("Removing Object::", Params.Name, "/", Obj.getGUID(), ":", Obj.getName())
             end
             GraveObj.putObject(Obj)
-            return
+            return true
         end
     end
+    return false
 end
 
 --{Name="",FromLocation="",ToLocation="",Smooth=true,Position={x,y,z},Rotation={x,y,z}}

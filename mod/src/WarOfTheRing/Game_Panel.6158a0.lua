@@ -3671,7 +3671,7 @@ function CreateHuntForTheRingMenu()
     FPTCount = 0
 
     if not HuntForTheRing then
-        Global.call("RemoveObjectFromGame", { Description = "HftR;" })
+        ClearExpansionContent("HftR;")
         NextStep = StepType.TheFateOfEreborMenu
         Step = StepType.Empty
         return
@@ -4461,19 +4461,6 @@ function SetupFateOfEreborExpansion()
         getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID("2df5ce"))
     end
 
-    --replace cards
-    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.ShadowStrategyEventCards)
-    )
-    coroutine.yield(0)
-    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.FreePeoplesCharacterEventCards)
-    )
-    getObjectFromGUID(IDs.FreePeoplesStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.FreePeoplesStrategyEventCards)
-    )
-
-    coroutine.yield(0)
     --Remove Free Peoples Strategy Event Card #4, #19, and #22, then remove FP character card #17
     Global.call(
         "RemoveObjectFromGame",
@@ -4510,6 +4497,20 @@ function SetupFateOfEreborExpansion()
         "RemoveObjectFromGame",
         { BagID = IDs.ShadowStrategyEventDeck, Name = "Monsters Roused", Description = "#22;" }
     )
+    coroutine.yield(0)
+
+    -- Some replacements share both the original title and card number.
+    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(
+        getObjectFromGUID(IDs.TFoE.ShadowStrategyEventCards)
+    )
+    coroutine.yield(0)
+    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(
+        getObjectFromGUID(IDs.TFoE.FreePeoplesCharacterEventCards)
+    )
+    getObjectFromGUID(IDs.FreePeoplesStrategyEventDeck).putObject(
+        getObjectFromGUID(IDs.TFoE.FreePeoplesStrategyEventCards)
+    )
+
     coroutine.yield(0)
 
     --Remove old Gimli Character Cards
@@ -5403,7 +5404,8 @@ function SetupCompanionsStep()
     end
 
     if TheBreakingOfTheFellowship then
-        Global.call("SetupBreakingOfTheFellowship")
+        -- UpdateFlags runs later, when the setup menu opens.
+        Global.call("SetupBreakingOfTheFellowship", { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth })
     else
         Step = StepType.Empty
     end
