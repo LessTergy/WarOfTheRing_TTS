@@ -56,14 +56,23 @@ function checkTarget(url: URL) {
 }
 
 // Resolve inside the connection so a second DNS lookup cannot change the approved IP.
-const publicLookup: LookupFunction = (host, _, done) => {
-    dns.lookup(host, { all: true }, (error, addresses) => {
-        if (error) return done(error, "", 0);
-        const target = addresses.find((a) => isPublic(a.address));
-        if (!target) return done(new UnsafeTarget("no public address"), "", 0);
-        done(null, target.address, target.family);
-    });
-};
+function publicLookup(proxyDns: boolean): LookupFunction {
+    return (host, _, done) => {
+        dns.lookup(host, { all: true }, (error, addresses) => {
+            if (error) return done(error, "", 0);
+            // Some local DNS proxies map public CDN names into the benchmark range.
+            // Only opt in for the two known hosts, never for a literal or arbitrary redirect.
+            const trusted =
+                proxyDns && ["steamusercontent-a.akamaihd.net", "i.imgur.com"].includes(host);
+            const target =
+                addresses.find((a) => isPublic(a.address)) ||
+                (trusted &&
+                    addresses.find((a) => a.family === 4 && /^198\.(18|19)\./.test(a.address)));
+            if (!target) return done(new UnsafeTarget("no public address"), "", 0);
+            done(null, target.address, target.family);
+        });
+    };
+}
 
 const limit = 8192;
 export interface Sample {
@@ -72,12 +81,17 @@ export interface Sample {
     body: Buffer;
 }
 
-function request(url: URL, method: "HEAD" | "GET", timeout: number): Promise<Sample> {
+function request(
+    url: URL,
+    method: "HEAD" | "GET",
+    timeout: number,
+    proxyDns: boolean
+): Promise<Sample> {
     return new Promise((resolve, reject) => {
         const options = {
             method,
             agent: false,
-            lookup: publicLookup,
+            lookup: publicLookup(proxyDns && !url.port),
             autoSelectFamily: false,
             headers: {
                 "Accept-Encoding": "identity",
@@ -121,7 +135,12 @@ function request(url: URL, method: "HEAD" | "GET", timeout: number): Promise<Sam
     });
 }
 
-export async function sampleAsset(address: string, method: "HEAD" | "GET", timeout = 10000) {
+export async function sampleAsset(
+    address: string,
+    method: "HEAD" | "GET",
+    timeout = 10000,
+    proxyDns = false
+) {
     const deadline = Date.now() + timeout;
     const visited = new Set<string>();
     let url = new URL(address);
@@ -133,7 +152,7 @@ export async function sampleAsset(address: string, method: "HEAD" | "GET", timeo
         visited.add(url.href);
         const remaining = deadline - Date.now();
         if (remaining <= 0) throw new Error("timeout");
-        const response = await request(url, method, remaining);
+        const response = await request(url, method, remaining, proxyDns);
         if (![301, 302, 303, 307, 308].includes(response.status)) return response;
         if (!response.headers.location) throw new UnsafeTarget("missing redirect location");
         const next = new URL(response.headers.location, url);

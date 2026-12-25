@@ -12,6 +12,8 @@ interface Verdict {
     contentType?: string;
 }
 
+export type AssetResult = Verdict & { url: string };
+
 function inspect(response: Sample, kinds: Set<string>, audio: boolean): Verdict {
     const { status, body, headers } = response;
     const type = (headers["content-type"] || "").split(";")[0].trim().toLowerCase();
@@ -21,6 +23,10 @@ function inspect(response: Sample, kinds: Set<string>, audio: boolean): Verdict 
         httpStatus: status,
         contentType: type,
     });
+    // Steam CDN can return HEAD 404 for a resource that GET serves normally.
+    // Audio is metadata-only, so we cannot confirm a missing file there.
+    if (audio && (status === 404 || status === 410 || status === 204))
+        return result("unverified", "inconclusive audio HEAD");
     if (status === 404 || status === 410) return result("broken", "missing");
     if (status === 401 || status === 403) return result("unverified", "access denied");
     if (status === 408) return result("unverified", "timeout");
@@ -124,7 +130,12 @@ async function check(
 }
 
 /** One check per URL, stable inventory order regardless of completion order. */
-export async function checkAssets(assets: Asset[], sample = sampleAsset, pause = wait) {
+export async function checkAssets(
+    assets: Asset[],
+    sample = sampleAsset,
+    pause = wait,
+    onResult?: (result: AssetResult) => void
+) {
     const unique = new Map<string, Asset>();
     for (const { url, uses } of assets) {
         const existing = unique.get(url);
@@ -132,13 +143,14 @@ export async function checkAssets(assets: Asset[], sample = sampleAsset, pause =
         else unique.set(url, { url, uses: uses.slice() });
     }
     const queue = Array.from(unique.values());
-    const results: (Verdict & { url: string })[] = [];
+    const results: AssetResult[] = [];
     let cursor = 0;
     async function worker() {
         while (cursor < queue.length) {
             const index = cursor++;
             const asset = queue[index];
             results[index] = { url: asset.url, ...(await check(asset, sample, pause)) };
+            if (onResult) onResult(results[index]);
         }
     }
     await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));

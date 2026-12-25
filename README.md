@@ -139,6 +139,24 @@ use in `assets.json` after running `npm run analyze` on the same tree. Exit
 code 0 means all checks passed, 1 means at least one confirmed defect, and 2
 means incomplete checks or a command error without a confirmed defect.
 
+To keep dated reports, pass one or more pairs of source revision and manifest.
+Use the actual commit of each source tree. The tool records the supplied
+revision and does not check out branches or verify the Git history.
+
+```sh
+npm run validate:assets -- --report 7ce5651 mod/src/WarOfTheRing.json --report 11a7fa6 ../ru/mod/src/WarOfTheRing.json
+```
+
+The checker shares requests across editions and writes a separate file per
+edition in `docs/generated/asset-checks/`. Each report retains that edition's
+source locations. A HEAD-only 404 for audio remains unverified because Steam
+can return different results for HEAD and GET.
+
+If a trusted local DNS proxy assigns addresses in 198.18.0.0/15 to public
+hosts, append `--proxy-dns`. This exception applies only to DNS answers for
+`steamusercontent-a.akamaihd.net` and `i.imgur.com` on standard ports.
+It is disabled by default.
+
 ### Verify the build without opening TTS
 
 Run `npm test` for the small fixtures and failure cases. Run

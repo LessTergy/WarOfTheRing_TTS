@@ -1,34 +1,91 @@
+import fs from "fs-extra";
+import path from "path";
+import { sampleAsset } from "../src/assetHttp";
+import { assetReport, reportJson } from "../src/assetReport";
 import { checkAssets } from "../src/checkAssets";
 import { inspectMod } from "./validate";
 
-async function run() {
-    const { assets: inventory } = await inspectMod(process.argv[2] || "mod/src/WarOfTheRing.json");
-    console.info("Checking " + inventory.assets.length + " URLs (" + inventory.version + ")");
-    const results = await checkAssets(inventory.assets);
-    let broken = 0;
-    let unverified = 0;
-    const sources = new Map(inventory.assets.map((a) => [a.url, a.uses] as const));
-    for (const entry of inventory.review)
-        console.info("unverified", entry.reason, entry.file, entry.field, entry.line || "");
-    for (const result of results) {
-        if (result.status === "ok") continue;
-        if (result.status === "broken") broken++;
-        else unverified++;
-        console.info(result.status, result.httpStatus || "-", result.reason, result.url);
-        const uses = sources.get(result.url)!;
-        const first = uses[0];
-        console.info(
-            "  " + first.file,
-            first.field,
-            first.guid ? first.guid + " " + first.name : first.name,
-            "(" + uses.length + (uses.length === 1 ? " use)" : " uses)")
-        );
+function inputs(args: string[]) {
+    if (!args.length) return [{ revision: "", manifest: "mod/src/WarOfTheRing.json" }];
+    if (args.length === 1 && !args[0].startsWith("-")) return [{ revision: "", manifest: args[0] }];
+    const jobs = [];
+    for (let i = 0; i < args.length; i += 3) {
+        const [flag, revision, manifest] = args.slice(i, i + 3);
+        if (flag !== "--report" || !manifest || !/^[0-9a-f]{7,40}$/i.test(revision))
+            throw new Error("Expected [manifest] or --report <commit> <manifest> per source tree");
+        jobs.push({ revision, manifest });
     }
-    const ok = results.filter((r) => r.status === "ok").length;
-    console.info("Assets: " + ok + " OK, " + broken + " broken, " + unverified + " unverified");
-    if (inventory.review.length)
-        console.info("Additional references for review:", inventory.review.length);
-    if (broken || unverified || inventory.review.length) process.exitCode = broken ? 1 : 2;
+    return jobs;
+}
+
+async function run() {
+    const args = process.argv.slice(2);
+    const proxyDns = args.includes("--proxy-dns");
+    const jobs = inputs(args.filter((arg) => arg !== "--proxy-dns"));
+    const editions = await Promise.all(
+        jobs.map(async ({ revision, manifest }) => {
+            const { assets: inventory } = await inspectMod(manifest);
+            return { revision, inventory };
+        })
+    );
+    const assets = editions.flatMap((e) => e.inventory.assets);
+    const count = new Set(assets.map((a) => a.url)).size;
+    console.info(
+        "Checking " + count + " URLs (" + editions.map((e) => e.inventory.version).join(", ") + ")"
+    );
+    let completed = 0;
+    const results = await checkAssets(
+        assets,
+        (url, method) => sampleAsset(url, method, 10000, proxyDns),
+        undefined,
+        () => {
+            if (++completed % 50 === 0) console.info(completed + "/" + count);
+        }
+    );
+
+    const checkedAt = new Date().toISOString();
+    let code = 0;
+    for (const { revision, inventory } of editions) {
+        const report = assetReport(inventory, revision, results, checkedAt);
+        if (revision) {
+            const file = path.join(
+                "docs",
+                "generated",
+                "asset-checks",
+                [checkedAt.replace(/:/g, "-"), report.version, revision].join("-") + ".json"
+            );
+            await fs.outputFile(file, reportJson(report), { flag: "wx" });
+            console.info(file);
+        }
+        for (const entry of report.review)
+            console.info("unverified", entry.reason, entry.file, entry.field, entry.line || "");
+        for (const result of report.assets) {
+            if (result.status === "ok") continue;
+            console.info(result.status, result.httpStatus || "-", result.reason, result.url);
+            const { uses } = result;
+            const first = uses[0];
+            console.info(
+                "  " + first.file,
+                first.field,
+                first.guid ? first.guid + " " + first.name : first.name,
+                "(" + uses.length + (uses.length === 1 ? " use)" : " uses)")
+            );
+        }
+        const { ok, broken, unverified, review } = report.summary;
+        console.info(
+            report.version +
+                " assets: " +
+                ok +
+                " OK, " +
+                broken +
+                " broken, " +
+                unverified +
+                " unverified"
+        );
+        if (review) console.info("Additional references for review:", review);
+        if (code !== 1) code = report.exitCode || code;
+    }
+    process.exitCode = code;
 }
 
 run().catch((error) => {
