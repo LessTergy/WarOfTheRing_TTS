@@ -87,6 +87,26 @@ copy the affected files from that run's backup to their matching paths
 under `mod/src/`. Check newly created files separately. The backup covers
 only replaced files. Keep the rest of the source tree in place.
 
+### Inspect the mod without opening TTS
+
+Run `npm run validate` for a read-only check of the object tree, script
+dependencies and handler references. A missing file, Lua parse error or
+broken handler reference produces a nonzero exit code. Dynamic targets
+and repeated GUIDs are reported for review and do not block validation.
+
+Run `npm run analyze` for the same checks and three local reports under
+`docs/generated/`. Each run replaces the previous reports for that directory.
+
+| Report | Contents |
+| --- | --- |
+| `objects.json` | Object paths, parents, states, card IDs and repeated GUIDs |
+| `dependencies.json` | Files and include links for each owner |
+| `handlers.json` | Definitions, call sites, matching functions and reasons for review |
+
+Both commands default to `mod/src/WarOfTheRing.json`. To inspect a separate
+source tree, pass its manifest, e.g. `npm run validate -- ../ru/mod/src/WarOfTheRing.json`.
+If reading or parsing fails, existing reports may describe an earlier run.
+
 ### Verify the build without opening TTS
 
 Run `npm test` for the small fixtures and failure cases. Run

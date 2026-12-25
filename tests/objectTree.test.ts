@@ -1,4 +1,5 @@
 import assert from "assert";
+import { spawnSync } from "child_process";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
@@ -29,6 +30,67 @@ function treeTest(name: string, run: (manifest: string, folder: string) => Promi
         }
     });
 }
+
+treeTest(
+    "CLI: deterministic reports, read-only validation and actionable errors",
+    async (manifest, folder) => {
+        const root = path.dirname(manifest);
+        const output = path.join(root, "docs", "generated");
+        const lua = path.join(folder, "Deck.lua");
+        const source = 'Global.call("Ready")\nself.call(computed)\n';
+        await fs.outputFile(path.join(root, "Example.lua"), "function Ready() end");
+        await fs.writeJson(path.join(folder, "Deck.123abc.json"), {
+            Object: { GUID: "123abc", LuaScript: "#include ./Deck.lua" },
+        });
+        await fs.outputFile(lua, source);
+
+        function run(command: string, expected = 0) {
+            const result = spawnSync(
+                process.execPath,
+                [
+                    "-r",
+                    require.resolve("ts-node/register/transpile-only"),
+                    path.resolve("tool", command + ".ts"),
+                    manifest,
+                ],
+                {
+                    cwd: root,
+                    encoding: "utf8",
+                    env: { ...process.env, TS_NODE_PROJECT: path.resolve("tsconfig.json") },
+                }
+            );
+            assert.strictEqual(result.status, expected, result.stderr + result.stdout);
+            return result;
+        }
+
+        assert.ok(run("validate").stdout.includes("1 linked, 1 for review, 0 errors"));
+        assert.ok(!(await fs.pathExists(output)));
+        const reports = () =>
+            Promise.all(
+                ["objects", "dependencies", "handlers"].map((name) =>
+                    fs.readFile(path.join(output, name + ".json"), "utf8")
+                )
+            );
+        run("analyze");
+        const first = await reports();
+        assert.strictEqual(JSON.parse(first[0]).objects[0].GUID, "123abc");
+        assert.strictEqual(JSON.parse(first[1]).links.length, 2);
+        assert.strictEqual(JSON.parse(first[2]).handlers[1].reason, "dynamic name");
+        run("analyze");
+        assert.deepStrictEqual(await reports(), first);
+        assert.strictEqual(await fs.readFile(lua, "utf8"), source);
+
+        await fs.appendFile(lua, 'Global.call("Missing")');
+        assert.ok(
+            /Example\/Deck\.lua:3.*Missing.*Example\.json/.test(run("validate", 1).stderr)
+        );
+        assert.deepStrictEqual(await reports(), first);
+        run("analyze", 1);
+        assert.strictEqual(JSON.parse((await reports())[2]).handlers[2].status, "error");
+        await fs.appendFile(lua, "\nrequire('!/Lost')");
+        assert.ok(/Deck\.lua:4.*includes\/Lost\.ttslua/.test(run("validate", 1).stderr));
+    }
+);
 
 treeTest(
     "handlers: restrict names to their owner and ignore comments and strings",

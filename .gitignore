@@ -1,4 +1,5 @@
 dist/
+docs/generated/
 .wotr-backup-*/
 .wotr-extract-*/
 mod/src/includes/generated/
