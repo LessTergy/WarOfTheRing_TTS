@@ -5,11 +5,19 @@ import os from "os";
 import path from "path";
 import { isDeepStrictEqual } from "util";
 import { compileSaveFile, extractSaveFile } from "../src";
-import { readObjectTree } from "../src/objectTree";
+import { readScriptGraph } from "../src/scriptGraph";
 
 // Verify the source walk against the expander's independently assembled save.
 async function verifyTree(manifest: string, objects: ObjectState[]) {
-    const tree = await readObjectTree(manifest);
+    const { tree, links, files } = await readScriptGraph(manifest);
+    for (const [owner, module] of [
+        [tree.global.path, "IdController"],
+        ["WarOfTheRing/Game_Panel.6158a0.json", "ArmySpawnController"],
+    ]) {
+        assert.ok(links.some(link => link.owner === owner && link.to === `includes/${module}.ttslua`),
+            `Missing ${owner} -> ${module}`);
+    }
+    console.info(`Scripts: ${links.length} links, ${files.size} files`);
     let index = 0;
     function check(object: ObjectState, parent: string, state?: string) {
         const entry = tree.objects[index++];

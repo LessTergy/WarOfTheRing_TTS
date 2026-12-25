@@ -18,7 +18,7 @@ export function objectFolder(file: string) {
     return path.join(path.dirname(file), path.basename(file).split(".")[0]);
 }
 
-function isInside(root: string, file: string) {
+export function isInside(root: string, file: string) {
     const relative = path.relative(root, file);
     return (
         relative !== "" &&

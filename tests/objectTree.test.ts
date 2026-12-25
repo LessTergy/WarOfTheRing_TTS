@@ -3,6 +3,7 @@ import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { readObjectTree } from "../src/objectTree";
+import { readScriptGraph } from "../src/scriptGraph";
 
 const { test, mock } = require("node:test");
 
@@ -27,6 +28,101 @@ function treeTest(name: string, run: (manifest: string, folder: string) => Promi
         }
     });
 }
+
+treeTest(
+    "scripts: preserve owners and repeated imports across shared modules",
+    async (manifest, folder) => {
+        const root = path.dirname(manifest);
+        await fs.outputFile(path.join(root, "Example.lua"), "require('!/Common')");
+        const cards = path.join(folder, "Deck", "Cards");
+        for (const name of ["A", "B"]) {
+            await fs.outputJson(path.join(cards, name + ".json"), {
+                Object: {
+                    GUID: "abc123",
+                    LuaScript: "#include ../../../includes/Common.ttslua",
+                },
+            });
+        }
+        await fs.outputFile(
+            path.join(root, "includes/Common.ttslua"),
+            [
+                "-- require('!/Ignored')",
+                "require('!/Nested/Unit')",
+                "require('!/Nested/Unit')",
+            ].join("\n")
+        );
+        await fs.outputFile(path.join(root, "includes/Nested/Unit.ttslua"), "return 1");
+
+        const graph = await readScriptGraph(manifest);
+        const imports = graph.links.filter(
+            (link) => link.to === "includes/Nested/Unit.ttslua"
+        );
+        assert.deepStrictEqual(
+            imports.map((link) => [link.owner, link.line]),
+            [
+                ["Example.json", 2],
+                ["Example.json", 3],
+                ["Example/Deck/Cards/B.json", 2],
+                ["Example/Deck/Cards/B.json", 3],
+                ["Example/Deck/Cards/A.json", 2],
+                ["Example/Deck/Cards/A.json", 3],
+            ]
+        );
+        assert.strictEqual(graph.files.size, 3);
+        assert.deepStrictEqual(await readScriptGraph(manifest), graph);
+    }
+);
+
+treeTest("scripts: resolve XML includes and keep saved state as data", async (manifest) => {
+    const root = path.dirname(manifest);
+    await fs.writeJson(manifest, {
+        Save: {
+            XmlUI: "#include ./Example.xml",
+            LuaScriptState: "#include ./Example.state.json",
+        },
+    });
+    await fs.writeFile(path.join(root, "Example.xml"), "<!-- #include !/Panel -->");
+    await fs.outputFile(path.join(root, "includes/Panel.xml"), "<Panel/>");
+    await fs.writeFile(path.join(root, "Example.state.json"), "require('!/NotCode')");
+    const graph = await readScriptGraph(manifest);
+    assert.deepStrictEqual(
+        graph.links.map((link) => [link.field, link.to]),
+        [
+            ["XmlUI", "Example.xml"],
+            ["XmlUI", "includes/Panel.xml"],
+            ["LuaScriptState", "Example.state.json"],
+        ]
+    );
+});
+
+treeTest(
+    "scripts: reject missing targets, escapes and import cycles with context",
+    async (manifest) => {
+        await fs.writeJson(manifest, { Save: { LuaScript: "#include ./Example.lua" } });
+        const root = path.dirname(manifest);
+        const script = path.join(root, "Example.lua");
+        await assert.rejects(
+            readScriptGraph(manifest),
+            /Example.json.*LuaScript.*Example.lua.*ENOENT/
+        );
+        await fs.writeFile(script, "require('!/Missing')");
+        await assert.rejects(
+            readScriptGraph(manifest),
+            /Example.lua:1.*includes\/Missing.ttslua.*ENOENT/
+        );
+        await fs.writeFile(script, "require('!/../Outside')");
+        await assert.rejects(readScriptGraph(manifest), /Invalid script path/);
+        await fs.writeFile(script, "require('!/A')");
+        await fs.outputFile(path.join(root, "includes/A.ttslua"), "require('!/B')");
+        await fs.outputFile(path.join(root, "includes/B.ttslua"), "require('!/A')");
+        await assert.rejects(
+            readScriptGraph(manifest),
+            /cycle.*A.ttslua.*B.ttslua.*A.ttslua/i
+        );
+        await fs.writeJson(manifest, { Save: { LuaScript: "#include ../Outside.lua" } });
+        await assert.rejects(readScriptGraph(manifest), /Invalid script path/);
+    }
+);
 
 treeTest(
     "tree: preserve deck order, sources, states and every GUID match",
