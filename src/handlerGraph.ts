@@ -1,7 +1,6 @@
-import { parse, Node, Identifier, Expression } from "luaparse";
-import { readScriptGraph } from "./scriptGraph";
+import { Node, Identifier, Expression } from "luaparse";
+import { Scripts, scriptSources } from "./scriptSources";
 
-type Scripts = ReturnType<typeof readScriptGraph> extends Promise<infer T> ? T : never;
 interface Site {
     owner: string;
     file: string;
@@ -45,30 +44,13 @@ function zero(expr?: Expression) {
     return expr?.type === "NumericLiteral" && expr.value === 0;
 }
 
-function luaNodes(source: string, file: string) {
-    const nodes: Node[] = [];
-    try {
-        parse(source.replace(/^[ \t]*#include\s+!\/[^\r\n]*/gm, ""), {
-            luaVersion: "5.2",
-            locations: true,
-            comments: false,
-            scope: true,
-            onCreateNode: (node) => nodes.push(node),
-        });
-    } catch (error) {
-        throw new Error(`${file}: ${error.message}`);
-    }
-    return nodes;
-}
-
-export function linkHandlers({ tree, files, links }: Scripts) {
+export function linkHandlers(graph: Scripts, sources = scriptSources(graph)) {
+    const { tree } = graph;
     const global = tree.global.path;
     const definitions: (Site & { name: string })[] = [];
     const references: Reference[] = [];
     const dynamic = new Set<string>();
     const uncertain = new Set<string>();
-    const seen = new Set<string>();
-    const parsed = new Map<string, Node[]>();
 
     function guid(id?: string) {
         const matches = id && tree.byGuid.get(id);
@@ -195,19 +177,12 @@ export function linkHandlers({ tree, files, links }: Scripts) {
         }
     }
 
-    for (const { owner, field, to: file } of links) {
-        const key = JSON.stringify([owner, field, file]);
-        if (seen.has(key) || field === "LuaScriptState") continue;
-        seen.add(key);
-        const source = files.get(file)!;
-        if (field === "LuaScript") {
-            const nodes = parsed.get(file) || luaNodes(source, file);
-            parsed.set(file, nodes);
-            scanLua(owner, file, nodes);
-        } else {
-            const xml = source.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, (match) =>
-                match.replace(/[^\n]/g, " ")
-            );
+    for (const source of sources) {
+        const { owner, file } = source;
+        if (source.nodes) {
+            scanLua(owner, file, source.nodes);
+        } else if (source.field === "XmlUI") {
+            const xml = source.text;
             const event = /\b(on[A-Z]\w*)\s*=\s*(["'])(.*?)\2/g;
             let match;
             while ((match = event.exec(xml))) {

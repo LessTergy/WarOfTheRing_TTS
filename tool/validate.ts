@@ -1,12 +1,15 @@
 import fs from "fs-extra";
 import path from "path";
+import { collectAssets } from "../src/assets";
+import { scriptSources } from "../src/scriptSources";
 import { linkHandlers } from "../src/handlerGraph";
 import { readScriptGraph } from "../src/scriptGraph";
 
 export async function inspectMod(manifest: string) {
     const scripts = await readScriptGraph(manifest);
     const { tree, links, files } = scripts;
-    const { definitions, handlers } = linkHandlers(scripts);
+    const sources = scriptSources(scripts);
+    const { definitions, handlers } = linkHandlers(scripts, sources);
     const objects = tree.objects.map(({ object, ...entry }) => {
         const { GUID, Name, Nickname, CardID } = object;
         return { ...entry, GUID, Name, Nickname, CardID };
@@ -18,6 +21,7 @@ export async function inspectMod(manifest: string) {
         objects: { global: tree.global.path, objects, repeatedGuids },
         dependencies: { files: Array.from(files.keys()), links },
         handlers: { definitions, handlers },
+        assets: collectAssets(scripts, sources),
     };
 }
 
@@ -34,6 +38,12 @@ export async function runCheck(writeReports: boolean) {
         const linked = handlers.length - review - errors.length;
         const count = errors.length === 1 ? "1 error" : `${errors.length} errors`;
         console.info(`Handlers: ${linked} linked, ${review} for review, ${count}`);
+        const inventory = reports.assets;
+        const uses = inventory.assets.reduce((total, item) => total + item.uses.length, 0);
+        console.info(
+            `Assets (${inventory.version}): ${inventory.assets.length} URLs, ${uses} uses, ` +
+                `${inventory.review.length} for review`
+        );
         for (const { file, line, owner, kind, name, target } of errors) {
             console.error(
                 `${file}:${line} (${owner}) ${kind}: missing handler "${name}" in ${target}`

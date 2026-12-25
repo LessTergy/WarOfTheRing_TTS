@@ -6,6 +6,7 @@ import path from "path";
 import { readObjectTree } from "../src/objectTree";
 import { readScriptGraph } from "../src/scriptGraph";
 import { linkHandlers } from "../src/handlerGraph";
+import { collectAssets } from "../src/assets";
 
 const { test, mock } = require("node:test");
 
@@ -67,7 +68,7 @@ treeTest(
         assert.ok(!(await fs.pathExists(output)));
         const reports = () =>
             Promise.all(
-                ["objects", "dependencies", "handlers"].map((name) =>
+                ["objects", "dependencies", "handlers", "assets"].map((name) =>
                     fs.readFile(path.join(output, name + ".json"), "utf8")
                 )
             );
@@ -76,6 +77,9 @@ treeTest(
         assert.strictEqual(JSON.parse(first[0]).objects[0].GUID, "123abc");
         assert.strictEqual(JSON.parse(first[1]).links.length, 2);
         assert.strictEqual(JSON.parse(first[2]).handlers[1].reason, "dynamic name");
+        assert.deepStrictEqual(JSON.parse(first[3]), {
+            version: "unknown", saveName: "Example", assets: [], review: [],
+        });
         run("analyze");
         assert.deepStrictEqual(await reports(), first);
         assert.strictEqual(await fs.readFile(lua, "utf8"), source);
@@ -91,6 +95,115 @@ treeTest(
         assert.ok(/Deck\.lua:4.*includes\/Lost\.ttslua/.test(run("validate", 1).stderr));
     }
 );
+
+treeTest("assets: shared panel mesh from bfada67 and distinct EN/RU maps", async (manifest, folder) => {
+    const mesh = "https://steamusercontent-a.akamaihd.net/ugc/14444599080070224236/90282A489F876A964E7E718BC3D7F8E7BBECD54A/";
+    const ids = ["637507", "f50dab", "63319b", "9847f7"];
+    await fs.outputJson(path.join(folder, "Bag.json"), {
+        Object: { Name: "Bag", GUID: "abcdef" },
+        ContainedObjectPaths: ids.map(id => "./" + id + ".json"),
+    });
+    for (const id of ids) {
+        await fs.outputJson(path.join(folder, "Bag", id + ".json"), {
+            Object: {
+                GUID: id, Name: "Custom_Model_Infinite_Bag",
+                Nickname: ["63319b", "9847f7"].includes(id)
+                    ? "Shadow Combat Dice Panel" : "",
+                CustomMesh: { MeshURL: mesh },
+            },
+        });
+    }
+    for (const [version, saveName, image] of [
+        ["EN", "WarOfTheRing", "2413438007922758455/2FA85238A2BBA8CB946C74A287E1F51931B120BF"],
+        ["RU", "Война Кольца RUS + All DLC", "2447234026490911367/E7BD75A9B0410019320C74BFB75F2406DDC2F7BF"],
+    ]) {
+        const url = "https://steamusercontent-a.akamaihd.net/ugc/" + image + "/";
+        await fs.writeJson(manifest, {
+            Save: { SaveName: saveName }, ObjectPaths: ["./Map.json", "./Bag.json"],
+        });
+        await fs.outputJson(path.join(folder, "Map.json"), {
+            Object: { GUID: "034932", Nickname: "Map", CustomImage: { ImageURL: url } },
+        });
+        const report = collectAssets(await readScriptGraph(manifest));
+        assert.deepStrictEqual(collectAssets(await readScriptGraph(manifest)), report);
+        assert.deepStrictEqual(report.assets.map(a => a.url), [mesh, url]);
+        const panels = report.assets[0].uses;
+        assert.deepStrictEqual(panels.map(u => u.guid), ids);
+        assert.ok(panels.every(u => u.kind === "model" && u.version === version));
+        assert.strictEqual(panels[0].name, "Custom_Model_Infinite_Bag");
+        assert.strictEqual(panels[3].name, "Shadow Combat Dice Panel");
+        assert.strictEqual(report.assets[1].uses[0].guid, "034932");
+    }
+});
+
+treeTest("assets: lists, deck fields, inline children and separate states", async (manifest, folder) => {
+    const audio = "https://assets.test/track";
+    await fs.writeJson(manifest, {
+        Save: { MusicPlayer: { CurrentAudioURL: audio, AudioLibrary: [{ Item1: audio }] },
+            SkyURL: "https://assets.test/sky" },
+        ObjectPaths: ["./Deck.json"],
+    });
+    await fs.outputJson(path.join(folder, "Deck.json"), {
+        Object: {
+            GUID: "000abc", Name: "Deck",
+            CustomDeck: { "3": { FaceURL: "https://assets.test/face", BackURL: "https://assets.test/back" } },
+            ChildObjects: [{ GUID: "abc000", Nickname: "Flag", CustomMesh: {
+                DiffuseURL: "http://assets.test/flag", ColliderURL: "https://assets.test/collider",
+            }}],
+        },
+        StatesPaths: { "2": "./Alt.json" },
+    });
+    await fs.outputJson(path.join(folder, "Deck.States/Alt.json"), {
+        Object: { GUID: "abc123", CustomPDF: { PDFUrl: "https://assets.test/book" },
+            CustomAssetbundle: { AssetbundleURL: "https://assets.test/bundle" } },
+    });
+    const { assets, review } = collectAssets(await readScriptGraph(manifest));
+    assert.deepStrictEqual(review, []);
+    const uses = assets.flatMap(a => a.uses);
+    assert.deepStrictEqual(uses.map(u => u.kind).sort(),
+        ["atlas", "audio", "audio", "back", "background", "bundle", "collider", "pdf", "texture"]);
+    assert.strictEqual(assets.find(a => a.url === audio)!.uses.length, 2);
+    assert.strictEqual(uses.find(u => u.field === "Save.MusicPlayer.AudioLibrary[0].Item1")!.name, "Global");
+    const flag = uses.find(u => u.kind === "texture")!;
+    assert.strictEqual(flag.field, "Object.ChildObjects[0].CustomMesh.DiffuseURL");
+    assert.strictEqual(flag.guid, "abc000");
+    assert.strictEqual(flag.name, "Flag");
+    assert.strictEqual(uses.find(u => u.kind === "pdf")!.file, "Example/Deck.States/Alt.json");
+});
+
+treeTest("assets: shared Lua, XML, comments, computed URLs and state data", async (manifest, folder) => {
+    const root = path.dirname(manifest);
+    await fs.writeJson(manifest, {
+        Save: { LuaScript: "#include ./Example.lua", XmlUI: "#include ./UI.xml" },
+        ObjectPaths: ["./Deck.json"],
+    });
+    await fs.outputJson(path.join(folder, "Deck.json"), {
+        Object: { GUID: "000abc", LuaScript: "#include ../includes/Shared.ttslua",
+            LuaScriptState: "#include ./Deck.state.json" },
+    });
+    await fs.outputJson(path.join(folder, "Deck.state.json"), { info: ["https://assets.test/state"] });
+    await fs.writeFile(path.join(root, "Example.lua"), [
+        "require('!/Shared')", "require('!/Shared')",
+        "-- 'https://ignore.test/'", "--[=[ x = 'https://ignore.test/' ]=]",
+        "local url = 'https://partial.test/' .. id",
+        "WebRequest.get(resolve(), done)",
+        "local x = string.format('https://format.test/%s', id)",
+    ].join("\n"));
+    await fs.outputFile(path.join(root, "includes/Shared.ttslua"),
+        "local x = { mesh = [=[https://assets.test/a--b]=] }");
+    await fs.writeFile(path.join(root, "UI.xml"), [
+        '<!-- <Image image="https://ignore.test/" /> -->',
+        '<Image image="https://assets.test/icon?a=1&amp;b=2" />',
+        '<Image image="https://partial.test/{id}" />',
+    ].join("\n"));
+    const { assets, review } = collectAssets(await readScriptGraph(manifest));
+    assert.deepStrictEqual(assets.map(a => a.url),
+        ["https://assets.test/a--b", "https://assets.test/icon?a=1&b=2", "https://assets.test/state"]);
+    assert.deepStrictEqual(assets[0].uses.map(u => u.guid), [null, "000abc"]);
+    assert.strictEqual(assets[0].uses[0].file, "includes/Shared.ttslua");
+    assert.strictEqual(assets[1].uses[0].line, 2);
+    assert.deepStrictEqual(review.map(u => u.line), [5, 6, 7, 3]);
+});
 
 treeTest(
     "handlers: restrict names to their owner and ignore comments and strings",

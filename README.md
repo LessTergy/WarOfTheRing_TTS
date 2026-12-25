@@ -94,7 +94,7 @@ dependencies and handler references. A missing file, Lua parse error or
 broken handler reference produces a nonzero exit code. Dynamic targets
 and repeated GUIDs are reported for review and do not block validation.
 
-Run `npm run analyze` for the same checks and three local reports under
+Run `npm run analyze` for the same checks and four local reports under
 `docs/generated/`. Each run replaces the previous reports for that directory.
 
 | Report | Contents |
@@ -102,6 +102,13 @@ Run `npm run analyze` for the same checks and three local reports under
 | `objects.json` | Object paths, parents, states, card IDs and repeated GUIDs |
 | `dependencies.json` | Files and include links for each owner |
 | `handlers.json` | Definitions, call sites, matching functions and reasons for review |
+| `assets.json` | HTTP(S) addresses, every source location and computed addresses for review |
+
+Both commands work offline. In `assets.json`, look up a URL in `assets` and
+follow its `uses` to the owning object, source file and field. For example,
+one atlas can appear on many cards. The edition label comes from the two
+known `SaveName` values and falls back to `unknown`. Check the map itself
+when verifying the edition. The inventory does not test availability.
 
 Both commands default to `mod/src/WarOfTheRing.json`. To inspect a separate
 source tree, pass its manifest, e.g. `npm run validate -- ../ru/mod/src/WarOfTheRing.json`.
