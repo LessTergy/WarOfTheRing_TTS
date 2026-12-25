@@ -65,12 +65,23 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
     configure(fate, lords, warriors, kings, botf, hunt)
     panel.ShowInformationText, panel.SpawnCharactersLords, panel.SpawnFactions = noop, noop, noop
     panel.SpawnCharactersKings, panel.SpawnTreebeard = noop, noop
+    -- Use each original card's GUID as a stand-in for its distinct table position.
+    local gimli = {["78f279"] = "f86853", af7f13 = "de958e"}
+    local moved = {}
+    for original, replacement in pairs(gimli) do
+        objects[original].getPosition = function() return original end
+        objects[replacement].setPositionSmooth = function(position) moved[replacement] = position end
+    end
     local thread = coroutine.create(function()
         panel.CreateHuntForTheRingMenu()
         for _, id in pairs(env.IDs.HftR) do
             assert((objects[id] ~= nil) == hunt, "Unexpected HftR token state: " .. id)
         end
         panel.SetupExpansionsStep()
+        for original, replacement in pairs(gimli) do
+            assert(moved[replacement] == (fate and original or nil), "Unexpected Gimli position: " .. replacement)
+            if fate then assert(not objects[original], "Original Gimli still present: " .. original) end
+        end
         if botf then setupCards({LoME = lords, WoME = warriors}) end
         for _, id in ipairs({"792f54", "e7073a", "b9f8d6"}) do
             assert((objects[id] ~= nil) == (lords and not botf), "Unexpected Balrog component: " .. id)

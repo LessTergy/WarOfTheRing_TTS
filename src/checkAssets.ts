@@ -1,4 +1,4 @@
-import { Sample, sampleAsset, UnsafeTarget } from "./assetHttp";
+import { Sample, sampleAsset, sampleLimit, UnsafeTarget } from "./assetHttp";
 
 interface Asset {
     url: string;
@@ -13,6 +13,16 @@ interface Verdict {
 }
 
 export type AssetResult = Verdict & { url: string };
+
+function coversWholeFile({ status, headers, body }: Sample) {
+    // Content-Length on a 206 describes the range, not the document.
+    if (status === 206) {
+        const range = headers["content-range"]?.toLowerCase();
+        return range === `bytes 0-${body.length - 1}/${body.length}`;
+    }
+    const length = headers["content-length"];
+    return length === undefined ? body.length < sampleLimit : Number(length) === body.length;
+}
 
 function inspect(response: Sample, kinds: Set<string>, audio: boolean): Verdict {
     const { status, body, headers } = response;
@@ -77,6 +87,8 @@ function inspect(response: Sample, kinds: Set<string>, audio: boolean): Verdict 
     );
     if (!actual) return result("unverified", "unrecognized prefix");
     if (!expected.has(actual)) return result("broken", "unexpected " + actual);
+    if (actual === "pdf" && coversWholeFile(response) && !body.includes("%%EOF"))
+        return result("broken", "missing PDF end marker");
     return result("ok", actual + " prefix");
 }
 

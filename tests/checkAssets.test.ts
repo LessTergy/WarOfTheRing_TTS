@@ -174,13 +174,48 @@ test("assets: recognize CDN prefixes without a specific MIME type", async () => 
         ["texture", "\xff\xd8\xff"],
         ["back", "GIF89a"],
         ["background", "RIFF\0\0\0\0WEBP"],
-        ["pdf", "%PDF-1.6"],
         ["bundle", "UnityFS\0"],
     ]) {
         const [r] = await checkAssets([asset(kind)], async () =>
             reply(200, data, { "content-type": "application/octet-stream" })
         );
         assert.strictEqual(r.status, "ok", kind);
+    }
+});
+
+test("assets: PDFUrl distinguishes HTML and a truncated file from a partial PDF sample", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-pdf-"));
+    try {
+        const manifest = path.join(root, "Example.json");
+        await fs.writeJson(manifest, {
+            Save: { SaveName: "WarOfTheRing" },
+            ObjectPaths: ["./rules.json"],
+        });
+        await fs.outputJson(path.join(root, "Example", "rules.json"), {
+            Object: { GUID: "f7aed2", CustomPDF: { PDFUrl: "https://assets.test/rules" } },
+        });
+        const { assets } = await inspectMod(manifest);
+        const binary = { "content-type": "application/octet-stream" };
+        const prefix = "%PDF-1.6";
+        const cases: [Sample, string, string][] = [
+            [reply(200, prefix + "\n%%EOF\n", binary), "ok", "pdf prefix"],
+            [reply(200, "<html>error</html>", binary), "broken", "HTML instead of asset"],
+            [reply(200, prefix, binary), "broken", "missing PDF end marker"],
+            [reply(200, prefix, { ...binary, "content-length": "8" }), "broken", "missing PDF end marker"],
+            [reply(200, prefix.padEnd(8192), binary), "ok", "pdf prefix"],
+            [reply(206, prefix, { ...binary, "content-range": "bytes 0-7/8" }),
+                "broken", "missing PDF end marker"],
+            [reply(206, prefix, { ...binary, "content-range": "bytes 0-7/999", "content-length": "8" }),
+                "ok", "pdf prefix"],
+        ];
+        for (const [response, status, reason] of cases) {
+            const [result] = await checkAssets(assets.assets, async () => response);
+            assert.strictEqual(result.status, status);
+            assert.strictEqual(result.reason, reason);
+        }
+        assert.strictEqual(assets.assets[0].uses[0].field, "Object.CustomPDF.PDFUrl");
+    } finally {
+        await fs.remove(root);
     }
 });
 

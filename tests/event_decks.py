@@ -35,6 +35,25 @@ def number(card):
             return int(tag[1:])
 
 
+# TFoE atlas order, checked against both editions in docs/asset-checks/2026-12-25/PDF.md.
+# Keep this independent of the actual cards found in each replacement deck.
+for slot, (source, original, target, replacement, n) in enumerate([
+    ("240819", "8ce893", "4cd7e7", "9f2dc7", 19),
+    ("240819", "fe4ed6", "4cd7e7", "61d830", 4),
+    ("240819", "7b2a9c", "4cd7e7", "a52bdd", 22),
+    ("ba06c3", "5451db", "54d1ce", "54d1ce", 17),
+    ("af7f13", "af7f13", "de958e", "de958e", 6),
+    ("78f279", "78f279", "f86853", "f86853", 1),
+    ("6508fd", "e3deb5", "a3e82e", "43d713", 22),
+    ("6508fd", "c55c62", "a3e82e", "5b8a08", 20),
+]):
+    assert [c["GUID"] for c in cards(source) if number(c) == n] == [original], (source, n)
+    matches = [c for c in cards(target) if number(c) == n]
+    assert [c["GUID"] for c in matches] == [replacement], (target, n)
+    assert matches[0]["CardID"] == 201200 + slot, replacement
+    assert "TFoE" in matches[0]["Description"].split(";"), replacement
+
+
 def expected(enabled, index):
     current = cards(decks[index]).copy()
     for expansion, changes in expansions.items():

@@ -74,7 +74,7 @@ function publicLookup(proxyDns: boolean): LookupFunction {
     };
 }
 
-const limit = 8192;
+export const sampleLimit = 8192;
 export interface Sample {
     status: number;
     headers: http.IncomingHttpHeaders;
@@ -95,7 +95,7 @@ function request(
             autoSelectFamily: false,
             headers: {
                 "Accept-Encoding": "identity",
-                ...(method === "GET" ? { Range: "bytes=0-" + (limit - 1) } : {}),
+                ...(method === "GET" ? { Range: "bytes=0-" + (sampleLimit - 1) } : {}),
             },
         };
         const client = url.protocol === "https:" ? https : http;
@@ -116,10 +116,10 @@ function request(
             )
                 return finish();
             response.on("data", (chunk: Buffer) => {
-                const part = chunk.slice(0, limit - size);
+                const part = chunk.slice(0, sampleLimit - size);
                 chunks.push(part);
                 size += part.length;
-                if (size === limit) finish(); // also cap servers ignoring Range
+                if (size === sampleLimit) finish(); // also cap servers ignoring Range
             });
             response.on("end", finish);
         });
