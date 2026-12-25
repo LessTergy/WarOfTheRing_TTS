@@ -76,7 +76,15 @@ async function checkEdition(edition: Edition, file: string) {
             [expected.x, 0.96, expected.z],
             edition + " Thranduil"
         );
-        const data = JSON.stringify(normalize(save));
+        const normalized = normalize(save) as Save;
+        if (edition === "RU") {
+            // The common TFoE module has one extra blank line relative to a9c735c.
+            normalized.LuaScript = normalized.LuaScript.replace(
+                /(EreborSettlement\.setRotation\(\{ 0, 180, 0 \}\)\n)\n(?= +local ereborPosition = ereborStrongholdPosition)/,
+                "$1"
+            );
+        }
+        const data = JSON.stringify(normalized);
         for (const asset of assets) {
             for (const use of asset.uses) {
                 if (use.kind === "pdf") {

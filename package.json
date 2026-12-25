@@ -4,6 +4,7 @@
         "test": "ts-node tests/build.test.ts && ts-node tests/objectTree.test.ts && ts-node tests/checkAssets.test.ts && ts-node tests/profiles.test.ts",
         "test:mod": "ts-node tests/mod.test.ts",
         "test:localization": "ts-node tests/localization.test.ts",
+        "test:localized-build": "ts-node tests/localizedBuild.test.ts",
         "analyze": "ts-node ./tool/analyze.ts",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
         "extract": "npx ts-node tool/main.ts extract dist/WarOfTheRing.json mod/src",

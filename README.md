@@ -38,8 +38,18 @@ scripts and objects.
 
 **Save your table edits before building.** Both `npm start` and
 `npm run compile` replace `dist/WarOfTheRing.json` on success. Copy any
-edits made in TTS outside `dist/` first. Both language branches use the
-same output path.
+edits made in TTS outside `dist/` first.
+
+On `master`, select an edition to build into a dedicated folder.
+
+```sh
+npm run compile -- --lang en  # dist/en/WarOfTheRing.json
+npm run compile -- --lang ru  # dist/ru/WarOfTheRing.json
+```
+
+Each command replaces only the selected edition on success. Edit shared
+content in `mod/src` and language-specific values in `mod/locales`.
+The original commands below still use the current branch's source tree.
 
 Once you've cloned the repository, you can build the mod:
 

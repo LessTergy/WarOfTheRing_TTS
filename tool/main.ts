@@ -1,6 +1,7 @@
 import minimist from "minimist";
 import { exit } from "shelljs";
 import { compileSaveFile, createSymlink, extractSaveFile } from "../src";
+import { compileLocalized } from "../src/compileLocalized";
 
 // Changes the default behavior of unhandled promises.
 require("make-promises-safe");
@@ -10,10 +11,11 @@ require("make-promises-safe");
     const positional = args._;
     switch (positional[0]) {
         case "compile":
-            console.info(
-                `Compiling "${positional[1]}" -> "${positional[2]}"...`
-            );
             const reload = !!args["reload"];
+            if (args.lang !== undefined) {
+                await compileLocalized(positional[1], positional[2], args.lang, reload);
+                break;
+            }
             await compileSaveFile(positional[1], positional[2], { reload });
             break;
         case "extract":
