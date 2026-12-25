@@ -5,7 +5,7 @@
         "Transform": {
             "posX": -77,
             "posY": 0.95,
-            "posZ": 12.4,
+            "posZ": 12.33,
             "rotX": 0,
             "rotY": 89.99,
             "rotZ": 0,
@@ -41,7 +41,7 @@
         "HideWhenFaceDown": false,
         "Hands": false,
         "CustomPDF": {
-            "PDFUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314115049455/41E5051ADA30674879678F98773FB49DCDC003F8/",
+            "PDFUrl": "https://steamusercontent-a.akamaihd.net/ugc/2086912698697249532/C20CDF280AC95F27876637C76662CD8D63574E93/",
             "PDFPassword": "",
             "PDFPage": 0,
             "PDFPageOffset": 0
