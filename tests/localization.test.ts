@@ -1,6 +1,7 @@
 import assert from "assert";
 import { createHash } from "crypto";
-import { readJsonSync } from "fs-extra";
+import { readFileSync, readJsonSync } from "fs-extra";
+import { readProfile, resolveProfile } from "../src/localization";
 
 // Frozen before migration. Preserve every array order, including decks and nested objects.
 const baselines = {
@@ -27,6 +28,7 @@ function normalize(value: unknown): unknown {
 }
 
 interface Save {
+    LuaScript: string;
     ObjectStates: {
         GUID: string;
         LuaScript: string;
@@ -52,8 +54,12 @@ function mapUrl(assets: Asset[]) {
     return maps[0].url;
 }
 
-function checkEdition(edition: Edition, file: string) {
-    const save: Save = readJsonSync(file);
+async function checkEdition(edition: Edition, file: string) {
+    const byGuid = new Map<string, unknown>();
+    const save: Save = JSON.parse(readFileSync(file, "utf8"), (_, item) => {
+        if (item?.GUID) byGuid.set(item.GUID, item);
+        return item;
+    });
     const expected = baselines[edition];
     const objects = new Map(save.ObjectStates.map((o) => [o.GUID, o]));
     const board = objects.get("034932")!.CustomImage!;
@@ -88,6 +94,29 @@ function checkEdition(edition: Edition, file: string) {
     }
 
     verify();
+    const profile = await readProfile(edition.toLowerCase());
+    const result = await resolveProfile("mod/src/WarOfTheRing.json", profile);
+    for (const [key, guid, field] of profile.bindings) {
+        if (field === "reference") continue; // Only present in the source manifest.
+        const owner = guid === "save" ? save : byGuid.get(guid);
+        const actual = field
+            .split(".")
+            .reduce((value: unknown, part) => (value as Record<string, unknown>)[part], owner);
+        assert.strictEqual(actual, profile.values.get(key), `${edition} ${key} ${guid}.${field}`);
+    }
+    // The old RU Erebor controller omits one blank line after setRotation.
+    const lua = (text: string) =>
+        text
+            .replace(/\r\n/g, "\n")
+            .replace(/\n\n(?= +local ereborPosition = ereborStrongholdPosition)/, "\n")
+            .trim();
+    const scripts = [save, ...save.ObjectStates].map((item) => lua(item.LuaScript || ""));
+    for (const [name, source] of Array.from(result.scripts)) {
+        assert.ok(
+            scripts.some((script) => script.includes(lua(source))),
+            edition + " " + name
+        );
+    }
     const other = edition === "EN" ? "RU" : "EN";
     const image = board.ImageURL;
     board.ImageURL = mapUrl(assetsFor(other));
@@ -105,5 +134,12 @@ function checkEdition(edition: Edition, file: string) {
 const paths = process.argv.slice(2);
 if (paths.length !== 0 && paths.length !== 2) throw new Error("Provide both EN and RU save paths");
 const root = "docs/generated/localization-baseline";
-checkEdition("EN", paths[0] || root + "/EN/WarOfTheRing.json");
-checkEdition("RU", paths[1] || root + "/RU/WarOfTheRing.json");
+async function main() {
+    await checkEdition("EN", paths[0] || root + "/EN/WarOfTheRing.json");
+    await checkEdition("RU", paths[1] || root + "/RU/WarOfTheRing.json");
+}
+
+main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});

@@ -1,0 +1,124 @@
+import assert from "assert";
+import fs from "fs-extra";
+import os from "os";
+import path from "path";
+import { profileValues, readProfile, resolveProfile } from "../src/localization";
+import { localizePositions } from "../src/localizedPositions";
+
+const { test } = require("node:test");
+const manifest = "mod/src/WarOfTheRing.json";
+
+test("profiles: reject unknown languages, extra, repeated and missing keys", async () => {
+    await assert.rejects(readProfile("fr"), /Unknown locale/);
+    const { values, bindings } = await readProfile("ru");
+    const rows = Array.from(values);
+    assert.throws(() => profileValues("ru", [...rows, ["typo", 1]], bindings), /unknown key typo/);
+    assert.throws(() => profileValues("ru", [...rows, rows[0]], bindings), /duplicate key/);
+    for (const key of ["map.ImageURL", "thranduil.x"]) {
+        assert.throws(
+            () =>
+                profileValues(
+                    "ru",
+                    rows.filter(([k]) => k !== key),
+                    bindings
+                ),
+            (error) => error.message.includes("missing values for " + key)
+        );
+    }
+});
+
+test("profiles: reject conflicting field bindings and wrong card identities", async () => {
+    const profile = await readProfile("en");
+    const first = profile.bindings[0];
+    profile.bindings = [first, first];
+    await assert.rejects(resolveProfile(manifest, profile), /duplicate target/);
+    profile.bindings = [[first[0], first[1], first[2], -1]];
+    await assert.rejects(resolveProfile(manifest, profile), /CardID mismatch/);
+});
+
+test("profiles: refuse an ambiguous GUID even if one card matches", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-profile-"));
+    try {
+        const profile = await readProfile("ru");
+        const [key, GUID, field, CardID] = profile.bindings[0];
+        const file = path.join(root, "Example.json");
+        await fs.writeJson(file, { Save: {}, ObjectPaths: ["./a.json", "./b.json"] });
+        await fs.outputJson(path.join(root, "Example/a.json"), { Object: { GUID, CardID } });
+        await fs.outputJson(path.join(root, "Example/b.json"), { Object: { GUID } });
+        await assert.rejects(resolveProfile(file, profile), (error) =>
+            error.message.includes(`${key} at ${GUID}.${field}: expected one primary object`)
+        );
+    } finally {
+        await fs.remove(root);
+    }
+});
+
+test("profiles: require exactly one position in its Lua context", async () => {
+    const file = "CharacterSpawnController.ttslua";
+    const source = await fs.readFile("mod/src/includes/" + file, "utf8");
+    assert.throws(
+        () => localizePositions(file, source.replace("Thranduil:", "Other:"), () => 1),
+        /thranduil matched 0/
+    );
+    assert.throws(
+        () => localizePositions(file, source + "\n" + source, () => 1),
+        /thranduil matched 2/
+    );
+});
+
+for (const locale of ["en", "ru"]) {
+    test(`profiles: ${locale} resolves every target and keeps shared values`, async () => {
+        const profile = await readProfile(locale);
+        const result = await resolveProfile(manifest, profile);
+        const { tree, references, scripts, deckPattern } = result;
+        const ru = locale === "ru";
+        assert.strictEqual(profile.bindings.length, 322);
+        assert.strictEqual(profile.values.size, 80);
+        assert.strictEqual(tree.objects.length, 724);
+        assert.strictEqual(references.size, 2);
+        assert.strictEqual(scripts.size, 4);
+        const report = await fs.readJson(
+            `docs/asset-checks/2026-12-25/${locale.toUpperCase()}.json`
+        );
+        const urls = new Map<string, number>();
+        for (const asset of report.assets) urls.set(asset.url, asset.uses.length);
+        let count = 0;
+        for (const [key, guid, field] of profile.bindings) {
+            if (!/URL$/i.test(field)) continue;
+            const url = profile.values.get(key) as string;
+            assert.ok(urls.has(url), key);
+            urls.set(url, urls.get(url)! - 1);
+            const asset = report.assets.find((item: { url: string }) => item.url === url);
+            assert.ok(
+                asset.uses.some(
+                    (use: { guid: string; field: string }) =>
+                        use.guid === guid && use.field === "Object." + field
+                ),
+                key + " " + guid
+            );
+            count++;
+        }
+        assert.strictEqual(count, 300);
+        assert.strictEqual(Array.from(urls.values()).filter((n) => n === 0).length, 42);
+        assert.strictEqual(deckPattern, profile.values.get("atlas.shadowStrategy"));
+        assert.strictEqual(
+            tree.global.save.SaveName,
+            ru ? "Война Кольца RUS + All DLC" : "WarOfTheRing"
+        );
+        const book = tree.byGuid.get("74ba38")![0];
+        assert.strictEqual(book.object.Nickname, ru ? "Almanac" : "War of the Ring FAQ");
+        assert.strictEqual(
+            references.get(book.path),
+            ru ? "./Rulebooks/Almanac.74ba38.json" : "./Rulebooks/War_of_the_Ring_FAQ.74ba38.json"
+        );
+        const panel = scripts.get("CharacterSpawnController.ttslua")!;
+        const match =
+            /Name = "Thranduil: King of the Woodland Realm",\s*Position = \{\s*x = ([\d.]+),\s*y = ([\d.]+),\s*z = ([\d.]+)/.exec(
+                panel
+            );
+        assert.deepStrictEqual(
+            match && match.slice(1).map(Number),
+            ru ? [13.3787, 0.96, 14.9951] : [14.87, 0.96, 15.15]
+        );
+    });
+}
