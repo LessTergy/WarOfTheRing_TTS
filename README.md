@@ -114,6 +114,31 @@ Both commands default to `mod/src/WarOfTheRing.json`. To inspect a separate
 source tree, pass its manifest, e.g. `npm run validate -- ../ru/mod/src/WarOfTheRing.json`.
 If reading or parsing fails, existing reports may describe an earlier run.
 
+### Check external assets
+
+Run `npm run validate:assets` to contact the public HTTP(S) hosts in the current
+source tree. For another copy use `npm run validate:assets -- ../ru/mod/src/WarOfTheRing.json`.
+This command builds a fresh inventory in memory and prints results to the console.
+It does not modify the mod. Use Node.js 24 as tested in this project.
+
+Each unique URL gets one check. The checker reads headers and samples up to
+8 KiB for non-audio assets, including when a server rejects HEAD. Audio checks
+use HEAD only. A matching prefix cannot establish that an entire file is intact.
+The checker runs at most four checks concurrently, allows three redirects and
+uses a 10-second deadline per method including redirects. Temporary failures can
+trigger one retry. A longer Retry-After leaves the check incomplete.
+
+| Result | Meaning |
+| --- | --- |
+| `ok` | Recognized file prefix or audio metadata |
+| `broken` | Missing or empty resource, HTML page or recognizable wrong format |
+| `unverified` | Access denied, rate limit, timeout, server failure, unsafe destination or inconclusive content |
+
+For problems, follow the first source location in the console or find every
+use in `assets.json` after running `npm run analyze` on the same tree. Exit
+code 0 means all checks passed, 1 means at least one confirmed defect, and 2
+means incomplete checks or a command error without a confirmed defect.
+
 ### Verify the build without opening TTS
 
 Run `npm test` for the small fixtures and failure cases. Run

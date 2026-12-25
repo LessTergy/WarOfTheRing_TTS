@@ -1,7 +1,7 @@
 {
     "name": "war-of-the-ring-tts-mod",
     "scripts": {
-        "test": "ts-node tests/build.test.ts && ts-node tests/objectTree.test.ts",
+        "test": "ts-node tests/build.test.ts && ts-node tests/objectTree.test.ts && ts-node tests/checkAssets.test.ts",
         "test:mod": "ts-node tests/mod.test.ts",
         "analyze": "ts-node ./tool/analyze.ts",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
@@ -11,7 +11,8 @@
         "lint:fix": "prettier --ignore-path .prettierignore --write src tool contrib && eslint src tool --fix --ext .ts",
         "lint:lua": "luacheck mod/src",
         "start": "npx ts-node tool/main.ts develop mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
-        "validate": "ts-node ./tool/validate.ts"
+        "validate": "ts-node ./tool/validate.ts",
+        "validate:assets": "ts-node ./tool/validateAssets.ts"
     },
     "license": "MIT",
     "bugs": {
