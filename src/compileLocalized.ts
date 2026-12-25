@@ -2,19 +2,25 @@ import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { compileSaveFile } from "./index";
-import { readProfile, resolveProfile } from "./localization";
+import { Profile, readProfile, resolveProfile } from "./localization";
 import { objectFolder } from "./objectTree";
 
-/** Materialize one edition in isolation, then use the normal atomic save writer. */
-export async function compileLocalized(
+export const defaultManifest = "mod/src/WarOfTheRing.json";
+
+export function editions(language?: string) {
+    if (language === undefined) return ["en", "ru"];
+    if (language !== "en" && language !== "ru") throw new Error("Unknown locale: " + language);
+    return [language];
+}
+
+/** Keep the same temporary source layout for compilation, checks and analysis. */
+export async function withLocalizedSource<T>(
     manifest: string,
-    output: string,
     language: string,
-    reload = false
+    use: (file: string, profile: Profile) => Promise<T>
 ) {
     const source = path.dirname(path.resolve(manifest));
     const profile = await readProfile(language, path.join(source, "..", "locales"));
-    const target = path.join(path.dirname(output), profile.locale, path.basename(output));
     const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-locale-"));
     try {
         const root = path.join(temporary, "src");
@@ -42,10 +48,17 @@ export async function compileLocalized(
         for (const [file, text] of Array.from(scripts)) {
             await fs.writeFile(path.join(root, "includes", file), text);
         }
-        await compileSaveFile(staged, target, { reload });
+        return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {
             console.warn(`Could not remove temporary directory "${temporary}".`, error);
         });
     }
+}
+
+export function compileLocalized(manifest: string, output: string, language: string, reload = false) {
+    return withLocalizedSource(manifest, language, (staged, profile) => {
+        const target = path.join(path.dirname(output), profile.locale, path.basename(output));
+        return compileSaveFile(staged, target, { reload });
+    });
 }

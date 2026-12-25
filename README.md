@@ -36,9 +36,9 @@ scripts and objects.
 
 > _WARNING_: Currently only Windows-based development is fully supported.
 
-**Save your table edits before building.** Both `npm start` and
-`npm run compile` replace `dist/WarOfTheRing.json` on success. Copy any
-edits made in TTS outside `dist/` first.
+**Save your table edits outside `dist/` before building.** On `master`,
+`npm start` builds both editions. Plain `npm run compile` still builds
+`dist/WarOfTheRing.json` directly from the source tree.
 
 On `master`, select an edition to build into a dedicated folder.
 
@@ -57,8 +57,11 @@ Once you've cloned the repository, you can build the mod:
 # Install all NodeJS required dependencies.
 npm install
 
-# Creates a symbolic link to your TTS save folder, and compiles the mod.
+# Build both editions and expose them in Saves/TTSDevLink/en and ru.
 npm start
+
+# Update just the Russian edition.
+npm start -- --lang ru
 ```
 
 For subsequent updates, you can just use compile on-demand:
@@ -71,22 +74,17 @@ npm run compile
 npm run compile -- --reload
 ```
 
-### Import edits from Tabletop Simulator
+Windows uses the current Documents folder, including OneDrive redirection.
+For a custom location use `npm start -- --tts-home "<Tabletop Simulator folder>"`.
+An existing link to `dist` is reused. In a regular `TTSDevLink` folder, the
+command creates edition links alongside existing saves. A conflicting link
+or directory at an edition path stops setup.
 
-Use the source tree for the language of your edited save. Keep a separate
-copy of the save and place the version to import at `dist/WarOfTheRing.json`.
-Run the following command before rebuilding.
+### Editing shared sources
 
-```sh
-npm run extract
-```
-
-Extraction checks a temporary rebuild before updating `mod/src/`. It uses
-the existing manifest to recover object paths and shared Lua links. An
-empty directory lacks this information. If a shared script in the save
-conflicts with the local module, extraction stops. Compare the scripts and
-merge the intended edits in the source files. Review `git status` and
-`git diff -- mod/src` after importing, including any newly created files.
+The CLI blocks `npm run extract` to protect the shared tree. Make permanent
+edits in the project. The extractor runs on isolated copies in round-trip
+tests. The following recovery notes cover previous imports.
 
 ### Recovery
 
@@ -105,7 +103,8 @@ broken handler reference produces a nonzero exit code. Dynamic targets
 and repeated GUIDs are reported for review and do not block validation.
 
 Run `npm run analyze` for the same checks and four local reports under
-`docs/generated/`. Each run replaces the previous reports for that directory.
+`docs/generated/en/` and `docs/generated/ru/`. Each run replaces the reports
+for the selected editions.
 
 | Report | Contents |
 | --- | --- |
@@ -116,18 +115,20 @@ Run `npm run analyze` for the same checks and four local reports under
 
 Both commands work offline. In `assets.json`, look up a URL in `assets` and
 follow its `uses` to the owning object, source file and field. For example,
-one atlas can appear on many cards. The edition label comes from the two
-known `SaveName` values and falls back to `unknown`. Check the map itself
-when verifying the edition. The inventory does not test availability.
+one atlas can appear on many cards. Use `profileKey` to find localized values
+in `mod/locales`. The inventory does not test availability.
 
-Both commands default to `mod/src/WarOfTheRing.json`. To inspect a separate
+Both commands check both profiles by default. Append `-- --lang ru` or
+`-- --lang en` for one edition. To inspect a separate
 source tree, pass its manifest, e.g. `npm run validate -- ../ru/mod/src/WarOfTheRing.json`.
 If reading or parsing fails, existing reports may describe an earlier run.
 
 ### Check external assets
 
-Run `npm run validate:assets` to contact the public HTTP(S) hosts in the current
-source tree. For another copy use `npm run validate:assets -- ../ru/mod/src/WarOfTheRing.json`.
+Run `npm run validate:assets` to contact public HTTP(S) hosts for both profiles.
+Append `-- --lang ru` or `-- --lang en` for one edition. Profile reports go to
+`docs/generated/asset-checks/en/` and `docs/generated/asset-checks/ru/`.
+For another copy use `npm run validate:assets -- ../ru/mod/src/WarOfTheRing.json`.
 This command builds a fresh inventory in memory and prints results to the console.
 It does not modify the mod. Use Node.js 24 as tested in this project.
 
@@ -170,7 +171,8 @@ It is disabled by default.
 ### Verify the build without opening TTS
 
 Run `npm test` for the small fixtures and failure cases. Run
-`npm run test:mod` for two full cycles on a temporary copy of the current
-mod. This checks the save data, the original source files byte for byte,
+`npm run test:mod` for two full cycles on a temporary copy of each edition.
+Append `-- --lang ru` or `-- --lang en` for one edition.
+This checks the save data, the original source files byte for byte,
 and whether shared marker scripts still receive module edits. Both commands
 were tested with Node.js 24.21.0 on Windows.

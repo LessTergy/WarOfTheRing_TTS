@@ -1,7 +1,7 @@
 import minimist from "minimist";
 import { exit } from "shelljs";
-import { compileSaveFile, createSymlink, extractSaveFile } from "../src";
-import { compileLocalized } from "../src/compileLocalized";
+import { compileSaveFile, createSymlink } from "../src";
+import { compileLocalized, editions } from "../src/compileLocalized";
 
 // Changes the default behavior of unhandled promises.
 require("make-promises-safe");
@@ -19,16 +19,14 @@ require("make-promises-safe");
             await compileSaveFile(positional[1], positional[2], { reload });
             break;
         case "extract":
-            console.info(`Extracting "${positional[1]}" -> "${positional[2]}"`);
-            await extractSaveFile(positional[1], positional[2]);
-            break;
+            throw new Error("Import into shared sources is disabled. Edit mod/src and mod/locales.");
         case "develop":
-            console.info(
-                `Compiling "${positional[1]}" -> "${positional[2]}"...`
-            );
-            await compileSaveFile(positional[1], positional[2]);
-            const symLink = await createSymlink();
-            console.info(`Created "${symLink}" -> "${positional[2]}"`);
+            const languages = editions(args.lang);
+            for (const language of languages) {
+                await compileLocalized(positional[1], positional[2], language);
+            }
+            const symLink = await createSymlink(args["tts-home"], languages);
+            console.info(`TTS saves: ${symLink} (${languages.join(", ")})`);
             break;
         case "generate":
             //await generateFiles();

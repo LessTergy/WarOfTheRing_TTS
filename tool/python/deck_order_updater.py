@@ -1,7 +1,8 @@
+import argparse
 import json
 import os
-
-from find_text_files_by_pattern import find_files_by_text
+from pathlib import Path
+import subprocess
 
 
 def rename_image_files(files_folder) -> dict:
@@ -37,7 +38,7 @@ def change_number_in_json(block_name, file_paths, value_dict) -> dict:
     id_dict = dict()
 
     for file_path in file_paths:
-        with open(file_path, "r+") as file:
+        with open(file_path, "r+", encoding="utf-8") as file:
             json_data = json.load(file)
             object_block = json_data["Object"]
 
@@ -66,43 +67,40 @@ def change_number_in_json(block_name, file_paths, value_dict) -> dict:
 
 
 def find_and_replace_old_values(block_name, file_paths, value_dict):
-    for old_value, new_value in value_dict.items():
-        for file_path in file_paths:
-            with open(file_path, "r+") as file:
-                json_data = json.load(file)
-                object_block = json_data["Object"]
-
-                if block_name not in object_block:
-                    continue
-
-                ids = object_block[block_name]
-
-                if old_value not in ids:
-                    continue
-
-                index_to_replace = ids.index(old_value)
-                ids[index_to_replace] = new_value
-
-                object_block[block_name] = ids
-                print(f"find_and_replace_old_values - {old_value} -> {new_value}")
-
-                json_data["Object"] = object_block
-                file.seek(0)
-                json.dump(json_data, file, indent=4)
-                file.truncate()
+    # Apply permutations simultaneously so a swap cannot remap an ID twice.
+    for file_path in file_paths:
+        data = json.loads(file_path.read_text(encoding="utf-8"))
+        ids = data["Object"].get(block_name, [])
+        updated = [value_dict.get(card, card) for card in ids]
+        if updated != ids:
+            data["Object"][block_name] = updated
+            file_path.write_text(json.dumps(data, indent=4), encoding="utf-8")
 
 
-image_folder = "./../images"
-deck_dict = rename_image_files(image_folder)
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--lang", choices=["en", "ru"], required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--images", default="../images")
+    args = parser.parse_args()
+    targets = json.loads(subprocess.check_output(
+        ["node", "-r", "ts-node/register", "tool/deckTargets.ts", args.lang],
+        encoding="utf-8"))
+    print(targets["url"], len(targets["files"]), "objects")
+    if args.dry_run:
+        return
+    files = [Path("mod/src") / name for name in targets["files"]]
+    bindings = Path("mod/locales/bindings.json")
+    rows = json.loads(bindings.read_text(encoding="utf-8"))
+    order = rename_image_files(args.images)
+    changed = change_number_in_json("CardID", files, order)
+    find_and_replace_old_values("DeckIDs", files, changed)
+    for row in rows:
+        if row[0] == "atlas.shadowStrategy" and len(row) == 4:
+            row[3] = changed.get(row[3], row[3])
+    bindings.write_text("[\n" + ",\n".join("    " + json.dumps(row) for row in rows) + "\n]\n",
+                        encoding="utf-8")
 
-source_directory = "./mod/src/WarOfTheRing"
-pattern = "https://steamusercontent-a.akamaihd.net/ugc/2447234026480055128/E0895467D507F7588D5AF665C9EC70FEB0C98667/"
-files_extension = ".json"
 
-file_paths = find_files_by_text(source_directory, pattern, files_extension, True)
-
-card_id_block_name = "CardID"
-new_values_dict = change_number_in_json(card_id_block_name, file_paths, deck_dict)
-
-deck_id_block_name = "DeckIDs"
-find_and_replace_old_values(deck_id_block_name, file_paths, new_values_dict)
+if __name__ == "__main__":
+    main()

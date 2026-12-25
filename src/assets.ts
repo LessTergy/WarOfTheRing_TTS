@@ -2,6 +2,7 @@ import { Expression, Node } from "luaparse";
 import { Scripts, scriptSources } from "./scriptSources";
 
 interface Use {
+    profileKey?: string;
     version: string;
     owner: string;
     guid: string | null;
@@ -106,11 +107,11 @@ function scanXml(xml: string, record: RecordValue) {
 }
 
 /** Offline inventory of reachable sources. Do not execute Lua or resolve URLs. */
-export function collectAssets(graph: Scripts, sources = scriptSources(graph)) {
+export function collectAssets(graph: Scripts, sources = scriptSources(graph), edition?: string) {
     const { global, objects } = graph.tree;
     const saveName = global.save.SaveName;
-    const version = saveName === "WarOfTheRing" ? "EN"
-        : saveName === "Война Кольца RUS + All DLC" ? "RU" : "unknown";
+    const version = edition || (saveName === "WarOfTheRing" ? "EN"
+        : saveName === "Война Кольца RUS + All DLC" ? "RU" : "unknown");
     const byUrl = new Map<string, (Use & { kind: string })[]>();
     const review: (Use & { reason: string; value?: string })[] = [];
     const owners = new Map(objects.map(entry => [entry.path, entry.object] as const));

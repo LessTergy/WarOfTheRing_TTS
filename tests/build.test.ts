@@ -4,7 +4,7 @@ import { spawnSync } from "child_process";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
-import { compileSaveFile, extractSaveFile } from "../src";
+import { compileSaveFile, createSymlink, extractSaveFile } from "../src";
 
 // The project's @types/node 12 predates the built-in test runner.
 const { test, mock } = require("node:test");
@@ -385,6 +385,38 @@ async function failWrite(file: string) {
     await fs.outputFile(file, "partial");
     throw new Error("simulated write failure");
 }
+
+saveTest("develop: preserve saves, reuse edition links and reject collisions", async ({ source }) => {
+    const root = path.dirname(source);
+    const folder = path.join(root, "Saves", "TTSDevLink");
+    const output = path.join(root, "dist");
+    const old = path.join(folder, "old.json");
+    await fs.outputFile(old, "previous table");
+    for (const lang of ["en", "ru"]) await fs.outputFile(path.join(output, lang, "table.json"), lang);
+    await createSymlink(root, ["en"], output);
+    await createSymlink(root, ["en", "ru"], output);
+    for (const lang of ["en", "ru"]) {
+        assert.strictEqual(await fs.readFile(path.join(folder, lang, "table.json"), "utf8"), lang);
+    }
+    assert.strictEqual(await fs.readFile(old, "utf8"), "previous table");
+    const other = path.join(root, "other");
+    await fs.ensureDir(path.join(other, "en"));
+    await assert.rejects(createSymlink(root, ["en"], other), /Existing save path/);
+    assert.strictEqual(await fs.readFile(path.join(folder, "en/table.json"), "utf8"), "en");
+});
+
+saveTest("extract: CLI blocks import even with a valid save and manifest", async ({input, source, manifest}) => {
+    await extractSaveFile(input, source);
+    const before = await fs.readFile(manifest);
+    const save = await fs.readJson(input);
+    save.SaveName = "Imported edit";
+    await fs.writeJson(input, save);
+    const result = spawnSync(process.execPath, ["-r", require.resolve("ts-node/register/transpile-only"),
+        path.resolve("tool/main.ts"), "extract", input, source], {encoding: "utf8"});
+    assert.strictEqual(result.status, 1, result.stderr);
+    assert.ok(result.stderr.includes("Import into shared sources is disabled"));
+    assert.deepStrictEqual(await fs.readFile(manifest), before);
+});
 
 saveTest("compile: partial write", async (files) => {
     await extractSaveFile(files.input, files.source);

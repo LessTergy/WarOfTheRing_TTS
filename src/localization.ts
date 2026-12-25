@@ -5,7 +5,7 @@ import { readObjectTree } from "./objectTree";
 
 type Value = string | number;
 type Binding = [string, string, string, number?];
-interface Profile {
+export interface Profile {
     locale: string;
     bindings: Binding[];
     values: Map<string, Value>;

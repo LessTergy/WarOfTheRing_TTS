@@ -7,7 +7,7 @@
         "test:localized-build": "ts-node tests/localizedBuild.test.ts",
         "analyze": "ts-node ./tool/analyze.ts",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
-        "extract": "npx ts-node tool/main.ts extract dist/WarOfTheRing.json mod/src",
+        "extract": "ts-node tool/main.ts extract",
         "generate": "npx ts-node tool/main.ts generate",
         "lint": "prettier --ignore-path .prettierignore --list-different src tool contrib && eslint src tool --ext .ts",
         "lint:fix": "prettier --ignore-path .prettierignore --write src tool contrib && eslint src tool --fix --ext .ts",

@@ -1,6 +1,6 @@
 import TTS, { OutgoingJsonObject } from "@matanlurey/tts-editor";
 import * as expander from "@matanlurey/tts-expander";
-import * as steam from "@matanlurey/tts-runner/steam_finder";
+import { execFileSync } from "child_process";
 import { ObjectState } from "@matanlurey/tts-save-files";
 import fs from "fs-extra";
 import os from "os";
@@ -91,32 +91,37 @@ export async function compileSaveFile(
     }
 }
 
-export async function destroySymlink(homeDir?: string): Promise<void> {
-    // TODO: Add non-win32 support.
-    if (!homeDir) {
-        if (os.platform() !== "win32") {
-            throw new Error(`Unsupported platform: ${os.platform()}`);
-        }
-        homeDir = steam.homeDir.win32(process.env);
-    }
-    const from = path.join(homeDir, "Saves", "TTSDevLink");
-    return fs.remove(from);
+function ttsHome() {
+    if (os.platform() !== "win32") throw new Error("Specify --tts-home outside Windows");
+    // Documents can be redirected to OneDrive, including a localized folder name.
+    const docs = execFileSync("powershell.exe", [
+        "-NoProfile", "-NonInteractive", "-Command",
+        "[Console]::OutputEncoding = [Text.Encoding]::UTF8; [Environment]::GetFolderPath('MyDocuments')",
+    ], { encoding: "utf8", windowsHide: true }).trim();
+    if (!path.isAbsolute(docs)) throw new Error("Cannot locate Documents. Specify --tts-home");
+    return path.join(docs, "My Games", "Tabletop Simulator");
 }
 
-export async function createSymlink(homeDir?: string): Promise<string> {
-    // TODO: Add non-win32 support.
-    if (!homeDir) {
-        if (os.platform() !== "win32") {
-            throw new Error(`Unsupported platform: ${os.platform()}`);
-        }
-        homeDir = steam.homeDir.win32(process.env);
+export async function createSymlink(homeDir = ttsHome(), languages = ["en", "ru"], output = "dist") {
+    const folder = path.resolve(homeDir, "Saves", "TTSDevLink");
+    const dist = await fs.realpath(output);
+    await fs.ensureDir(folder);
+    if ((await fs.lstat(folder)).isSymbolicLink()) {
+        if (await fs.realpath(folder) === dist) return folder;
+        throw new Error(`Existing link points elsewhere: ${folder}`);
     }
-    await destroySymlink(homeDir);
-    const from = path.join(homeDir, "Saves", "TTSDevLink");
-    await fs.symlink(
-        path.resolve("dist"),
-        from,
-        os.platform() === "win32" ? "junction" : "dir"
-    );
-    return from;
+    const pending = [];
+    for (const language of languages) {
+        const link = path.join(folder, language);
+        const target = await fs.realpath(path.join(dist, language));
+        if (await fs.pathExists(link)) {
+            if (await fs.realpath(link) !== target) throw new Error(`Existing save path: ${link}`);
+        } else {
+            pending.push({ target, link });
+        }
+    }
+    for (const { target, link } of pending) {
+        await fs.symlink(target, link, os.platform() === "win32" ? "junction" : "dir");
+    }
+    return folder;
 }

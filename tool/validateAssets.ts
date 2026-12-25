@@ -3,11 +3,10 @@ import path from "path";
 import { sampleAsset } from "../src/assetHttp";
 import { assetReport, reportJson } from "../src/assetReport";
 import { checkAssets } from "../src/checkAssets";
-import { inspectMod } from "./validate";
+import { inspectSource, sourcesFor } from "./validate";
 
-function inputs(args: string[]) {
-    if (!args.length) return [{ revision: "", manifest: "mod/src/WarOfTheRing.json" }];
-    if (args.length === 1 && !args[0].startsWith("-")) return [{ revision: "", manifest: args[0] }];
+function inputs(args: string[]): {revision: string; manifest: string; language?: string}[] {
+    if (args[0] !== "--report") return sourcesFor(args).map(source => ({ ...source, revision: "" }));
     const jobs = [];
     for (let i = 0; i < args.length; i += 3) {
         const [flag, revision, manifest] = args.slice(i, i + 3);
@@ -23,9 +22,9 @@ async function run() {
     const proxyDns = args.includes("--proxy-dns");
     const jobs = inputs(args.filter((arg) => arg !== "--proxy-dns"));
     const editions = await Promise.all(
-        jobs.map(async ({ revision, manifest }) => {
-            const { assets: inventory } = await inspectMod(manifest);
-            return { revision, inventory };
+        jobs.map(async ({ revision, manifest, language }) => {
+            const { assets: inventory } = await inspectSource(manifest, language);
+            return { revision, inventory, language };
         })
     );
     const assets = editions.flatMap((e) => e.inventory.assets);
@@ -45,14 +44,15 @@ async function run() {
 
     const checkedAt = new Date().toISOString();
     let code = 0;
-    for (const { revision, inventory } of editions) {
+    for (const { revision, inventory, language } of editions) {
         const report = assetReport(inventory, revision, results, checkedAt);
-        if (revision) {
+        if (revision || language) {
             const file = path.join(
                 "docs",
                 "generated",
                 "asset-checks",
-                [checkedAt.replace(/:/g, "-"), report.version, revision].join("-") + ".json"
+                language || "",
+                [checkedAt.replace(/:/g, "-"), report.version, revision].filter(Boolean).join("-") + ".json"
             );
             await fs.outputFile(file, reportJson(report), { flag: "wx" });
             console.info(file);
@@ -65,7 +65,7 @@ async function run() {
             const { uses } = result;
             const first = uses[0];
             console.info(
-                "  " + first.file,
+                "  " + (first.profileKey ? `mod/locales/${language}.json ${first.profileKey}` : first.file),
                 first.field,
                 first.guid ? first.guid + " " + first.name : first.name,
                 "(" + uses.length + (uses.length === 1 ? " use)" : " uses)")

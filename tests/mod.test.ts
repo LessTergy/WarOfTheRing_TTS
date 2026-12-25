@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from "util";
 import { compileSaveFile, extractSaveFile } from "../src";
 import { readScriptGraph } from "../src/scriptGraph";
 import { linkHandlers } from "../src/handlerGraph";
+import { defaultManifest, editions, withLocalizedSource } from "../src/compileLocalized";
 
 // Verify the source walk against the expander's independently assembled save.
 async function verifyTree(manifest: string, objects: ObjectState[]) {
@@ -104,13 +105,13 @@ async function snapshot(folder: string, relative = "", files = new Map<string, B
     return files;
 }
 
-async function verifyMod() {
+async function verifyMod(input: string) {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-mod-"));
     try {
         const source = path.join(root, "src");
         const manifest = path.join(source, "WarOfTheRing.json");
         const save = path.join(root, "dist", "WarOfTheRing.json");
-        await fs.copy(path.resolve(process.argv[2] || "mod/src"), source, { dereference: true });
+        await fs.copy(path.resolve(input), source, { dereference: true });
         const originals = await snapshot(source);
         await compileSaveFile(manifest, save);
         const expected = await fs.readJson(save);
@@ -148,7 +149,17 @@ async function verifyMod() {
     }
 }
 
-verifyMod().catch((error) => {
+async function run() {
+    const args = process.argv.slice(2);
+    if (args.length === 1 && !args[0].startsWith("-")) return verifyMod(args[0]);
+    if (args.length && (args.length !== 2 || args[0] !== "--lang")) throw new Error("Expected --lang en|ru");
+    for (const language of editions(args[1])) {
+        console.info(language.toUpperCase());
+        await withLocalizedSource(defaultManifest, language, file => verifyMod(path.dirname(file)));
+    }
+}
+
+run().catch((error) => {
     console.error(error);
     process.exitCode = 1;
 });
