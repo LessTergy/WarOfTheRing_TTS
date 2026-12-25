@@ -16,6 +16,6 @@
         "lib": ["ES2020"]
     },
 
-    "include": ["contrib", "mod", "src", "tool"],
+    "include": ["contrib", "mod", "src", "tests", "tool"],
     "exclude": ["node_modules"]
 }

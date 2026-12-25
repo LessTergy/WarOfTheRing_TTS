@@ -9,9 +9,9 @@
             "rotX": 0,
             "rotY": 179.96,
             "rotZ": 0,
-            "scaleX": 0.4,
-            "scaleY": 0.4,
-            "scaleZ": 0.4
+            "scaleX": 0.5,
+            "scaleY": 0.5,
+            "scaleZ": 0.5
         },
         "Nickname": "Gimli",
         "Description": "Character;3D;Companion;FreePeoples;",
@@ -41,10 +41,10 @@
         "HideWhenFaceDown": false,
         "Hands": false,
         "CustomMesh": {
-            "MeshURL": "https://steamusercontent-a.akamaihd.net/ugc/1593666374176375017/A1A8A4515C0ED81564921BD007D81D62686F8B9A/",
+            "MeshURL": "https://steamusercontent-a.akamaihd.net/ugc/15858898440550879672/FC0580020F4A7232F1C97B211A296124142282F5/",
             "DiffuseURL": "https://steamusercontent-a.akamaihd.net/ugc/1593666374176375482/A83FA00494236B5EE682DDDBAD75D255EC39D582/",
             "NormalURL": "",
-            "ColliderURL": "",
+            "ColliderURL": "https://steamusercontent-a.akamaihd.net/ugc/1487831460517710410/CA658A7F5B71856292F2E330BBBA03F3BE6EA939/",
             "Convex": true,
             "MaterialIndex": 3,
             "TypeIndex": 1,
@@ -68,15 +68,15 @@
                 "GUID": "f454fb",
                 "Name": "Custom_Model",
                 "Transform": {
-                    "posX": 0.03,
-                    "posY": -0.83,
-                    "posZ": -0.09,
+                    "posX": -0.044,
+                    "posY": -0.058,
+                    "posZ": 0,
                     "rotX": 0,
-                    "rotY": 180.0,
+                    "rotY": 0,
                     "rotZ": 0,
-                    "scaleX": 1.25,
-                    "scaleY": 2.5,
-                    "scaleZ": 1.25
+                    "scaleX": 1,
+                    "scaleY": 2,
+                    "scaleZ": 1
                 },
                 "Nickname": "Character Base",
                 "Description": "",

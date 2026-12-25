@@ -6,32 +6,7 @@ import fs from "fs-extra";
 import os from "os";
 import path from "path";
 
-/**
- * Reads a `{TTS-SAVE-FILE}.json`, and replaces the contents of a directory.
- */
-export async function extractSaveFile(
-    source: string,
-    output: string
-): Promise<void> {
-    if (!fs.pathExists(source)) {
-        throw new Error(`No source file "${source}".`);
-    }
-    if (!fs.pathExists(output)) {
-        console.info(`Creating output directory "${output}"`);
-        await fs.mkdirp(output);
-    } else {
-        const baseName = path.basename(source).split(".")[0];
-        const modOutput = path.join(output, baseName);
-        console.info(`Clearing output directory "${modOutput}"`);
-        await fs.remove(modOutput);
-        await fs.mkdirp(modOutput);
-        console.info(`Cleared "${modOutput}"`);
-    }
-    const splitter = new expander.SplitIO();
-    const modTree = await splitter.readSaveAndSplit(source);
-    await splitter.writeSplit(output, modTree);
-    console.info(`Wrote "${output}"...`);
-}
+export { extractSaveFile } from "./extract";
 
 function concatAllObjectScripts(
     states: ObjectState[],
@@ -60,24 +35,42 @@ export async function compileSaveFile(
     output: string,
     options?: { reload: boolean }
 ): Promise<void> {
-    if (!fs.pathExists(source)) {
-        throw new Error(`No source directory "${source}".`);
+    if (!(await fs.pathExists(source))) {
+        throw new Error(`No source file "${source}".`);
     }
-    const outputDir = path.dirname(output);
-    if (!fs.pathExists(outputDir)) {
-        console.info(`Creating output directory "${outputDir}"`);
-        await fs.mkdirp(outputDir);
-    } else {
-        console.info(`Clearing output directory "${outputDir}"`);
-        await fs.remove(outputDir);
-        await fs.mkdirp(outputDir);
+    if (await fs.pathExists(output)) {
+        const input = await fs.stat(source);
+        const target = await fs.stat(output);
+        if (input.dev === target.dev && input.ino === target.ino) {
+            throw new Error(`Cannot overwrite the source file "${source}".`);
+        }
     }
 
     console.info(`Reading "${source}"...`);
     const splitter = new expander.SplitIO();
     const saveFile = await splitter.readAndCollapse(source);
     console.info(`Writing "${output}"...`);
-    await fs.writeJson(output, saveFile);
+    const outputDir = path.dirname(output);
+    await fs.ensureDir(outputDir);
+    // Keep the staging file on the same volume so replacement needs one rename.
+    const staging = await fs.mkdtemp(path.join(outputDir, ".wotr-"));
+    try {
+        const temporary = path.join(staging, path.basename(output));
+        await fs.writeJson(temporary, saveFile);
+        const written = await fs.readJson(temporary);
+        if (JSON.stringify(written) !== JSON.stringify(saveFile)) {
+            throw new Error(`Failed to verify the save for "${output}".`);
+        }
+        await fs.rename(temporary, output);
+    } finally {
+        // A cleanup error must not mask a failed build or report a committed save as failed.
+        await fs.remove(staging).catch((error) => {
+            console.warn(
+                `Could not remove temporary directory "${staging}".`,
+                error
+            );
+        });
+    }
     console.info(`Wrote "${output}"...`);
     if (options?.reload) {
         const api = new TTS();

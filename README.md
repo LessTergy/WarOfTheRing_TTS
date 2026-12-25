@@ -3,11 +3,20 @@
 This project is a community-contributed open source mod for
 [Tabletop Simulator][1], emulating some features and game play of
 [War of the Ring][2].
-It is periodically updated to the [Steam Workshop][3].
+The [Russian edition on Steam Workshop][3] is based on
+[War of the Ring 2E by DevKev][5]. The `master` branch contains the English
+game materials. The `lang-ru` branch includes Russian assets and placement
+adjustments for the localized map.
+
+The [Star Wars: Legion mod for Tabletop Simulator][4] inspired this project's
+build workflow. We keep Lua scripts, XML layouts, and game objects in separate
+files and assemble them into a single Tabletop Simulator save.
 
 [1]: https://store.steampowered.com/app/286160/Tabletop_Simulator/
 [2]: https://boardgamegeek.com/boardgame/115746/war-of-the-ring-second-edition
 [3]: https://steamcommunity.com/sharedfiles/filedetails/?id=3174790136
+[4]: https://github.com/swlegion/tts
+[5]: https://steamcommunity.com/sharedfiles/filedetails/?id=1831369203
 
 
 ## Contributing
@@ -26,6 +35,11 @@ instead we have a series of scripts that "compile" it on demand from individual
 scripts and objects.
 
 > _WARNING_: Currently only Windows-based development is fully supported.
+
+**Save your table edits before building.** Both `npm start` and
+`npm run compile` replace `dist/WarOfTheRing.json` on success. Copy any
+edits made in TTS outside `dist/` first. Both language branches use the
+same output path.
 
 Once you've cloned the repository, you can build the mod:
 
@@ -47,10 +61,56 @@ npm run compile
 npm run compile -- --reload
 ```
 
-If you make any edits to the save file directly, you will need to reflect
-(extract) the changes into the `mod/**` folder:
+### Import edits from Tabletop Simulator
+
+Use the source tree for the language of your edited save. Keep a separate
+copy of the save and place the version to import at `dist/WarOfTheRing.json`.
+Run the following command before rebuilding.
 
 ```sh
-# This is a rarer workflow, but still supported.
 npm run extract
 ```
+
+Extraction checks a temporary rebuild before updating `mod/src/`. It uses
+the existing manifest to recover object paths and shared Lua links. An
+empty directory lacks this information. If a shared script in the save
+conflicts with the local module, extraction stops. Compare the scripts and
+merge the intended edits in the source files. Review `git status` and
+`git diff -- mod/src` after importing, including any newly created files.
+
+### Recovery
+
+Before replacing existing files, extraction prints the path
+to a backup under `mod/.wotr-backup-*/`. A failed replacement triggers a
+rollback. If the process was interrupted or you want to undo the import,
+copy the affected files from that run's backup to their matching paths
+under `mod/src/`. Check newly created files separately. The backup covers
+only replaced files. Keep the rest of the source tree in place.
+
+### Inspect the mod without opening TTS
+
+Run `npm run validate` for a read-only check of the object tree, script
+dependencies and handler references. A missing file, Lua parse error or
+broken handler reference produces a nonzero exit code. Dynamic targets
+and repeated GUIDs are reported for review and do not block validation.
+
+Run `npm run analyze` for the same checks and three local reports under
+`docs/generated/`. Each run replaces the previous reports for that directory.
+
+| Report | Contents |
+| --- | --- |
+| `objects.json` | Object paths, parents, states, card IDs and repeated GUIDs |
+| `dependencies.json` | Files and include links for each owner |
+| `handlers.json` | Definitions, call sites, matching functions and reasons for review |
+
+Both commands default to `mod/src/WarOfTheRing.json`. To inspect a separate
+source tree, pass its manifest, e.g. `npm run validate -- ../ru/mod/src/WarOfTheRing.json`.
+If reading or parsing fails, existing reports may describe an earlier run.
+
+### Verify the build without opening TTS
+
+Run `npm test` for the small fixtures and failure cases. Run
+`npm run test:mod` for two full cycles on a temporary copy of the current
+mod. This checks the save data, the original source files byte for byte,
+and whether shared marker scripts still receive module edits. Both commands
+were tested with Node.js 24.21.0 on Windows.

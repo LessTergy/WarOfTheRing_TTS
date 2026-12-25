@@ -1,0 +1,26 @@
+{
+    "SaveName": "Example",
+    "LuaScript": "",
+    "LuaScriptState": "",
+    "XmlUI": "",
+    "ObjectStates": [
+        {
+            "GUID": "a1b2c3",
+            "Name": "Bag",
+            "Nickname": "Bag",
+            "LuaScript": "",
+            "LuaScriptState": "",
+            "XmlUI": "",
+            "ContainedObjects": [
+                {
+                    "GUID": "d4e5f6",
+                    "Name": "BlockSquare",
+                    "Nickname": "Маркер",
+                    "LuaScript": "function onLoad()\n    print('Готово')\nend\n",
+                    "LuaScriptState": "{\"label\":\"Ход\",\"round\":2}\n",
+                    "XmlUI": "<Text id=\"turn\">Ход 2</Text>\n"
+                }
+            ]
+        }
+    ]
+}
