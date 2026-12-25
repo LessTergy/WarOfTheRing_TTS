@@ -217,9 +217,9 @@ local CharactersKingsConfig = {
         {
             Name = "Thranduil: King of the Woodland Realm",
             Position = {
-                x = 14.87,
+                x = 13.3787,
                 y = 0.96,
-                z = 15.15,
+                z = 14.9951,
             },
         },
     },
