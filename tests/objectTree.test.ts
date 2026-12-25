@@ -4,6 +4,7 @@ import os from "os";
 import path from "path";
 import { readObjectTree } from "../src/objectTree";
 import { readScriptGraph } from "../src/scriptGraph";
+import { linkHandlers } from "../src/handlerGraph";
 
 const { test, mock } = require("node:test");
 
@@ -28,6 +29,98 @@ function treeTest(name: string, run: (manifest: string, folder: string) => Promi
         }
     });
 }
+
+treeTest(
+    "handlers: restrict names to their owner and ignore comments and strings",
+    async (manifest, folder) => {
+        await fs.outputFile(
+            path.join(path.dirname(manifest), "Example.lua"),
+            `
+function onLoad() end
+function GlobalOnly() end
+getObjectFromGUID("123abc").call("Nested")
+getObjectFromGUID(id).call("Nested")
+-- Global.call("Comment")
+--[=[ function Missing() end ]=]
+local text = [[startLuaCoroutine(self, "Comment")]]
+`
+        );
+        const owner = "Example/Deck.123abc.json";
+        await fs.writeJson(path.join(folder, "Deck.123abc.json"), {
+            Object: {
+                GUID: "123abc",
+                LuaScript: "#include ./Deck.lua",
+                XmlUI: "#include ./Deck.xml",
+            },
+        });
+        await fs.outputFile(
+            path.join(folder, "Deck.lua"),
+            `
+function onLoad()
+    function Nested() end
+    local function Private() end
+    self.createButton({click_function="GlobalOnly", function_owner=Global})
+    self.createButton({function_owner=self, click_function="GlobalOnly"})
+    self.createButton({function_owner=self, click_function="Label", width=0, height=0})
+    startLuaCoroutine(self, "Private")
+    Global.call("Missing")
+    Global.call("Dynamic" .. suffix)
+    self.call("onLoad")
+end`
+        );
+        await fs.outputFile(
+            path.join(folder, "Deck.xml"),
+            `<!-- onClick="Ignored" -->
+<Button onClick="Nested" onMouseEnter='Global/GlobalOnly' />`
+        );
+        const { handlers } = linkHandlers(await readScriptGraph(manifest));
+        assert.deepStrictEqual(
+            handlers.map((h) => [h.name, h.status]),
+            [
+                ["Nested", "linked"],
+                ["Nested", "review"],
+                ["GlobalOnly", "linked"],
+                ["GlobalOnly", "error"],
+                ["Label", "review"],
+                ["Private", "error"],
+                ["Missing", "error"],
+                [undefined, "review"],
+                ["onLoad", "linked"],
+                ["Nested", "linked"],
+                ["GlobalOnly", "linked"],
+            ]
+        );
+        assert.deepStrictEqual(
+            handlers[8].matches.map((d) => d.owner),
+            [owner]
+        );
+        assert.strictEqual(handlers[9].line, 2);
+    }
+);
+
+treeTest(
+    "handlers: keep dynamic registration and ambiguous GUIDs for review",
+    async (manifest, folder) => {
+        await fs.outputFile(
+            path.join(path.dirname(manifest), "Example.lua"),
+            `
+_G[name] = function() end
+Global.call("CreatedAtRuntime")
+getObjectFromGUID("000abc").call("Shared")
+`
+        );
+        for (const card of ["A", "B"]) {
+            await fs.outputJson(path.join(folder, "Deck", "Cards", card + ".json"), {
+                Object: { GUID: "000abc" },
+            });
+        }
+        const { handlers } = linkHandlers(await readScriptGraph(manifest));
+        assert.deepStrictEqual(
+            handlers.map((h) => h.status),
+            ["review", "review"]
+        );
+    }
+);
 
 treeTest(
     "scripts: preserve owners and repeated imports across shared modules",

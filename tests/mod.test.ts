@@ -6,10 +6,45 @@ import path from "path";
 import { isDeepStrictEqual } from "util";
 import { compileSaveFile, extractSaveFile } from "../src";
 import { readScriptGraph } from "../src/scriptGraph";
+import { linkHandlers } from "../src/handlerGraph";
 
 // Verify the source walk against the expander's independently assembled save.
 async function verifyTree(manifest: string, objects: ObjectState[]) {
-    const { tree, links, files } = await readScriptGraph(manifest);
+    const scripts = await readScriptGraph(manifest);
+    const { tree, links, files } = scripts;
+    const { handlers, definitions } = linkHandlers(scripts);
+    const panel = "WarOfTheRing/Game_Panel.6158a0.json";
+    const combat = "WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.json";
+    for (const [owner, kind, name, target] of [
+        [panel, "call", "UpdateIDs", tree.global.path],
+        [panel, "startLuaCoroutine", "MainCoroutine", panel],
+        [panel, "click_function", "Choose1v1", panel],
+        [combat, "onClick", "uiSelectGeneral", combat],
+    ]) {
+        assert.ok(
+            handlers.some(
+                (h) =>
+                    h.owner === owner &&
+                    h.kind === kind &&
+                    h.name === name &&
+                    h.target === target &&
+                    h.status === "linked"
+            ),
+            `Missing ${owner} -> ${name}`
+        );
+    }
+    for (const owner of [tree.global.path, panel, combat]) {
+        assert.ok(definitions.some((d) => d.owner === owner && d.name === "onLoad"));
+    }
+    for (const status of ["linked", "review", "error"]) {
+        console.info(
+            `Handlers ${status}: ${handlers.filter((h) => h.status === status).length}`
+        );
+    }
+    assert.deepStrictEqual(
+        handlers.filter((h) => h.status === "error"),
+        []
+    );
     for (const [owner, module] of [
         [tree.global.path, "IdController"],
         ["WarOfTheRing/Game_Panel.6158a0.json", "ArmySpawnController"],
