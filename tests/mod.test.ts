@@ -63,12 +63,30 @@ async function verifyTree(manifest: string, objects: ObjectState[]) {
             assert.strictEqual(entry.object[key], object[key], entry.path);
         }
         if (object.GUID) assert.ok(tree.byGuid.get(object.GUID)?.includes(entry), entry.path);
-        for (const child of object.ContainedObjects || []) check(child, entry.path);
+        (object.ContainedObjects || []).forEach((child, slot) => {
+            if (child.GUID && (tree.byGuid.get(child.GUID)?.length || 0) > 1) {
+                assert.strictEqual(
+                    child.CardID,
+                    object.DeckIDs?.[slot],
+                    `${entry.path} DeckIDs[${slot}] does not match ${child.Nickname}`
+                );
+            }
+            check(child, entry.path);
+        });
         for (const [key, child] of Object.entries(object.States || {})) check(child, entry.path, key);
     }
     for (const object of objects) check(object, tree.global.path);
     assert.strictEqual(index, tree.objects.length);
     const repeated = Array.from(tree.byGuid.values()).filter(matches => matches.length > 1);
+    // A repeated GUID alone cannot identify a card during extraction.
+    for (const matches of repeated) {
+        const ids = new Set<number>();
+        for (const { object, path } of matches) {
+            assert.ok(typeof object.CardID === "number", `Review repeated GUID at ${path}`);
+            assert.ok(!ids.has(object.CardID), `Ambiguous GUID and CardID at ${path}`);
+            ids.add(object.CardID);
+        }
+    }
     console.info(`Tree: ${index} objects, ${tree.byGuid.size} GUIDs, ${repeated.length} repeated GUIDs`);
 }
 
