@@ -64,10 +64,10 @@ async function verifyTree(manifest: string, objects: ObjectState[]) {
         }
         if (object.GUID) assert.ok(tree.byGuid.get(object.GUID)?.includes(entry), entry.path);
         (object.ContainedObjects || []).forEach((child, slot) => {
-            if (child.GUID && (tree.byGuid.get(child.GUID)?.length || 0) > 1) {
+            if (object.DeckIDs && child.CardID != null) {
                 assert.strictEqual(
                     child.CardID,
-                    object.DeckIDs?.[slot],
+                    object.DeckIDs[slot],
                     `${entry.path} DeckIDs[${slot}] does not match ${child.Nickname}`
                 );
             }
@@ -77,17 +77,16 @@ async function verifyTree(manifest: string, objects: ObjectState[]) {
     }
     for (const object of objects) check(object, tree.global.path);
     assert.strictEqual(index, tree.objects.length);
-    const repeated = Array.from(tree.byGuid.values()).filter(matches => matches.length > 1);
-    // A repeated GUID alone cannot identify a card during extraction.
-    for (const matches of repeated) {
-        const ids = new Set<number>();
-        for (const { object, path } of matches) {
-            assert.ok(typeof object.CardID === "number", `Review repeated GUID at ${path}`);
-            assert.ok(!ids.has(object.CardID), `Ambiguous GUID and CardID at ${path}`);
-            ids.add(object.CardID);
-        }
-    }
-    console.info(`Tree: ${index} objects, ${tree.byGuid.size} GUIDs, ${repeated.length} repeated GUIDs`);
+    tree.byGuid.forEach((matches, guid) => {
+        assert.strictEqual(matches.length, 1, `GUID ${guid}: ${matches.map(m => m.path).join(", ")}`);
+    });
+    const controller = files.get("includes/IdController.ttslua") || "";
+    const balrog = /\bBalrogOfMoriaCard\s*=\s*"([0-9a-f]{6})"/.exec(controller);
+    assert.ok(balrog, "Missing BalrogOfMoriaCard in IdController");
+    const card = tree.byGuid.get(balrog[1])?.[0];
+    assert.strictEqual(card?.object.Nickname, "Balrog of Moria");
+    assert.strictEqual(card?.object.Name, "Card");
+    console.info(`Tree: ${index} objects, ${tree.byGuid.size} unique GUIDs`);
 }
 
 // Keep this independent of the extractor's own comparison and path matching.
