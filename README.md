@@ -25,9 +25,10 @@ As a community run project, artwork, scripting, table design and more is a 100%
 volunteer project, and we could use your support! You will need the following
 tools to make _most_ (but not all) contributions to the mod:
 
-1. A Git or GitHub client to make copies of this repository.
-2. [NodeJS](https://nodejs.org/)
-3. [Tabletop Simulator][1]
+1. Git on PATH for cloning and installing the GitHub dependencies.
+2. [Node.js](https://nodejs.org/) with npm. Tested on Windows with Node.js 24.21.0 and npm 11.19.0.
+3. [Luacheck](#checking-lua) for the Lua checks.
+4. [Tabletop Simulator][1] for manual playtesting.
 
 You'll notice we do _not_ store the "save file" (JSON) in this repository, as
 historically that made concurrent edits and collaboration much more difficult:
@@ -35,6 +36,26 @@ instead we have a series of scripts that "compile" it on demand from individual
 scripts and objects.
 
 > _WARNING_: Currently only Windows-based development is fully supported.
+
+### First checkout
+
+Open the repository root on `master`. Run `npm ci` to install the versions
+in `package-lock.json`. This replaces the checkout's `node_modules` directory.
+The installation needs access to npm and GitHub. Set up Luacheck as described
+below, then run these checks before opening the table.
+
+```sh
+npm run lint
+npm run lint:lua
+npm run validate
+npm run analyze
+```
+
+ESLint reports existing formatting issues as warnings. The Lua check fails
+on new warnings. See the [build and recovery guide](docs/build-system.md)
+for the verification sequence and expected output.
+
+### Build an edition
 
 **Save your table edits outside `dist/` before building.** On `master`,
 `npm start` builds both editions. Plain `npm run compile` still builds
@@ -52,12 +73,9 @@ content in `mod/src` and language-specific values in `mod/locales`.
 Before editing positions, confirm which map shows the problem and whether the
 change should apply to EN, RU or both. Check placement on each affected map.
 
-Once you've cloned the repository, you can build the mod:
+To make the builds available in TTS:
 
 ```sh
-# Install all NodeJS required dependencies.
-npm install
-
 # Build both editions and expose them in Saves/TTSDevLink/en and ru.
 npm start
 
@@ -166,7 +184,11 @@ use in `assets.json` after running `npm run analyze` on the same tree. Exit
 code 0 means all checks passed, 1 means at least one confirmed defect, and 2
 means incomplete checks or a command error without a confirmed defect.
 
-To keep dated reports, pass one or more pairs of source revision and manifest.
+Each profile run writes a dated report. Match the filename printed by the
+command and check `checkedAt` before using it. See the [PowerShell example](docs/build-system.md#проверка-внешних-ресурсов)
+to trace a result to the object and field that use the URL.
+
+To label reports for separate single-edition trees, pass one or more pairs of source revision and manifest.
 Use the actual commit of each source tree. The tool records the supplied
 revision and does not check out branches or verify the Git history.
 
@@ -186,7 +208,11 @@ It is disabled by default.
 
 ### Verify the build without opening TTS
 
-Run `npm test` for the small fixtures and failure cases. Run
+Run `npm test` for the small fixtures and failure cases. The Windows tests
+create temporary directory links. Run `npm run test:localized-build` for
+profile isolation and failed writes. After compiling both profiles, run
+`npm run test:localization -- dist/en/WarOfTheRing.json dist/ru/WarOfTheRing.json`.
+The no-argument form expects local baseline files outside Git. Run
 `npm run test:mod` for two full cycles on a temporary copy of each edition.
 Append `-- --lang ru` or `-- --lang en` for one edition.
 This checks the save data, the original source files byte for byte,
