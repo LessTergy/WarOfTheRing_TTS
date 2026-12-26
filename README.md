@@ -108,6 +108,10 @@ label, review the [Lua and UI conventions](docs/scripting-conventions.md).
 
 ### Checking Lua
 
+Run `npm run test:rules` to exercise the compiled EN and RU scripts under
+Lua 5.2 without TTS. Follow the [one-time uv and Lupa setup](docs/build-system.md#игровые-тесты)
+before the first offline run.
+
 Install [Luacheck 1.2.0](https://github.com/lunarmodules/luacheck/releases/tag/v1.2.0)
 on PATH. On Windows you can also place the release executable in
 `dist/luacheck.exe`. Run `npm run lint:lua` from the repository root.
