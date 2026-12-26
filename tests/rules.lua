@@ -74,7 +74,10 @@ local function newTable(save)
             if not p then return { x = t.posX, y = t.posY, z = t.posZ } end
             return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] }
         end
-        function object.setPositionSmooth(position) object.position = position end
+        function object.setPositionSmooth(position)
+            assert(position, "Missing position for " .. id)
+            object.position = position
+        end
         function object.setRotationSmooth(rotation) object.rotation = rotation end
         function object.getRotation()
             local r = object.rotation
@@ -347,6 +350,44 @@ local function playDie(game)
     assert(#game.messages == 1 and game.messages[1] == "\nShadow played: Eye Shadow Action Dice.")
 end
 
+local function gatherCompanions(game)
+    local panel = game.load(panelId)
+    local bag = game.load("416864")
+    local ids = game.global.call("GetIDs").CompanionCards
+    local cards, contents, taken = {}, {}, {}
+    for _, id in ipairs(ids) do
+        local card = game.load(id)
+        function card.setLock(value) card.locked = value end
+    end
+    game.physics.cast = function() return {} end
+    local frame = 0
+    function bag.putObject(card)
+        assert(frame == 1, "Companions should enter together after flipping")
+        cards[card.getGUID()] = card
+    end
+    function bag.getObjects() return contents end
+    function bag.takeObject(params)
+        assert(frame >= 6, "Pulled a card before the whole group arrived")
+        local card = assert(cards[params.guid])
+        cards[params.guid] = nil
+        table.insert(taken, params.guid)
+        card.setPosition({params.position[1], 1, params.position[3]})
+        return card
+    end
+    local setup = coroutine.create(panel.getVar("SetupCompanionsStep"))
+    while resume(setup) do
+        frame = frame + 1
+        assert(frame < 40, "Unexpected delay during Fellowship setup")
+        if frame == 3 or frame == 6 then
+            for id in pairs(cards) do
+                if (id == ids[1]) == (frame == 6) then table.insert(contents, {guid = id}) end
+            end
+        end
+    end
+    assert(#taken == #ids and taken[#taken] == gandalf)
+    assert(game.objects[ringBearers].locked and panel.getVar("NextStep") == "SetupCompleteMenu")
+end
+
 local botf = dofile("tests/botf.lua")
 
 return function(save, language)
@@ -362,6 +403,7 @@ return function(save, language)
         end
     end
     scenario("Begin the Journey", beginMenu)
+    scenario("Gather companions together and place the guide last", gatherCompanions)
     scenario("Full Scripts and manual Continue", fullScripts)
     scenario("Restore victory check and end turn once", endTurn)
     scenario("Draw one Shadow character card", drawCard)

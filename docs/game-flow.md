@@ -19,7 +19,7 @@
 | [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3056) → [ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3192) | Выбор обновляет своё меню. Подтверждение режима убирает лишние зоны рук. Подтверждение дополнений назначает `SetupUnits` |
 | [SetupUnits](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L449) | Создаются базовые персонажи и армии, обновляются ID. Затем идут меню HftR, TFoE, Древоборода и при LoME стартового проводника. Неактивные варианты пропускаются |
 | [SetupExpansions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142) | По умолчанию дальше `SetupCompanions`. При LoME добавляется `AlternateCompanionsMenu`. При BotF выбор альтернативных спутников пропускается |
-| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4859) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
+| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4846) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
 | [SetupCompleteMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L460) | Панель перемешивает мешки, четыре колоды событий и при WoME колоды фракций. Сбрасывает `Turn` в 0 и обновляет флаги. `FullScripts` выбирает `StartTurn`, `BasicScripts` выбирает `BasicMenu` |
 
 ## Basic Scripts Only
@@ -57,7 +57,7 @@
 
 ## Известные расхождения
 
-- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5561) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
+- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5548) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
 - **Командная игра, P4.7–P4.9.** Режим и ведущие отсутствуют в описании панели. Подробности и контрольные сценарии приведены в [раздаче](expansions.md#раздача).
 
 Наблюдения относятся к исходникам. Результаты ручного воспроизведения ведутся в [основном плане](../REFACTORING_PLAN.md#маршрут).

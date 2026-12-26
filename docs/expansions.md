@@ -11,7 +11,7 @@
 | `2v2` | Blue — Гондор, Green — Рохан | Red — Король-чародей, Yellow — Саруман |
 | Compact | Blue, режим `1v1`, обе руки с одной стороны | Red, изменены рабочие зоны |
 
-Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3141). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4950). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
+Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3141). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4937). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
 
 ## Флаги и порядок подготовки
 
@@ -20,13 +20,13 @@ Compact меняет позиции спутников и зоны кубико�
 | Тег и переменная панели | Что меняется |
 | --- | --- |
 | `HftR;` · `HuntForTheRing` | [Меню жетонов](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3443) для обеих сторон. При выключении убираются объекты с этим тегом |
-| `TFoE;` · `TheFateOfErebor` | [Судьба Эребора](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4220) меняет события, персонажей, поселения и маркеры. Дополнительные города задаёт отдельный выбор `TheFateOfErebor_NewCities` |
-| `LoME;` · `LordsOfMiddleEarth` | [Владыки](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4354) добавляют персонажей, кольца, события и выбор версий спутников. При BotF пропускаются Совет, выбор альтернативных спутников и добавление двух жетонов Смеагола |
-| `WoME;` · `WarriorsOfMiddleEarth` | [Воины](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4419) добавляют фракции, их колоды, сброс и кубики. Пропускается [выбор промоверсии Древоборода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3765) |
-| `KoME;` · `KingsOfMiddleEarth` | [Короли](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4501) добавляют правителей, жетоны Охоты и события. [Хельмова Падь](../mod/src/includes/KingsExpansionController.ttslua) зависит от состояния Теодена и контроля |
+| `TFoE;` · `TheFateOfErebor` | [Судьба Эребора](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4243) меняет события, персонажей, поселения и маркеры. Дополнительные города задаёт отдельный выбор `TheFateOfErebor_NewCities` |
+| `LoME;` · `LordsOfMiddleEarth` | [Владыки](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4370) добавляют персонажей, кольца, события и выбор версий спутников. При BotF пропускаются Совет, выбор альтернативных спутников и добавление двух жетонов Смеагола |
+| `WoME;` · `WarriorsOfMiddleEarth` | [Воины](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4426) добавляют фракции, их колоды, сброс и кубики. Пропускается [выбор промоверсии Древоборода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3765) |
+| `KoME;` · `KingsOfMiddleEarth` | [Короли](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4490) добавляют правителей, жетоны Охоты и события. [Хельмова Падь](../mod/src/includes/KingsExpansionController.ttslua) зависит от состояния Теодена и контроля |
 | `BotF;` · `TheBreakingOfTheFellowship` | [Распад Братства](../mod/src/includes/BreakingOfTheFellowshipController.ttslua#L56) меняет начальное положение, Охоту, события и раздачу первого хода |
 
-Порядок работы с событиями задаёт [SetupExpansionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142). После TFoE, LoME, WoME и KoME обрабатывается Древобород. Позже [SetupCompanionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5181) передаёт LoME и WoME непосредственно в Global для BotF. Публикация окончательного выбора через `UpdateFlags` происходит позже, в меню завершения подготовки.
+Порядок работы с событиями задаёт [SetupExpansionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142). После TFoE, LoME, WoME и KoME обрабатывается Древобород. Позже [SetupCompanionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5168) передаёт LoME и WoME непосредственно в Global для BotF. Публикация окончательного выбора через `UpdateFlags` происходит позже, в меню завершения подготовки.
 
 ## Колоды событий
 
@@ -50,7 +50,7 @@ Compact меняет позиции спутников и зоны кубико�
 
 ## Раздача
 
-[PerformPhase1](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L770) запускает сбор кубиков. В обычной дуэли каждая сторона получает по карте персонажа и стратегии, с WoME также карту фракции. Отдельные колоды фракций — `6897dc` у СН и `f8a472` у Тени. [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L6138) при необходимости ищет источник на месте колоды, включая последнюю одиночную карту.
+[PerformPhase1](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L770) запускает сбор кубиков. В обычной дуэли каждая сторона получает по карте персонажа и стратегии, с WoME также карту фракции. Отдельные колоды фракций — `6897dc` у СН и `f8a472` у Тени. [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L6125) при необходимости ищет источник на месте колоды, включая последнюю одиночную карту.
 
 В первый ход BotF Свободные народы берут четыре карты, Тень шесть. [Порядок выбора](game-flow.md#первый-добор-botf) зависит от состава команд. Каждая сторона должна получить хотя бы одну карту персонажа и одну стратегии. Если первый напарник выбрал только один тип, второй обязан взять хотя бы одну карту другого типа. Карты поступают в обе руки после второго выбора. Со второго хода действует обычная раздача.
 

@@ -44,6 +44,7 @@ return function(scenario, t)
         end
         assert(wizard.getGMNotes() == "Region:Lorien;" and minion.getGMNotes() == "Region:Orthanc;")
         assert(marker.position and math.floor((marker.getPosition().x - 5) / 1.58) == 0)
+        assert(marker.getRotation().y == 180, "Expected Fellowship marker facing 180 degrees")
         assert(damage.position and math.floor((damage.getPosition().x - 5) / 1.58) == 3)
         marker.call("onCollisionEnter", {})
         local message = game.messages[#game.messages]
@@ -97,6 +98,11 @@ return function(scenario, t)
         panel.setVar("Step", "")
         game.wait(0.1)
         t.click(panel, "Start Turn " .. turn, "StartTurn")
+        if mode ~= "1v1" then
+            local leader = game.objects[shadowLeader].getPosition()
+            local expectedX = turn == 1 and 17.5 or -30.5
+            assert(leader.x == expectedX and leader.z == -65.6, "Wrong Shadow leader position")
+        end
         game.wait(0.1)
         t.click(panel, "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.", "PerformPhase1")
         game.wait(2)

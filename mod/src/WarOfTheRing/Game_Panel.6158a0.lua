@@ -121,6 +121,7 @@ Spots = {
     LeadingPlayerGondor = { -18, 1.01, 65.6 },
     LeadingPlayerRohan = { 31.5, 1.01, 65.6 },
     LeadingPlayerWitchKing = { 17.5, 1.01, -65.6 },
+    LeadingPlayerSaruman = { -30.5, 1.01, -65.6 },
     ShadowDiceBox = {
         { -52,   1.78, -28.5 },
         { -49.5, 1.78, -28.5 },
@@ -4217,6 +4218,29 @@ function ClearExpansionContent(expansionTag)
     until Done
 end
 
+local setupTimeoutFrames = 600
+
+-- Each expansion targets distinct decks. The next expansion may edit those same decks.
+local function mergeEventDecks(transfers)
+    for _, transfer in ipairs(transfers) do
+        local destination, source = transfer[1], transfer[2]
+        getObjectFromGUID(destination).putObject(getObjectFromGUID(source))
+    end
+    local waitingFor
+    for _ = 1, setupTimeoutFrames do
+        coroutine.yield(0)
+        waitingFor = nil
+        for _, transfer in ipairs(transfers) do
+            if getObjectFromGUID(transfer[2]) then
+                waitingFor = transfer[2]
+                break
+            end
+        end
+        if not waitingFor then return end
+    end
+    error("Event deck merge timed out: " .. waitingFor)
+end
+
 function SetupFateOfEreborExpansion()
     if not TheFateOfErebor then
         ShowInformationText("Putting away\nThe Fate of Erebor\nMini-Expansion Content")
@@ -4275,18 +4299,11 @@ function SetupFateOfEreborExpansion()
     coroutine.yield(0)
 
     -- Some replacements share both the original title and card number.
-    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.ShadowStrategyEventCards)
-    )
-    coroutine.yield(0)
-    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.FreePeoplesCharacterEventCards)
-    )
-    getObjectFromGUID(IDs.FreePeoplesStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.TFoE.FreePeoplesStrategyEventCards)
-    )
-
-    coroutine.yield(0)
+    mergeEventDecks({
+        { IDs.ShadowStrategyEventDeck, IDs.TFoE.ShadowStrategyEventCards },
+        { IDs.FreePeoplesCharacterEventDeck, IDs.TFoE.FreePeoplesCharacterEventCards },
+        { IDs.FreePeoplesStrategyEventDeck, IDs.TFoE.FreePeoplesStrategyEventCards }
+    })
 
     --Remove old Gimli Character Cards
     if getObjectFromGUID("78f279") ~= nil then
@@ -4381,21 +4398,12 @@ function SetupLordsExpansion()
     end
 
     --Add New Event Cards
-    getObjectFromGUID(IDs.ShadowCharacterEventDeck).putObject(
-        getObjectFromGUID(IDs.LoME.ShadowCharacterEventCards)
-    )
-    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.LoME.ShadowStrategyEventCards)
-    )
-    coroutine.yield(0)
-
-    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(
-        getObjectFromGUID(IDs.LoME.FreePeoplesCharacterEventCards)
-    )
-    getObjectFromGUID(IDs.FreePeoplesStrategyEventDeck).putObject(
-        getObjectFromGUID(IDs.LoME.FreePeoplesStrategyEventCards)
-    )
-    coroutine.yield(0)
+    mergeEventDecks({
+        { IDs.ShadowCharacterEventDeck, IDs.LoME.ShadowCharacterEventCards },
+        { IDs.ShadowStrategyEventDeck, IDs.LoME.ShadowStrategyEventCards },
+        { IDs.FreePeoplesCharacterEventDeck, IDs.LoME.FreePeoplesCharacterEventCards },
+        { IDs.FreePeoplesStrategyEventDeck, IDs.LoME.FreePeoplesStrategyEventCards }
+    })
 
     --Remove Shadow Event Card #17 (Balrog of Moria)
     Global.call(
@@ -4473,29 +4481,11 @@ function SetupWarriorsExpansion()
     )
     coroutine.yield(0)
 
-    local TempObj = getObjectFromGUID(IDs.WoME.FreePeoplesEventCards)
-    coroutine.yield(0)
-
-    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(TempObj)
-    repeat
-        coroutine.yield(0)
-    until TempObj == nil
-
-    TempObj = getObjectFromGUID(IDs.WoME.NotOnAnybodysSideCard)
-    coroutine.yield(0)
-
-    getObjectFromGUID(IDs.ShadowCharacterEventDeck).putObject(TempObj)
-    repeat
-        coroutine.yield(0)
-    until TempObj == nil
-
-    TempObj = getObjectFromGUID(IDs.WoME.ShadowEventCards)
-    coroutine.yield(0)
-
-    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(TempObj)
-    repeat
-        coroutine.yield(0)
-    until TempObj == nil
+    mergeEventDecks({
+        { IDs.FreePeoplesCharacterEventDeck, IDs.WoME.FreePeoplesEventCards },
+        { IDs.ShadowCharacterEventDeck, IDs.WoME.NotOnAnybodysSideCard },
+        { IDs.ShadowStrategyEventDeck, IDs.WoME.ShadowEventCards }
+    })
 end
 
 function SetupKingsExpansion()
@@ -4577,14 +4567,12 @@ function SetupKingsExpansion()
     end
 
     --Add New Event Cards
-    getObjectFromGUID(IDs.ShadowCharacterEventDeck).putObject(getObjectFromGUID("70fc9b"))
-    coroutine.yield(0)
-    getObjectFromGUID(IDs.ShadowStrategyEventDeck).putObject(getObjectFromGUID("cc76b8"))
-    coroutine.yield(0)
-    getObjectFromGUID(IDs.FreePeoplesCharacterEventDeck).putObject(getObjectFromGUID("0534ed"))
-    coroutine.yield(0)
-    getObjectFromGUID(IDs.FreePeoplesStrategyEventDeck).putObject(getObjectFromGUID("890b46"))
-    coroutine.yield(0)
+    mergeEventDecks({
+        { IDs.ShadowCharacterEventDeck, "70fc9b" },
+        { IDs.ShadowStrategyEventDeck, "cc76b8" },
+        { IDs.FreePeoplesCharacterEventDeck, "0534ed" },
+        { IDs.FreePeoplesStrategyEventDeck, "890b46" }
+    })
 end
 
 function SetupTreebeardVersion()
@@ -4858,41 +4846,41 @@ end
 
 function SetupCompanionsStep()
     ShowInformationText("Setting up the Fellowship")
-    for I = 1, 99 do
-        coroutine.yield(0)
-    end
-
     local IDs = Global.call("GetIDs")
-    --flip all companion cards face down
-    for _, Obj in pairs(getAllObjects()) do
-        -- If companion card (but not Gollum)
-        if
-            Obj.type == "Card" and string.find(Obj.getDescription(), "Companion;") ~= nil and
-            string.find(Obj.getName(), "Gollum") == nil and
-            string.find(Obj.getName(), "Smeagol") == nil
-        then
-            for C = 1, #CompanionNames do
-                if Obj.getName() == CompanionNames[C] then
-                    IDs.CompanionCards[C] = Obj.getGUID()
-                    coroutine.yield(0)
+    local graveBag = getObjectFromGUID(GraveBagId)
+    local cards = {}
+    for _, obj in pairs(getAllObjects()) do
+        if obj.type == "Card" and string.find(obj.getDescription(), "Companion;") and
+            not string.find(obj.getName(), "Gollum") and not string.find(obj.getName(), "Smeagol") then
+            for index, name in ipairs(CompanionNames) do
+                if obj.getName() == name then
+                    IDs.CompanionCards[index] = obj.getGUID()
                     break
                 end
             end
-
-            Obj.setRotation({ 0, 0, 180 })
-            coroutine.yield(0)
-            getObjectFromGUID(GraveBagId).putObject(Obj)
-            repeat --waiting for the card to vanish, Entrox Licher
-                coroutine.yield(0)
-            until Obj == nil
+            obj.setRotation({ 0, 0, 180 })
+            table.insert(cards, obj)
         end
     end
 
-    for I = 1, 30 do
-        coroutine.yield(0)
+    coroutine.yield(0)
+    for _, card in ipairs(cards) do
+        graveBag.putObject(card)
     end
 
-    --pause 30 frames after all companions are in the grave. Entrox Licher
+    -- A card can leave the table before the bag can return it by GUID.
+    local pending = {}
+    for _, guid in ipairs(IDs.CompanionCards) do pending[guid] = true end
+    for _ = 1, setupTimeoutFrames do
+        coroutine.yield(0)
+        for _, item in ipairs(graveBag.getObjects()) do pending[item.guid] = nil end
+        if not next(pending) then break end
+    end
+    if next(pending) then
+        ShowInformationText("Missing Fellowship card: " .. next(pending))
+        return
+    end
+
     --pull back out companion cards face down and place them on the board
     for C = 2, #IDs.CompanionCards do
         coroutine.yield(0)

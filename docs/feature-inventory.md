@@ -33,7 +33,7 @@
 - После выбора дополнений скрипт создаёт армии и персонажей, корректирует состав стола, собирает Братство и перемешивает колоды. `Full Scripted Turns` запускает первый ход с подсказками и автоматическими действиями.
 - `Basic Scripts Only` открывает [меню сбора и броска кубиков](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2646) с корректировкой номера раунда кнопками `+` и `-`. Сбор увеличивает раунд, бросок сохраняет его.
 
-См. [стартовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2824), [места](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3056) и [перестановку в Compact Mode](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4951).
+См. [стартовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2824), [места](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3056) и [перестановку в Compact Mode](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4938).
 
 <a id="expansions"></a>
 ## Дополнения и варианты подготовки
@@ -51,7 +51,7 @@
 
 Без WoME появляется ещё один выбор — `No Treebeard` или `Revised Treebeard`. С WoME отдельное меню промокарты пропускается.
 
-Исходники — [переключатели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3192), [настройка дополнений](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142), [альтернативные спутники](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4624), [BotF](../mod/src/includes/BreakingOfTheFellowshipController.ttslua) и [TFoE](../mod/src/includes/FateOfEreborExpansionController.ttslua).
+Исходники — [переключатели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3192), [настройка дополнений](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142), [альтернативные спутники](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4611), [BotF](../mod/src/includes/BreakingOfTheFellowshipController.ttslua) и [TFoE](../mod/src/includes/FateOfEreborExpansionController.ttslua).
 
 <a id="turn"></a>
 ## Ход, карты и кубики действий
@@ -73,7 +73,7 @@
 
 **BotF втроём и вчетвером.** Втроём Blue начинает с [общего меню Свободных народов](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1231). Вчетвером Blue и Green выбирают по очереди. Затем Red передаёт выбор Yellow. Карты команды выдаются после выбора обоих напарников.
 
-См. [начало хода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L545), [раздачу](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L717), [фазы 2–6](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2171), [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5187) и [бросок](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5736).
+См. [начало хода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L545), [раздачу](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L717), [фазы 2–6](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2171), [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5174) и [бросок](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5723).
 
 ### Действия вне Game Panel
 

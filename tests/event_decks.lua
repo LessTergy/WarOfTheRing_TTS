@@ -1,5 +1,6 @@
 -- Model the table and containers used by the compiled event setup functions.
 local objects, played = {}, {}
+local merging = {}
 local function noop() end
 
 local function add(guid, kind, name, description)
@@ -26,12 +27,15 @@ local function add(guid, kind, name, description)
         error("Unknown card " .. params.guid)
     end
     function obj.putObject(source)
-        objects[source.guid] = nil
         if obj.type == "Deck" then
+            assert(not merging[guid], "Two pending merges into " .. guid)
+            merging[guid] = source.guid
             -- Incoming cards first to expose ambiguous same-title replacements.
             for _, card in ipairs(source.type == "Deck" and source.contents or {source}) do
                 table.insert(obj.contents, 1, card)
             end
+        else
+            objects[source.guid] = nil
         end
     end
     return obj
@@ -87,17 +91,26 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
             assert((objects[id] ~= nil) == (lords and not botf), "Unexpected Balrog component: " .. id)
         end
     end)
+    local batches = {}
+    for _, expansion in ipairs({ {fate, 3}, {lords, 4}, {warriors, 3}, {kings, 4} }) do
+        if expansion[1] then table.insert(batches, expansion[2]) end
+    end
     for frame = 1, 300 do
         assert(coroutine.resume(thread))
-        if coroutine.status(thread) == "dead" then return end
-        -- TTS invalidates the handle to a deck absorbed by putObject.
-        if debug.getinfo(thread, 1, "f").func == panel.SetupWarriorsExpansion then
-            for i = 1, 20 do
-                local key, value = debug.getlocal(thread, 1, i)
-                if key == "TempObj" and value and not objects[value.guid] then
-                    debug.setlocal(thread, 1, i, nil)
-                end
+        if coroutine.status(thread) == "dead" then
+            assert(#batches == 0 and not next(merging))
+            return
+        end
+        if next(merging) then
+            local count = 0
+            for _ in pairs(merging) do count = count + 1 end
+            assert(count == table.remove(batches, 1), "Expected one batch per expansion")
+            -- Let the last source disappear several frames after the others.
+            for _, source in pairs(merging) do
+                objects[source] = nil
+                assert(coroutine.resume(thread))
             end
+            merging = {}
         end
     end
     error("Setup timed out")
