@@ -10,7 +10,7 @@
         "extract": "ts-node tool/main.ts extract",
         "lint": "eslint src tool --ext .ts",
         "lint:fix": "npm run lint -- --fix",
-        "lint:lua": "luacheck mod/src",
+        "lint:lua": "ts-node tool/lintLua.ts",
         "start": "npx ts-node tool/main.ts develop mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
         "validate": "ts-node ./tool/validate.ts",
         "validate:assets": "ts-node ./tool/validateAssets.ts"

@@ -1,0 +1,430 @@
+mod/src/WarOfTheRing.lua (W112) mutating non-standard global variable 'Regions' | Regions[Region].Control = GetControlMarkerSide(Params.MarkerObj)
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'D' | D ..
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'D' | D ..
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | Params.ArmyObj.setGMNotes("Region:" .. GetGridRegion({ Position = Params.ArmyObj.getPosition() }) .. ";")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | Params.ArmyObj.setGMNotes("Region:" .. GetGridRegion({ Position = Params.ArmyObj.getPosition() }) .. ";")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | Params.UnitObj.setGMNotes("Region:" .. GetGridRegion({ Position = Params.UnitObj.getPosition() }) .. ";")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | Params.UnitObj.setGMNotes("Region:" .. GetGridRegion({ Position = Params.UnitObj.getPosition() }) .. ";")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | local Region = GetGridRegion({ Position = Params.ArmyObj.getPosition() })
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | local Region = GetGridRegion({ Position = Params.MarkerObj.getPosition() })
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | local Region = GetGridRegion({ Position = Params.UnitObj.getPosition() })
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetGridRegion' | local location = GetGridRegion({ Position = obj.getPosition() })
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetIDs' | local IDs = GetIDs()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetIDs' | local IDs = GetIDs()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetIDs' | local IDs = GetIDs()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'GetIDs' | local IDs = GetIDs()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'InitGrid' | InitGrid()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'InitRegions' | InitRegions()
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | "SettlementControlMarker;" .. Regions[Region].Settlement .. ";" .. Regions[Region].Side .. ";"
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | "SettlementControlMarker;" .. Regions[Region].Settlement .. ";" .. Regions[Region].Side .. ";"
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | "\n" .. Region .. " is under " .. Regions[Region].Control .. " control (Unconquered)."
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | Params.MarkerObj.setGMNotes("Region:" .. Region .. ";Control:" .. Regions[Region].Control .. ";")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | Regions[Region].Control == "FreePeoples" and
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | Regions[Region].Settlement == "Stronghold" and
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | Regions[Region].Side == "FreePeoples" or
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | Regions[Region].Side == "Shadow"
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | VictoryPoints.FreePeoples = VictoryPoints.FreePeoples + Regions[SCMObj.getName()].Points
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | VictoryPoints.Shadow = VictoryPoints.Shadow + Regions[SCMObj.getName()].Points
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Control ~= Regions[Region].Control then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[Region].Control == Regions[Region].Side then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[Region].Control == Regions[Region].Side then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[Region].Type == "Region" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[SCMObj.getName()].Control == "FreePeoples" and Regions[SCMObj.getName()].Side == "Shadow" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[SCMObj.getName()].Control == "FreePeoples" and Regions[SCMObj.getName()].Side == "Shadow" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[SCMObj.getName()].Control == "Shadow" and Regions[SCMObj.getName()].Side == "FreePeoples" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[SCMObj.getName()].Control == "Shadow" and Regions[SCMObj.getName()].Side == "FreePeoples" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if Regions[SCMObj.getName()].Control == "Shadow" then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | if RulesWarnings and Regions[Region] ~= nil then
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | local RegionNation = Regions[Region].Nation
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'Regions' | printToAll("\n" .. Region .. " is under " .. Regions[Region].Control .. " control (Conquered).")
+mod/src/WarOfTheRing.lua (W113) accessing undefined variable 'UpdateHelmsDeepControl' | UpdateHelmsDeepControl(Region)
+mod/src/WarOfTheRing.lua (W211) unused function 'clamp' | local function clamp(val, min, max)
+mod/src/WarOfTheRing.lua (W211) unused variable 'FigureObj' | local FigureObj = nil
+mod/src/WarOfTheRing.lua (W211) unused variable 'Order' | local Order = { "Gandalf", "Strider", "Boromir", "Legolas", "Gimli", "Meriadoc", "Peregrin", "Smeagol", "Gollum" }
+mod/src/WarOfTheRing.lua (W211) unused variable 'Side' | local Side = GetSideFromText(UnitNation)
+mod/src/WarOfTheRing.lua (W211) unused variable 'front_width' | local front_width = 0
+mod/src/WarOfTheRing.lua (W212) unused argument 'ButtonObj' | function SearchFellowship(ButtonObj, PlayerColor)
+mod/src/WarOfTheRing.lua (W212) unused argument 'PanelObj' | function ReportDiceStats(PanelObj, PlayerColor)
+mod/src/WarOfTheRing.lua (W212) unused argument 'Params' | function ShuffleHand(Params)
+mod/src/WarOfTheRing.lua (W212) unused argument 'PlayerColor' | function onObjectSearchEnd(Object, PlayerColor)
+mod/src/WarOfTheRing.lua (W212) unused argument 'hovered_object' | function (player_color, hovered_object, pointer_position, is_key_up)
+mod/src/WarOfTheRing.lua (W212) unused argument 'is_key_up' | function (player_color, hovered_object, pointer_position, is_key_up)
+mod/src/WarOfTheRing.lua (W212) unused argument 'pointer_position' | function (player_color, hovered_object, pointer_position, is_key_up)
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(Obj.hit_object.getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(Obj.hit_object.getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(Obj.hit_object.getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'I' | for I, Item in pairs(getObjectFromGUID("416864").getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'Item' | for I, Item in pairs(Obj.hit_object.getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getObjectFromGUID(Params.HandID).getObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'P' | for P, PI in pairs(PoliticalTrack) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'SCM' | for SCM, SCMObj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W213) unused loop variable 'SO' | for SO, SubObj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'DestinationObject' is unused | local DestinationObject = nil
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'DstObj' is unused | local DstObj = nil
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'FuncName' is unused | local FuncName = ""
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'Index' is unused | Index = 0
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'Open' is unused | local Open = true -- assume true until proven false.
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'Open' is unused | local Open = true -- assume true until proven false.
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'OriginObject' is unused | local OriginObject = nil
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'SrcObj' is unused | local SrcObj = nil
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'ToolTip' is unused | local ToolTip = ""
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'TopCardName' is unused | TopCardName = Obj.hit_object.getObjects()[1].name
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'TopCardName' is unused | local TopCardName = ""
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'elite_start_x' is unused | local elite_start_x = 0
+mod/src/WarOfTheRing.lua (W311) value assigned to variable 'regular_start_x' is unused | local regular_start_x = 0
+mod/src/WarOfTheRing.lua (W421) shadowing definition of variable 'Obj' | for _, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing.lua (W421) shadowing definition of variable 'front_width' | local front_width = regular_width + elite_width
+mod/src/WarOfTheRing.lua (W511) unreachable code | function SubShuffle(j)
+mod/src/WarOfTheRing.lua (W542) empty if branch | else
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Collide" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Collide" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Destroy" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Destroy" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Destroy" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Event == "Destroy" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif Params.Type == "Faction" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif string.find(Params.UnitObj.getName(), "Character;") ~= nil then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif string.find(Params.UnitObj.getName(), "Companion;") ~= nil then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif string.find(Params.UnitObj.getName(), "Minion;") ~= nil then
+mod/src/WarOfTheRing.lua (W542) empty if branch | elseif zone.getGUID() == "9aab75" then -- FP side of huntbox
+mod/src/WarOfTheRing.lua (W542) empty if branch | if Params.Event == "Load" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | if Scream == "Never" then
+mod/src/WarOfTheRing.lua (W542) empty if branch | then
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom_ready)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom_ready)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W212) unused argument 'input_name' | function onInputChange(input_name)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W212) unused argument 'panel_name' | function setUIHits(roll_info, panel_name)
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W213) unused loop variable 'i' | for i = 1, dice_to_remove do
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W213) unused loop variable 'i' | for i = 1, dice_to_remove do
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W311) value assigned to variable 'dice' is unused | local dice = {}
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W311) value assigned to variable 'qty' is unused | local qty = 0
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W311) value assigned to variable 'results' is unused | local results = {}
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W311) value assigned to variable 'to_hit' is unused | local to_hit = 0
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W542) empty if branch | else
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W542) empty if branch | if (params.ready) then
+mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua (W542) empty if branch | if (roll_info.total_hits == 1) then
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom_ready)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W113) accessing undefined variable 'COLOUR' | self.UI.setAttribute('btnCombatReady', 'color', COLOUR.btn_bottom_ready)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W212) unused argument 'input_name' | function onInputChange(input_name)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W212) unused argument 'panel_name' | function setUIHits(roll_info, panel_name)
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W213) unused loop variable 'i' | for i = 1, dice_to_remove do
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W213) unused loop variable 'i' | for i = 1, dice_to_remove do
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W311) value assigned to variable 'dice' is unused | local dice = {}
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W311) value assigned to variable 'qty' is unused | local qty = 0
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W311) value assigned to variable 'results' is unused | local results = {}
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W311) value assigned to variable 'to_hit' is unused | local to_hit = 0
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W542) empty if branch | else
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W542) empty if branch | if (params.ready) then
+mod/src/WarOfTheRing/Combat_Roll_Panel.4b6f4c.lua (W542) empty if branch | if (roll_info.total_hits == 1) then
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.36c870.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.707f78.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.809bc4.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.b12343.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.ba77c4.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Free_Peoples_Action_Die.d8bbe3.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.00c974.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.05f9fa.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.0ed824.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.1bed83.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.256b19.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.4d3ca5.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.537e8a.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.739ee1.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.762b2f.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Components_Bag/Shadow_Action_Dice.ead1e6.lua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/WarOfTheRing/Corruption_Marker.abe1b3.lua (W212) unused argument 'collision_info' | function onCollisionEnter(collision_info)
+mod/src/WarOfTheRing/Corruption_Marker.abe1b3.lua (W212) unused argument 'player_color' | function onPickUp(player_color)
+mod/src/WarOfTheRing/Erebor_Board_Tile.d5aeaa.lua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/WarOfTheRing/Fellowship_Progress_Counter.6b62ef.lua (W212) unused argument 'collision_info' | function onCollisionEnter(collision_info)
+mod/src/WarOfTheRing/Fellowship_Progress_Counter.6b62ef.lua (W212) unused argument 'player_color' | function onPickUp(player_color)
+mod/src/WarOfTheRing/Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua (W212) unused argument 'Obj' | function AddToHand(Obj, Color)
+mod/src/WarOfTheRing/Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua (W212) unused argument 'Obj' | function ReturnCards(Obj, Color)
+mod/src/WarOfTheRing/Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua (W213) unused loop variable 'X' | for X = 1, 10 do coroutine.yield(0) end
+mod/src/WarOfTheRing/Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua (W213) unused loop variable 'X' | for X = 1, 20 do coroutine.yield(0) end
+mod/src/WarOfTheRing/Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua (W432) shadowing upvalue argument 'Obj' | for _, Obj in pairs(getObjectFromGUID(HandID).getObjects()) do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'D' | print("Uhoh! Can't find Free Peoples Action Dice #" .. D .. "!")
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'D' | print("Uhoh! Can't find Shadow Action Dice #" .. D .. "!")
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnArmies' | SpawnArmies()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnCharactersBase' | SpawnCharactersBase()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnCharactersKings' | SpawnCharactersKings()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnCharactersLords' | SpawnCharactersLords()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnFactions' | SpawnFactions()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W113) accessing undefined variable 'SpawnTreebeard' | SpawnTreebeard()
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W212) unused argument 'PlayerColor' | function onPlayerChangeColor(PlayerColor)
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'C' | for C = 1, Params.count do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'I' | for I = 1, 30 do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'I' | for I = 1, 30 do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'I' | for I = 1, 99 do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'I' | for I = 1, 99 do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W241) variable 'playerRed_buttonData' is mutated but never accessed | local playerRed_buttonData = {
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W311) value assigned to variable 'Done' is overwritten before use | local Done = true
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W311) value assigned to variable 'Done' is overwritten before use | local Done = true
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W311) value assigned to variable 'Done' is unused | local Done = false
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W311) value assigned to variable 'selectedButton' is unused | local selectedButton = {}
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W511) unreachable code | return 1
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W542) empty if branch | then
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W542) empty if branch | then
+mod/src/WarOfTheRing/Game_Panel.6158a0.lua (W542) empty if branch | then
+mod/src/WarOfTheRing/Helm_s_Deep_Overlay.534719.lua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/WarOfTheRing/Hunt_Pool.002387.lua (W212) unused argument 'Object' | function DrawHuntTile(Object, PlayerColor)
+mod/src/WarOfTheRing/Hunt_Pool.002387.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Hunt_Pool.002387.lua (W213) unused loop variable 'D' | for D = 1, 10 do coroutine.yield(0) end
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W311) value assigned to variable 'NewObj' is unused | local NewObj = nil
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W311) value assigned to variable 'hasPatterns' is unused | local hasPatterns = false
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W311) value assigned to variable 'isAnniversaryDice' is unused | local isAnniversaryDice = false
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W311) value assigned to variable 'isSameDescription' is unused | local isSameDescription = false
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W311) value assigned to variable 'position' is unused | local position = nil
+mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua (W542) empty if branch | if ObjectIsFigurine(Obj) and ObjectIsUnit(Obj) then
+mod/src/WarOfTheRing/Reserves/Dwarven_Reserves.662711.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Easterling_&_Southron_Reserves.38ba83.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Elven_Reserves.71f3d7.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Gondor_Reserves.b842ca.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Isengard_Reserves.d4b698.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Nazgul_Reserves.da9dcb.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Northern_Reserves.b1810d.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Rohan_Reserves.9f1867.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Reserves/Sauron_Reserves.0d5a1e.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Ruler_Corruption_Board.3caf09.lua (W212) unused argument 'Object' | function DrawTileCorruption(Object, PlayerColor)
+mod/src/WarOfTheRing/Ruler_Corruption_Board.3caf09.lua (W212) unused argument 'PlayerColor' | function DrawTileCorruption(Object, PlayerColor)
+mod/src/WarOfTheRing/Ruler_Corruption_Board.3caf09.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Dol_Amroth.701895.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Erebor.55e47b.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Erebor.db77a1.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Ered_Luin.c537fa.lua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/WarOfTheRing/Settlements/Grey_Havens.655fed.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Helm_s_Deep.011a2a.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Helm_s_Deep.ef398b.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Iron_Hills.7318b5.lua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/WarOfTheRing/Settlements/Lorien.0da6ee.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Minas_Tirith.3c44c9.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/Rivendell.375b9f.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Settlements/South_Rhun.2df5ce.lua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/WarOfTheRing/Settlements/Woodland_Realm.8083d7.lua (W212) unused argument 'save_state' | function onLoad(save_state)
+mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua (W212) unused argument 'Obj' | function AddToHand(Obj, Color)
+mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua (W212) unused argument 'Obj' | function ReturnCards(Obj, Color)
+mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua (W213) unused loop variable 'X' | for X = 1, 10 do coroutine.yield(0) end
+mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua (W213) unused loop variable 'X' | for X = 1, 20 do coroutine.yield(0) end
+mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua (W432) shadowing upvalue argument 'Obj' | for _, Obj in pairs(getObjectFromGUID(HandID).getObjects()) do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Dwarves.AtWar = false
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Dwarves.Level = 2
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Elves.AtWar = true
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Elves.Level = 0
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Gondor.AtWar = false
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Gondor.Level = 1
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Haradrim.AtWar = true
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Haradrim.Level = 0
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Isengard.AtWar = true
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Isengard.Level = 0
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.North.AtWar = false
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.North.Level = 2
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Sauron.AtWar = true
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'PoliticalTrack' | PoliticalTrack.Sauron.Level = 0
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Barad~Dur"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Dagorlad"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Eastemnet"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Elven Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Far Harad"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Gap of Rohan"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Gorgoroth"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Haradrim Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Isengard Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Minas Morgul"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Morannon"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Moria"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Mount Gundabad"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Nazgul Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Near Harad"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["North Dunland"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["North Ithilien"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["North Rhun"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Nurn"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Orthanc"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Rivendell"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Rohan Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Sauron Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Sauron Reinforcements"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["South Dunland"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["South Ithilien"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["South Rhun"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Umbar"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["West Harondor"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Westemnet"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Woodland Realm"] = {
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'GamePanelID' | getObjectFromGUID(GamePanelID).setVar("Step", "")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'GetIDs' | local decks = GetIDs()
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'KillCompanionCard' | KillCompanionCard(CardObj)
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'KillCompanionCard' | KillCompanionCard(CardObj)
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'LordsOfMiddleEarth' | expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth }
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ Name = "(Balrog Die)", Description = "Dice;Action;Balrog;" })
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ Name = "Balrog Status Counter" })
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ Name = "The Balrog of Moria (Evil of the Ancient World)", Description = "Card;" })
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | if RemoveObjectFromGame({ BagID = deckID, Name = name, Description = "Card;Event;" }) then
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | SeparateCompanionFromFellowship("Gimli")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | SeparateCompanionFromFellowship("Legolas")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | SeparateCompanionFromFellowship("Meriadoc")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | SeparateCompanionFromFellowship("Peregrin")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | SeparateCompanionFromFellowship("Strider")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | local CardObj = SeparateCompanionFromFellowship("Boromir")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'SeparateCompanionFromFellowship' | local CardObj = SeparateCompanionFromFellowship("Gandalf the Grey")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'ShowInformationText' | ShowInformationText("Setting up\nThe Breaking of the Fellowship\nMini-Expansion Content")
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'TheFateOfErebor' | if TheFateOfErebor then
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W113) accessing undefined variable 'WarriorsOfMiddleEarth' | expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth }
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'D' | for D = 1, 30 do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'I' | for I, Item in pairs(Obj.getObjects()) do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W213) unused loop variable 'O' | for O, Obj in pairs(getAllObjects()) do
+mod/src/includes/BreakingOfTheFellowshipController.ttslua (W411) variable 'CardObj' was previously defined | local CardObj = SeparateCompanionFromFellowship("Boromir")
+mod/src/includes/DiceScript.ttslua (W212) unused argument 'player_color' | function onRandomize(player_color)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Carrock"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Dale"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Dwarven Reinforcements"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Erebor"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Ered Luin"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Ered Luin"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Iron Hills"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["North Reinforcements"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["Sauron Reinforcements"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W112) mutating non-standard global variable 'Regions' | Regions["South Rhun"] = {
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'PositionUnit' | PositionUnit(
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ ID = "8f175c" })
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ ID = "db77a1" })
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'RemoveObjectFromGame' | RemoveObjectFromGame({ ID = "fb9626" })
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(dwarvesPoliticalToken, true)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(ereborControlMarker, false)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(eredLuinControlMarker, true)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(ironHillsControlMarker, true)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(southRhunControlMarker, false)
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if SettlementsAreFlat() then
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if SettlementsAreFlat() then
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if SettlementsAreFlat() then
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if SettlementsAreFlat() then
+mod/src/includes/FateOfEreborExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if SettlementsAreFlat() then
+mod/src/includes/IdController.ttslua (W331) value assigned to variable 'diceArray' is mutated but never accessed | local diceArray = {}
+mod/src/includes/IdController.ttslua (W542) empty if branch | if Obj.type == "Card" then
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'GetIDs' | local IDs = GetIDs()
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'Regions' | if Regions[Region].Control == "Shadow" then
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(helmsDeepControlMarker, false)
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'SetTokenRotation' | SetTokenRotation(helmsDeepControlMarker, true)
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if not SettlementsAreFlat() then
+mod/src/includes/KingsExpansionController.ttslua (W113) accessing undefined variable 'SettlementsAreFlat' | if not SettlementsAreFlat() then
+mod/src/includes/NonInteractable.ttslua (W212) unused argument 'saveData' | function onLoad(saveData)
+mod/src/includes/PoliticalTokenScript.ttslua (W212) unused argument 'player_color' | function onDrop(player_color)
+mod/src/includes/PoliticalTokenScript.ttslua (W212) unused argument 'player_color' | function onPickUp(player_color)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'isKeyUp' | function GetArmyUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'isKeyUp' | function GetCharacterUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'isKeyUp' | function GetFactionPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'object' | function GetArmyUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'object' | function GetCharacterUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'object' | function GetFactionPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'playerColor' | function GetArmyUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'playerColor' | function GetCharacterUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'playerColor' | function GetFactionPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'pointerPosition' | function GetArmyUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'pointerPosition' | function GetCharacterUnitsPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W212) unused argument 'pointerPosition' | function GetFactionPositions(playerColor, object, pointerPosition, isKeyUp)
+mod/src/includes/UnitPositionCopyController.ttslua (W311) value assigned to variable 'description' is unused | local description = ""

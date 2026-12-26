@@ -81,6 +81,14 @@ An existing link to `dist` is reused. In a regular `TTSDevLink` folder, the
 command creates edition links alongside existing saves. A conflicting link
 or directory at an edition path stops setup.
 
+### Checking Lua
+
+Install [Luacheck 1.2.0](https://github.com/lunarmodules/luacheck/releases/tag/v1.2.0)
+on PATH. On Windows you can also place the release executable in
+`dist/luacheck.exe`. Run `npm run lint:lua` from the repository root.
+It checks Lua 5.2 syntax and reports new warnings in both `.lua` and
+`.ttslua` sources. See the [baseline policy](docs/project-context.md#проверка-lua).
+
 ### Editing shared sources
 
 The CLI blocks `npm run extract` to protect the shared tree. Make permanent

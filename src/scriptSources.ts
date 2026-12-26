@@ -3,7 +3,7 @@ import { readScriptGraph } from "./scriptGraph";
 
 export type Scripts = ReturnType<typeof readScriptGraph> extends Promise<infer T> ? T : never;
 
-function luaNodes(source: string, file: string) {
+export function luaNodes(source: string, file: string) {
     const nodes: Node[] = [];
     try {
         parse(source.replace(/^[ \t]*#include\s+!\/[^\r\n]*/gm, ""), {
