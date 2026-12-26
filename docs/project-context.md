@@ -65,6 +65,8 @@ git diff 08792b2 a9c735c -- mod/src/includes tool/python/deck_order_updater.py
 
 ## Из чего получается сохранение
 
+Сверено 26.12.2026 на EN и RU из одной рабочей копии. [Сборка и восстановление](build-system.md) описывают команды и границы замены файлов. [Архитектура](architecture.md) показывает переход от панели к обработчику, [модель объектов](object-model.md) — поиск карты в контейнере и её обработку в Global.
+
 - [WarOfTheRing.json](../mod/src/WarOfTheRing.json) хранит `Save` и список `ObjectPaths`. Пустой `Save.ObjectStates` в этом файле ожидаем. Отдельные JSON объектов лежат в [одноимённом каталоге](../mod/src/WarOfTheRing/). Вложенные компоненты перечислены в `ContainedObjectPaths`. При работе с колодами важен порядок.
 - В JSON ссылки `#include` указывают на Lua, XML или состояние. Например, [объект Game Panel](../mod/src/WarOfTheRing/Game_Panel.6158a0.json#L55) подключает собственный скрипт. Несколько объектов могут ссылаться на один общий `.ttslua`. Внутри Lua запись `require('!/IdController')` соответствует [модулю из includes](../mod/src/includes/IdController.ttslua).
 - Команды [package.json](../package.json) передают пути в [tool/main.ts](../tool/main.ts). С флагом `--lang` результат записывается в `dist/en/WarOfTheRing.json` или `dist/ru/WarOfTheRing.json`. Без флага [сборщик](../src/index.ts) использует `dist/WarOfTheRing.json`. [Извлечение](../src/extract.ts) относится к старому одноязычному процессу.
