@@ -26,7 +26,7 @@ local TheFateOfErebor_NewCities = true
 local HuntForTheRing = false
 local TheBreakingOfTheFellowship = false
 local AddTreebeardPromo = false
-local FlagsString = "" --WoME;LoME;KoME;TFoE;BotF;HftR;Compact;
+local FlagsString = "" --WoME;LoME;KoME;TFoE;BotF;HftR;
 
 local pendingBotFCharacters
 local StepType = {
@@ -267,15 +267,77 @@ Spots = {
     }
 }
 
+local resuming = false
+
+local function savePanelState()
+    local layout = CompactMode and "Compact;" or ""
+    self.setDescription("Panel;Round:" .. Round .. ";Phase:" .. Phase .. ";Turn:" .. Turn ..
+        ";Step:" .. Step .. ";Versus:" .. VersusMode .. ";" .. FlagsString .. layout)
+end
+
+local function savedMode()
+    local mode = ReadTag({ Text = self.getDescription(), Var = "Versus" })
+    if CompactMode then return VersusType.OneVersusOne end
+    if mode ~= "" then
+        for _, valid in pairs(VersusType) do
+            if mode == valid then return mode end
+        end
+        return nil
+    end
+
+    -- Before confirmation all four hands still exist, regardless of the choice.
+    if NextStep == StepType.Empty or NextStep == StepType.BeginMenu or NextStep == StepType.PlayersMenu then
+        return VersusType.OneVersusOne
+    end
+    local seats = Global.call("GetHandSeats")
+    if not seats.Blue or not seats.Red or (seats.Green and not seats.Yellow) then return nil end
+    if seats.Green then return VersusType.TwoVersusTwo end
+    if seats.Yellow then return VersusType.OneVersusTwo end
+    return VersusType.OneVersusOne
+end
+
+local function resumePanel(mode)
+    VersusMode = mode
+    Global.setVar("Round", Round)
+    Global.setVar("Turn", Turn)
+    Global.setVar("Phase", Phase)
+    resuming = true
+    startLuaCoroutine(self, "MainCoroutine")
+end
+
+local function askForMode()
+    -- Keep NextStep and the original description intact. Setup would delete hands.
+    self.clearButtons()
+    self.createButton(CreateTextData("Select the original player mode to resume", 90, -1))
+    local duel = CreateButton(VersusType.OneVersusOne, 100, 1600, 200, -0.4)
+    local three = CreateButton(VersusType.OneVersusTwo, 100, 1600, 200, 0.1)
+    local four = CreateButton(VersusType.TwoVersusTwo, 100, 1600, 200, 0.6)
+    duel.click_function = "Restore1v1"
+    three.click_function = "Restore1v2"
+    four.click_function = "Restore2v2"
+    self.createButton(duel)
+    self.createButton(three)
+    self.createButton(four)
+
+    local function confirm(mode)
+        if VersusMode then return end
+        self.clearButtons()
+        resumePanel(mode)
+    end
+    function Restore1v1() confirm(VersusType.OneVersusOne) end
+    function Restore1v2() confirm(VersusType.OneVersusTwo) end
+    function Restore2v2() confirm(VersusType.TwoVersusTwo) end
+end
+
 function onLoad()
     if Player.White.seated then
         Player.White.changeColor("Grey")
     end
 
     --detect round,Phase, and Step
-    Round = ReadTag({ Text = self.getDescription(), Var = "Round", Default = 0 })
-    Phase = ReadTag({ Text = self.getDescription(), Var = "Phase", Default = 0 })
-    Turn = ReadTag({ Text = self.getDescription(), Var = "Turn", Default = 0 })
+    Round = tonumber(ReadTag({ Text = self.getDescription(), Var = "Round", Default = 0 })) or 0
+    Phase = tonumber(ReadTag({ Text = self.getDescription(), Var = "Phase", Default = 0 })) or 0
+    Turn = tonumber(ReadTag({ Text = self.getDescription(), Var = "Turn", Default = 0 })) or 0
     NextStep = ReadTag({ Text = self.getDescription(), Var = "Step", Default = "" })
     Mute = string.find(getObjectFromGUID(Global.getVar("SoundCubeID")).getDescription(), "Muted;") ~= nil
 
@@ -292,7 +354,7 @@ function onLoad()
     CompactMode = string.find(self.getDescription(), "Compact;") ~= nil
 
     -- update compactmode data
-    if CompactMode then
+    if CompactMode and NextStep ~= StepType.PlayersMenu then
         print("Compact Mode: ON")
         local GlobalSpots = Global.getTable("Spots")
         GlobalSpots.CompanionCards.Separated = GlobalSpots.Compact.CompanionCards.Separated
@@ -306,7 +368,13 @@ function onLoad()
 
     --initialize components
     Global.call("UpdateIDs")
-    startLuaCoroutine(self, "MainCoroutine")
+    local mode = savedMode()
+    if mode then
+        resumePanel(mode)
+    else
+        VersusMode = nil
+        askForMode()
+    end
 end
 
 function onPlayerChangeColor(PlayerColor)
@@ -331,9 +399,7 @@ function ProcessNextStep()
     log("ProcessNextStep:" .. NextStep)
 
     Step = NextStep
-    self.setDescription(
-        "Panel;Round:" .. Round .. ";Phase:" .. Phase .. ";Turn:" .. Turn .. ";Step:" .. Step .. ";" .. FlagsString
-    )
+    savePanelState()
 
     --assume new game setup
     if Step == StepType.Empty then
@@ -410,6 +476,11 @@ function ProcessNextStep()
         self.destruct()
     end
 
+    -- Existing cards may not fire zone events. Use the phase set by the handler.
+    if resuming and Turn > 0 and Step ~= StepType.Phase2 and Step ~= StepType.KillGamePanel then
+        Global.call("RefreshHandLimits")
+    end
+    resuming = false
     return 1
 end
 
@@ -532,10 +603,6 @@ function UpdateFlags()
         FlagsString = FlagsString .. "HftR;"
     end
 
-    if CompactMode then
-        FlagsString = FlagsString .. "Compact;"
-    end
-
     Global.setVar("LordsOfMiddleEarth", LordsOfMiddleEarth)
     Global.setVar("WarriorsOfMiddleEarth", WarriorsOfMiddleEarth)
     Global.setVar("KingsOfMiddleEarth", KingsOfMiddleEarth)
@@ -547,17 +614,18 @@ end
 function StartTurnStep()
     local IDs = Global.call("GetIDs")
 
-    Round = Round + 1
-    Turn = Turn + 1
+    -- A saved Start Turn screen already includes the increment.
+    if not resuming then
+        Round = Round + 1
+        Turn = Turn + 1
+    end
     Phase = 0
 
     Global.setVar("Round", Round)
     Global.setVar("Phase", Phase)
     Global.setVar("Turn", Turn)
 
-    self.setDescription(
-        "Panel;Round:" .. Round .. ";Phase:" .. Phase .. ";Turn:" .. Turn .. ";Step:" .. Step .. ";" .. FlagsString
-    )
+    savePanelState()
 
     self.clearButtons()
     local startTurnButtonData = CreateButton("Start Turn " .. Turn, 250, 1600, 400, 0)
@@ -2827,7 +2895,6 @@ function CreatePlayersMenu()
             Global.setTable("Spots", GlobalSpots)
             Spots.ShadowDiceBox = Spots.CompactShadowUsedDice
             Spots.FreePeoplesDiceBox = Spots.CompactFreePeoplesUsedDice
-            FlagsString = FlagsString .. "Compact;"
         end
 
         if VersusMode == VersusType.OneVersusOne or CompactMode then

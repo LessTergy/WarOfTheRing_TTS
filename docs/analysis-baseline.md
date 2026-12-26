@@ -25,9 +25,9 @@
 
 До исправления у четырёх GUID было 16 вхождений, из них 12 сверх первого в каждой группе. Во всех трёх ревизиях совпадают пути, имена, описания, контейнеры, GUID и CardID этих 16 карт. Позиции в DeckIDs совпали с CardID. [Извлечение](../src/sourceLayout.ts#L17) различает карты по паре GUID и CardID. [Тест мода](../tests/mod.test.ts) проверяет уникальность GUID, соответствие CardID слотам колоды и привязку Балрога.
 
-- [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5799) выдаёт карту через deal по колоде, при необходимости ищет её на месте колоды. [Global](../mod/src/WarOfTheRing.lua#L325) создаёт кнопки по контейнеру, [сброс](../mod/src/WarOfTheRing.lua#L2934) использует метки описания. Прямых обращений к 1ae5d2, 647b1f и 73da40 в Lua и XML нет.
-- [Подготовка WoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4162) переносит 8abdc7 в 6508fd. [Панель призыва Тени](../mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua#L10) раздаёт колоду целиком, при возврате отбирает карты в руке по типу и стороне.
-- [BalrogOfMoriaCard](../mod/src/includes/IdController.ttslua#L39) сохраняет c6b2ab за Balrog of Moria. Чтений этого поля по имени не найдено. [LoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4083) передаёт колоду 8c377e, имя и описание. [RemoveObjectFromGame](../mod/src/WarOfTheRing.lua#L552) ищет совпадение внутри колоды и извлекает по Item.guid. The Last Stroke of Doom теперь имеет GUID ba7928.
+- [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5866) выдаёт карту через deal по колоде, при необходимости ищет её на месте колоды. [Global](../mod/src/WarOfTheRing.lua#L325) создаёт кнопки по контейнеру, [сброс](../mod/src/WarOfTheRing.lua#L2934) использует метки описания. Прямых обращений к 1ae5d2, 647b1f и 73da40 в Lua и XML нет.
+- [Подготовка WoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4229) переносит 8abdc7 в 6508fd. [Панель призыва Тени](../mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua#L10) раздаёт колоду целиком, при возврате отбирает карты в руке по типу и стороне.
+- [BalrogOfMoriaCard](../mod/src/includes/IdController.ttslua#L39) сохраняет c6b2ab за Balrog of Moria. Чтений этого поля по имени не найдено. [LoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4150) передаёт колоду 8c377e, имя и описание. [RemoveObjectFromGame](../mod/src/WarOfTheRing.lua#L552) ищет совпадение внутри колоды и извлекает по Item.guid. The Last Stroke of Doom теперь имеет GUID ba7928.
 ## Подготовка колод событий
 
 25.12.2026 владелец подтвердил ошибку в TTS при всех шести дополнениях. В колоде оставалась Cruel Weather (№10, GUID `4cd9f8`). В той же партии была карта про Балрога, вероятно A Balrog is Come! из LoME. Старый сценарий передавал только имя, а для поиска в колоде нужен её GUID. Сообщение в чате появлялось до извлечения.
@@ -70,7 +70,7 @@
 
 | Количество | Где проверять | Почему оставляем для ревью |
 |---:|---|---|
-| 75 | Nothing, в том числе 64 в Game Panel | Надписи нулевого размера или шаблон [CreateButton](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L429). Для активных кнопок имя присваивается позднее. |
+| 75 | Nothing, в том числе 64 в Game Panel | Надписи нулевого размера или шаблон [CreateButton](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L500). Для активных кнопок имя присваивается позднее. |
 | 2 | ApplyPreferences, [702](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L702) и [894](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L894) | Надписи Please Wait с нулевыми размерами. |
 | 2 | [FuncName](../mod/src/WarOfTheRing.lua#L1392) | Ветви осады выбирают StartSiege или EndSiege в Global. Обе функции определены. |
 | 3 | GamePanelID и GamePanel | InPlay, ShowInformationText и AddFreePeopleDiceToHunt определены у 6158a0. |

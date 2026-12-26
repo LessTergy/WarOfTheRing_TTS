@@ -102,6 +102,8 @@ local function newTable(save)
         function object.createButton(button) table.insert(object.buttons, button) end
         function object.getVar(key) return env[key] end
         function object.setVar(key, value) env[key] = value end
+        object.getTable = object.getVar
+        object.setTable = object.setVar
         function object.call(key, args) return env[key](args) end
         if id == "Global" then api.Global = object end
         assert(load(data.LuaScript or "", "@" .. id, "t", env))()
@@ -109,6 +111,10 @@ local function newTable(save)
     end
 
     loadObject(save, "Global")
+    for _, id in ipairs({"63b83a", "822861"}) do
+        local zone = loadObject(find(save.ObjectStates, id), id)
+        function zone.getObjects() return {} end
+    end
     return {
         global = api.Global, messages = messages, objects = objects,
         steps = steps, tick = tick, threads = threads, physics = api.Physics,
@@ -180,7 +186,7 @@ end
 local function expectTurn(game, panel, round, turn)
     assert(game.global.getVar("Round") == round and game.global.getVar("Turn") == turn)
     assert(game.global.getVar("Phase") == 0)
-    assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:" .. turn .. ";Step:StartTurn;")
+    assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:" .. turn .. ";Step:StartTurn;Versus:1v1;")
     assert(button(panel, "Start Turn " .. turn).click_function == "StartTurn")
 end
 
@@ -223,9 +229,9 @@ local function endTurn(game)
     -- Phase is saved before the next phase handler updates it. Use distinct counters.
     local description = "Panel;Round:4;Phase:5;Turn:3;Step:Phase6;"
     local panel = restore(game, description)
-    assert(panel.getVar("Phase") == "5" and panel.getVar("Turn") == "3")
+    assert(panel.getVar("Phase") == 5 and panel.getVar("Turn") == 3)
     expectSteps(game, "Phase6")
-    assert(panel.getDescription() == description and panel.getVar("Step") == "Phase6")
+    assert(panel.getDescription() == description .. "Versus:1v1;" and panel.getVar("Step") == "Phase6")
     assert(game.global.getVar("Phase") == 6)
     click(panel, "Continue", "Continue")
     expectSteps(game, "Phase6,EndTurn,StartTurn")
@@ -240,7 +246,7 @@ local function basicScripts(game)
 end
 
 local function expectBasicMenu(panel, round)
-    assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:0;Step:BasicMenu;")
+    assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:0;Step:BasicMenu;Versus:1v1;")
     button(panel, "Basic Scripts:")
     button(panel, "Round: " .. round)
     assert(button(panel, "Gather Action Dice").click_function == "BasicGatherActionDice")

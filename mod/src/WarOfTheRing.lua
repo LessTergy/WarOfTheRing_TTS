@@ -3822,3 +3822,12 @@ end
 function ShowInformationText(text)
     getObjectFromGUID(GamePanelID).call("ShowInformationText", text)
 end
+
+-- Legacy saves retained only the hand zones selected during setup.
+function GetHandSeats()
+    local seats = {}
+    for guid, color in pairs(handColors) do
+        seats[color] = getObjectFromGUID(guid) ~= nil
+    end
+    return seats
+end

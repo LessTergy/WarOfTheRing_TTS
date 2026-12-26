@@ -76,10 +76,7 @@ return function(scenario, t)
     }
 
     -- Skip setup and phases unrelated to the draw, keeping the same panel and decks.
-    local function startDraw(game, panel, mode, turn)
-        panel.setVar("NextStep", "StartTurn")
-        panel.setVar("Step", "")
-        game.wait(0.1)
+    local function performDraw(game, panel, mode, turn)
         t.click(panel, "Start Turn " .. turn, "StartTurn")
         if mode ~= "1v1" then
             local leader = game.objects[shadowLeader].getPosition()
@@ -92,7 +89,14 @@ return function(scenario, t)
         assert(#game.threads == 1, "Dice gathering did not finish")
     end
 
-    local function phaseOne(game, save, mode, enabled, turn, wome)
+    local function startDraw(game, panel, mode, turn)
+        panel.setVar("NextStep", "StartTurn")
+        panel.setVar("Step", "")
+        game.wait(0.1)
+        performDraw(game, panel, mode, turn)
+    end
+
+    local function prepareDraw(game, save, enabled)
         t.loadDice(game, save)
         game.load(t.ringBearers)
         game.load(fpLeader)
@@ -113,6 +117,11 @@ return function(scenario, t)
         end
         factionDeck("6897dc", "FP")
         factionDeck("f8a472", "SH")
+        return hands, factions
+    end
+
+    local function phaseOne(game, save, mode, enabled, turn, wome)
+        local hands, factions = prepareDraw(game, save, enabled)
         local description = ("Panel;Round:%d;Phase:0;Turn:%d;Step:PlayersMenu;%s"):format(
             turn - 1, turn - 1, enabled and "BotF;" or "")
         local panel = t.restore(game, description .. (wome and "WoME;" or ""))
@@ -256,6 +265,7 @@ return function(scenario, t)
 
     local function resumeDraw(save, description)
         local game = t.newTable(save)
+        game.load("71d77a").getObjects = function() return {} end
         game.physics.cast = function() return {} end
         game.load(t.ringBearers)
         local hands = eventDecks(game, save)
@@ -293,6 +303,8 @@ return function(scenario, t)
         expectHand(hands.Yellow, 1, 2)
         phaseTwo(game, panel)
     end)
+
+    dofile("tests/team_restore.lua")(scenario, t, prepareDraw, performDraw, phaseOne)
 
     for _, mode in ipairs({"1v1", "1v2", "2v2"}) do
         for _, wome in ipairs({ false, true }) do

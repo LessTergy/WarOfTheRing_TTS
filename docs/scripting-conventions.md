@@ -15,7 +15,7 @@
 
 ## Три примера
 
-**Кнопка.** У [Begin the Journey](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2641) подпись находится в `label`. Для вызова нужны `click_function = "ClickBegin"` и `function_owner = self`. Аналогично в [XML панели боя](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.xml#L19) видимая строка `GENERAL`, ID `btnSelectGeneral` и обработчик `uiSelectGeneral` выполняют разные задачи. Проверь также [обновление текста из Lua](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua#L117).
+**Кнопка.** У [Begin the Journey](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2709) подпись находится в `label`. Для вызова нужны `click_function = "ClickBegin"` и `function_owner = self`. Аналогично в [XML панели боя](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.xml#L19) видимая строка `GENERAL`, ID `btnSelectGeneral` и обработчик `uiSelectGeneral` выполняют разные задачи. Проверь также [обновление текста из Lua](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua#L117).
 
 **Имя объекта.** [UpdateIDs](../mod/src/includes/IdController.ttslua#L169) получает GUID Гимли через сравнение имени и проверку тега `Character;`. Даже потребитель `IDs.Companions.Gimli` зависит от этого поиска. У [Cruel Weather](object-model.md#карта-cruel-weather) отбор по имени выполняется внутри колоды до извлечения по GUID.
 
