@@ -4,9 +4,9 @@ This project is a community-contributed open source mod for
 [Tabletop Simulator][1], emulating some features and game play of
 [War of the Ring][2].
 The [Russian edition on Steam Workshop][3] is based on
-[War of the Ring 2E by DevKev][5]. The `master` branch contains the English
-game materials. The `lang-ru` branch includes Russian assets and placement
-adjustments for the localized map.
+[War of the Ring 2E by DevKev][5]. Develop both editions on `master`.
+The `lang-ru` branch is an archive. Each [edition profile](docs/build-localization.md)
+selects assets and placement adjustments for its map.
 
 The [Star Wars: Legion mod for Tabletop Simulator][4] inspired this project's
 build workflow. We keep Lua scripts, XML layouts, and game objects in separate
@@ -49,7 +49,8 @@ npm run compile -- --lang ru  # dist/ru/WarOfTheRing.json
 
 Each command replaces only the selected edition on success. Edit shared
 content in `mod/src` and language-specific values in `mod/locales`.
-The original commands below still use the current branch's source tree.
+Before editing positions, confirm which map shows the problem and whether the
+change should apply to EN, RU or both. Check placement on each affected map.
 
 Once you've cloned the repository, you can build the mod:
 
@@ -67,11 +68,11 @@ npm start -- --lang ru
 For subsequent updates, you can just use compile on-demand:
 
 ```sh
-# Files in "mod/**" are combined and output in "dist/" (linked to your saves).
-npm run compile
+# Rebuild the English edition linked by npm start.
+npm run compile -- --lang en
 
 # Optional, instruct TTS to reload automatically.
-npm run compile -- --reload
+npm run compile -- --lang en --reload
 ```
 
 Windows uses the current Documents folder, including OneDrive redirection.
