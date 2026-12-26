@@ -1,0 +1,271 @@
+-- The Breaking of the Fellowship, pp. 8–9.
+local components, removed = "0e5fd1", "416864"
+local whiteWizard, saruman = "da86b4", "d2697c"
+local progress, corruption = "6b62ef", "abe1b3"
+local fpLeader, shadowLeader = "74461e", "a25766"
+local fpCharacter, fpStrategy = "ba06c3", "240819"
+local shCharacter, shStrategy = "8c377e", "6508fd"
+
+return function(scenario, t)
+    local function leaders(game, save)
+        local units = t.find(save.ObjectStates, components).ContainedObjects
+        local wizard = game.spawn(t.find(units, whiteWizard))
+        local minion = game.spawn(t.find(units, saruman))
+        wizard.setGMNotes("Region:;")
+        minion.setGMNotes("Region:;")
+        return wizard, minion
+    end
+
+    scenario("BotF setup: revealed at zero, corruption three", function(game, save)
+        game.load(t.panelId)
+        game.load(t.ringBearers)
+        game.load(t.companionBag).getObjects = function() return {} end
+        game.load(removed).putObject = function(obj) game.objects[obj.getGUID()] = nil end
+        game.physics.cast = function() return {} end
+        local wizard, minion = leaders(game, save)
+        local companions = {t.gandalf, "02f2cc", "6098c7", "a0deb9", "78f279", "dd1dde", "fcbc2d"}
+        for _, id in ipairs(companions) do
+            local card = game.load(id)
+            card.setDescription(card.getDescription() .. "Fellowship;")
+            function card.setHiddenFrom() end
+            function card.setLock() end
+        end
+        local sarumanCard, whiteWizardCard = "8039f2", "0546b6"
+        game.load(sarumanCard)
+        game.load(whiteWizardCard)
+        local marker = game.load(progress)
+        local damage = game.load(corruption)
+        marker.call("onLoad")
+        game.global.call("SetupBreakingOfTheFellowship", {})
+        -- Stop at the yield after track setup, before Hunt and event deck changes.
+        for _ = 1, 600 do
+            if damage.position then break end
+            game.tick()
+        end
+        assert(wizard.getGMNotes() == "Region:Lorien;" and minion.getGMNotes() == "Region:Orthanc;")
+        assert(marker.position and math.floor((marker.getPosition().x - 5) / 1.58) == 0)
+        assert(damage.position and math.floor((damage.getPosition().x - 5) / 1.58) == 3)
+        marker.call("onCollisionEnter", {})
+        local message = game.messages[#game.messages]
+        assert(message == "Fellowship is Revealed.", "Expected revealed, got " .. tostring(message))
+    end)
+
+    local function eventDecks(game, save)
+        local hands = { Blue = {}, Green = {}, Red = {}, Yellow = {} }
+        local function deck(id, side, kind)
+            local cards = t.find(save.ObjectStates, id).ContainedObjects
+            local index = 0
+            game.load(id).deal = function(count, color)
+                assert((color == "Blue" or color == "Green") == (side == "FP"), "Wrong side " .. color)
+                for _ = 1, count do
+                    index = index + 1
+                    table.insert(hands[color], { guid = assert(cards[index].GUID), kind = kind })
+                end
+            end
+        end
+        deck(fpCharacter, "FP", "C")
+        deck(fpStrategy, "FP", "S")
+        deck(shCharacter, "SH", "C")
+        deck(shStrategy, "SH", "S")
+        return hands
+    end
+
+    local modes = {
+        ["1v1"] = "2-Player (1 vs 1)", ["1v2"] = "3-Player (1 vs 2)", ["2v2"] = "4-Player (2 vs 2)",
+    }
+
+    local function phaseOne(game, save, mode, enabled, turn)
+        t.loadDice(game, save)
+        game.load(t.ringBearers)
+        game.load(fpLeader)
+        game.load(shadowLeader)
+        game.physics.cast = function() return {} end
+        if enabled then
+            local wizard, minion = leaders(game, save)
+            wizard.setPosition({4.45, 1.76, 8})
+            minion.setPosition({-1, 1.76, -0.88})
+        end
+        local hands = eventDecks(game, save)
+        local description = ("Panel;Round:%d;Phase:0;Turn:%d;Step:PlayersMenu;%s"):format(
+            turn - 1, turn - 1, enabled and "BotF;" or "")
+        local panel = t.restore(game, description)
+        game.wait(0.1)
+        t.click(panel, modes[mode], "Choose" .. mode)
+        game.wait(0.1)
+        -- Skip unrelated expansion menus and army placement.
+        panel.setVar("NextStep", "StartTurn")
+        panel.setVar("Step", "")
+        game.wait(0.1)
+        t.click(panel, "Start Turn " .. turn, "StartTurn")
+        game.wait(0.1)
+        t.click(panel, "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.", "PerformPhase1")
+        game.wait(2)
+        assert(#game.threads == 1, "Dice gathering did not finish")
+        return panel, hands
+    end
+
+    local function expectHand(hand, characters, strategies)
+        local count = 0
+        for _, card in ipairs(hand) do
+            if card.kind == "C" then count = count + 1 end
+        end
+        assert(count == characters and #hand - count == strategies,
+            ("Expected %dC/%dS, got %dC/%dS"):format(characters, strategies, count, #hand - count))
+    end
+
+    -- Check every offered split. Only the side as a whole needs both types.
+    local function choices(panel, total, minC, maxC)
+        local offered = {}
+        for _, entry in ipairs(panel.buttons) do
+            local c, s = entry.click_function:match("^DrawC(%d+)S(%d+)$")
+            if c then
+                c, s = tonumber(c), tonumber(s)
+                assert(c + s == total and c >= minC and c <= maxC and not offered[c], entry.click_function)
+                offered[c] = true
+            end
+        end
+        for c = minC, maxC do assert(offered[c], "Missing split with " .. c .. " character cards") end
+    end
+
+    local function choose(game, panel, color, c, s)
+        local handler = "DrawC" .. c .. "S" .. s
+        for _, entry in ipairs(panel.buttons) do
+            if entry.click_function == handler then
+                t.click(panel, entry.label, handler, color)
+                game.wait(0.1)
+                return
+            end
+        end
+        error("Missing " .. handler .. " for " .. color)
+    end
+
+    local function once(game, expected)
+        local count = 0
+        for _, step in ipairs(game.steps) do
+            if step == expected then count = count + 1 end
+        end
+        assert(count == 1, "Expected one visit to " .. expected .. ", got " .. count)
+    end
+
+    local function phaseTwo(game, panel)
+        t.button(panel, "Phase 2) Fellowship Phase")
+        assert(game.global.getVar("Phase") == 2)
+        once(game, "Phase2")
+    end
+
+    scenario("BotF opening dice 5/8", function(game, save)
+        local panel = phaseOne(game, save, "1v1", true, 1)
+        local ids, spots = game.global.call("GetIDs"), panel.getVar("Spots")
+        local function pool(dice, box, expected)
+            local count = 0
+            for _, id in pairs(dice) do
+                for _, spot in ipairs(box) do
+                    if game.objects[id].position == spot then count = count + 1 end
+                end
+            end
+            assert(count == expected, "Expected " .. expected .. " dice, got " .. count)
+        end
+        pool(ids.FreePeoplesActionDice, spots.FreePeoplesDiceBox, 5)
+        pool(ids.ShadowActionDice, spots.ShadowDiceBox, 8)
+    end)
+
+    scenario("BotF 1v1 opening hands", function(game, save)
+        local panel, hands = phaseOne(game, save, "1v1", true, 1)
+        choices(panel, 4, 1, 3)
+        choose(game, panel, "Blue", 1, 3)
+        choices(panel, 6, 1, 5)
+        choose(game, panel, "Red", 5, 1)
+        expectHand(hands.Blue, 1, 3)
+        expectHand(hands.Red, 5, 1)
+        expectHand(hands.Green, 0, 0)
+        expectHand(hands.Yellow, 0, 0)
+        phaseTwo(game, panel)
+    end)
+
+    for _, mode in ipairs({"1v2", "2v2"}) do
+        scenario("BotF " .. mode .. " Witch-King to Saruman", function(game, save)
+            local panel, hands = phaseOne(game, save, mode, true, 1)
+            if mode == "2v2" then
+                choices(panel, 2, 0, 2)
+                choose(game, panel, "Blue", 2, 0)
+                choices(panel, 2, 0, 1)
+                choose(game, panel, "Green", 0, 2)
+            else
+                choose(game, panel, "Blue", 2, 2)
+            end
+            choices(panel, 3, 0, 3)
+            choose(game, panel, "Red", 3, 0)
+            once(game, "Phase1_BotF_TheWitchKingDrawMenu")
+            once(game, "Phase1_BotF_SarumanDrawMenu")
+            local title = panel.buttons[1].label
+            assert(title:find("Saruman (Yellow)", 1, true), "Expected Saruman, got " .. title)
+            choices(panel, 3, 0, 2)
+            choose(game, panel, "Yellow", 0, 3)
+            expectHand(hands.Blue, 2, mode == "2v2" and 0 or 2)
+            expectHand(hands.Green, 0, mode == "2v2" and 2 or 0)
+            expectHand(hands.Red, 3, 0)
+            expectHand(hands.Yellow, 0, 3)
+            phaseTwo(game, panel)
+        end)
+    end
+
+    scenario("BotF Blue waits for Green before receiving cards", function(game, save)
+        local panel, hands = phaseOne(game, save, "2v2", true, 1)
+        choose(game, panel, "Blue", 0, 2)
+        choices(panel, 2, 1, 2)
+        assert(#hands.Blue == 0, "Dealt to Blue before Green chose")
+    end)
+
+    scenario("BotF Red waits for Yellow before receiving cards", function(game, save)
+        local panel, hands = phaseOne(game, save, "1v2", true, 1)
+        choose(game, panel, "Blue", 2, 2)
+        choose(game, panel, "Red", 0, 3)
+        assert(#hands.Red == 0, "Dealt to Red before Yellow chose")
+    end)
+
+    scenario("BotF isolated Saruman choices after Red takes strategy only", function(game, save)
+        local panel, hands = phaseOne(game, save, "1v2", true, 1)
+        choose(game, panel, "Blue", 2, 2)
+        -- Call before the next tick: the repeated Red menu resets both counts.
+        t.click(panel, "Draw: 3 Strategy", "DrawC0S3", "Red")
+        assert(panel.getVar("NextStep") == "Phase1_BotF_SarumanDrawMenu")
+        panel.call("Phase1_BotF_SarumanPlayer_DrawMenu")
+        choices(panel, 3, 1, 3)
+        choose(game, panel, "Yellow", 3, 0)
+        expectHand(hands.Red, 0, 3)
+        expectHand(hands.Yellow, 3, 0)
+        phaseTwo(game, panel)
+    end)
+
+    for _, mode in ipairs({"1v1", "1v2", "2v2"}) do
+        scenario("Base opening draw " .. mode, function(game, save)
+            local panel, hands = phaseOne(game, save, mode, false, 1)
+            expectHand(hands.Blue, 1, 1)
+            expectHand(hands.Red, 1, 1)
+            if mode == "2v2" then expectHand(hands.Green, 1, 1) end
+            if mode ~= "1v1" then expectHand(hands.Yellow, 1, 1) end
+            phaseTwo(game, panel)
+        end)
+        scenario("BotF ordinary second draw " .. mode, function(game, save)
+            local panel, hands = phaseOne(game, save, mode, true, 2)
+            local function draw(color)
+                t.click(panel, "Draw\nCharacter\nEvent\nCard", "DrawCharacter", color)
+                game.wait(0.1)
+                expectHand(hands[color], 1, 0)
+            end
+            if mode == "2v2" then
+                draw("Blue")
+                draw("Green")
+            else
+                expectHand(hands.Blue, 1, 1)
+            end
+            if mode == "1v1" then
+                expectHand(hands.Red, 1, 1)
+            else
+                draw("Red")
+                draw("Yellow")
+            end
+            phaseTwo(game, panel)
+        end)
+    end
+end

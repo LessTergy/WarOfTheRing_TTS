@@ -62,6 +62,7 @@ local function newTable(save)
     }
     setmetatable(api, { __index = _G })
     api.broadcastToAll = api.printToAll
+    api.Wait.frames = function(callback, frames) api.Wait.time(callback, frames / framesPerSecond) end
 
     local function loadObject(data, id)
         local object = { buttons = {} }
@@ -75,6 +76,12 @@ local function newTable(save)
         end
         function object.setPositionSmooth(position) object.position = position end
         function object.setRotationSmooth(rotation) object.rotation = rotation end
+        function object.getRotation()
+            local r = object.rotation
+            if r then return { x = r[1], y = r[2], z = r[3] } end
+            local t = data.Transform
+            return { x = t.rotX, y = t.rotY, z = t.rotZ }
+        end
         object.setRotation = object.setRotationSmooth
         object.setPosition = object.setPositionSmooth
         function object.setScale(scale) object.scale = scale end
@@ -82,6 +89,9 @@ local function newTable(save)
         env._G = env
         objects[id] = object
         local description = data.Description
+        local notes = data.GMNotes
+        function object.getGMNotes() return notes end
+        function object.setGMNotes(value) notes = value end
         function object.getGUID() return id end
         function object.getDescription() return description end
         function object.setDescription(value) description = value end
@@ -103,6 +113,7 @@ local function newTable(save)
             for _ = 1, seconds * framesPerSecond do tick() end
         end,
         load = function(id) return loadObject(find(save.ObjectStates, id), id) end,
+        spawn = function(data) return loadObject(data, data.GUID) end,
     }
 end
 
@@ -139,10 +150,10 @@ local function beginMenu(game)
     assert(button(panel, "2-Player (1 vs 1)").click_function == "Choose1v1")
 end
 
-local function click(panel, label, handler)
+local function click(panel, label, handler, color)
     local entry = button(panel, label)
     assert(entry.function_owner == panel and entry.click_function == handler, label)
-    entry.function_owner.getVar(handler)(panel, "Blue", false)
+    entry.function_owner.getVar(handler)(panel, color or "Blue", false)
 end
 
 local function restore(game, description)
@@ -252,20 +263,22 @@ local function basicRound(game)
     change("-", "DecRound", 1)
 end
 
-local function basicDice(game, save, gather)
-    local box = game.load(shadowBox).getPosition()
+local function loadDice(game, save)
+    game.load(shadowBox)
     game.load(freeBox)
     game.load(shadowDiceArea)
     game.load(freeDiceArea)
-    if gather then
-        for _, data in ipairs(save.ObjectStates) do
-            if (data.Description or ""):match("^Dice;Action;%a+;%d+of%d+;") then
-                game.load(data.GUID)
-            end
+    for _, data in ipairs(save.ObjectStates) do
+        if (data.Description or ""):match("^Dice;Action;%a+;%d+of%d+;") then
+            game.load(data.GUID)
         end
     end
-    local die = game.objects[shadowDie] or game.load(shadowDie)
-    function die.getRotation() return { x = 0, z = 0 } end
+end
+
+local function basicDice(game, save, gather)
+    loadDice(game, save)
+    local box = game.objects[shadowBox].getPosition()
+    local die = game.objects[shadowDie]
     function die.getRotationValue() return "Event Action" end
     function die.getValue() return 2 end
     local rolls = 0
@@ -334,6 +347,8 @@ local function playDie(game)
     assert(#game.messages == 1 and game.messages[1] == "\nShadow played: Eye Shadow Action Dice.")
 end
 
+local botf = dofile("tests/botf.lua")
+
 return function(save, language)
     local failures = 0
     local function scenario(name, run)
@@ -355,5 +370,7 @@ return function(save, language)
     scenario("Basic round controls stop at one", basicRound)
     scenario("Gather returns to BasicMenu", function(game, data) basicDice(game, data, true) end)
     scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
+    botf(scenario, { panelId = panelId, find = find, button = button, click = click, restore = restore,
+        loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag })
     return failures
 end
