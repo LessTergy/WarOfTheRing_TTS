@@ -67,6 +67,7 @@ function inspect(response: Sample, kinds: Set<string>, audio: boolean): Verdict 
     const prefix = body.toString("latin1", 0, 16);
     const signatures = {
         model: /^\s*(?:v|vt|vn|f)\s+[-+.\d]/m.test(text),
+        // eslint-disable-next-line no-control-regex -- The PNG signature contains byte 0x1a.
         image: /^(?:\x89PNG\r\n\x1a\n|\xff\xd8\xff|GIF8[79]a|RIFF[\s\S]{4}WEBP|BM|DDS )/.test(
             prefix
         ),
