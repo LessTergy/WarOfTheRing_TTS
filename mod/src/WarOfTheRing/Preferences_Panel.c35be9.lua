@@ -1269,7 +1269,7 @@ end
 
 function RecordPreferences()
     --record settings
-    Global.setVar("RulesWarnings", WarningsSettingType == "On")
+    Global.call("SetRulesWarnings", { enabled = WarningsSettingType == "On" })
     local Notes = ""
     --Notes = Notes .. "Scale:" .. FigureScale .. ";"
     Notes = Notes .. "Characters:" .. Settings.CharactersType .. ";"

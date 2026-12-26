@@ -389,6 +389,7 @@ local function gatherCompanions(game)
 end
 
 local botf = dofile("tests/botf.lua")
+local handLimits = dofile("tests/hand_limits.lua")
 
 return function(save, language)
     local failures = 0
@@ -412,7 +413,9 @@ return function(save, language)
     scenario("Basic round controls stop at one", basicRound)
     scenario("Gather returns to BasicMenu", function(game, data) basicDice(game, data, true) end)
     scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
-    botf(scenario, { newTable = newTable, panelId = panelId, find = find, button = button, click = click, restore = restore,
-        loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag })
+    local helpers = { newTable = newTable, panelId = panelId, find = find, button = button, click = click, restore = restore,
+        loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag }
+    botf(scenario, helpers)
+    handLimits(scenario, helpers)
     return failures
 end

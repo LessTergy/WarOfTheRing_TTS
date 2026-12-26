@@ -113,7 +113,7 @@
 | Сценарий | Как должно быть по книге | Что видно в коде |
 | --- | --- | --- |
 | 2v2 + WoME, начать второй ход | Ведущие Green и Yellow получают карты фракций | [StartTurn](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L607) оставляет Гондор ведущим в 2v2. [Раздача](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1050) ориентируется на это значение. |
-| 1v2 + WoME, дать Red пятую карту события или четвёртую карту фракции | Превышение лимита у Red. У Blue такие количества разрешены | [CheckHandLimit](../mod/src/WarOfTheRing.lua#L436) читает `Versus`. На панели режим задаётся локальной [VersusMode](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L76). Есть риск применения лимитов дуэли к паре. |
+| 1v2 + WoME, дать Red пятую карту события или четвёртую карту фракции | Превышение лимита у Red. У Blue такие количества разрешены | [CheckHandLimit](../mod/src/WarOfTheRing.lua#L438) использует режим панели через `IsTeamPlayer`. Границы проверены [автотестами](../tests/hand_limits.lua). |
 | BotF втроём или вчетвером | Yellow получает собственный выбор трёх карт | [Шаг Сарумана](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L378) вызывает меню Yellow после Red. |
 | Начало BotF, с. 8–9 | Братство раскрыто на 0, порча 3 | [Подготовка](../mod/src/includes/BreakingOfTheFellowshipController.ttslua#L1071) поворачивает маркер на 180° по Z. [Счётчик](../mod/src/WarOfTheRing/Fellowship_Progress_Counter.6b62ef.lua#L45) распознаёт раскрытую сторону. |
 | Командный добор BotF, с. 9 | Игроки не смотрят карты до завершения добора | [Тесты](../tests/botf.lua) подтверждают, что выдача в руки команды начинается после выбора второго игрока. Видимость карт проверяется в TTS. |

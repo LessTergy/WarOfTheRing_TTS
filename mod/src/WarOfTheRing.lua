@@ -206,6 +206,8 @@ function GetSideFromText(Text)
     return ""
 end
 
+local handColors = { ["822861"] = "Red", ["63b83a"] = "Blue", ["71d77a"] = "Yellow", ["588435"] = "Green" }
+
 function onObjectEnterZone(zone, enter_object)
     if Scripting then
         if zone.getGUID() == HuntBoxZoneID then
@@ -238,14 +240,8 @@ function onObjectEnterZone(zone, enter_object)
             SetDiceFace({ Dice = enter_object, Value = "Eye" })
         elseif zone.getGUID() == "9aab75" then -- FP side of huntbox
             -- DO NOTHING:SetDiceFace({Dice=enter_object,Value="Character"})
-        elseif zone.getGUID() == "822861" then -- red hand
-            CheckHandLimit({ HandID = "822861", HandColor = "Red" })
-        elseif zone.getGUID() == "63b83a" then -- blue hand
-            CheckHandLimit({ HandID = "63b83a", HandColor = "Blue" })
-        elseif zone.getGUID() == "71d77a" then -- yellow hand
-            CheckHandLimit({ HandID = "71d77a", HandColor = "Yellow" })
-        elseif zone.getGUID() == "588435" then -- green hand
-            CheckHandLimit({ HandID = "588435", HandColor = "Green" })
+        elseif handColors[zone.getGUID()] then
+            CheckHandLimit({ HandID = zone.getGUID(), HandColor = handColors[zone.getGUID()] })
         elseif zone.getGUID() == "128335" then -- fellowship card zone
             -- card and companion tag, but not already tagged as fellowship?
             if
@@ -298,14 +294,8 @@ function onObjectLeaveZone(zone, leave_object)
 
                 leave_object.setGMNotes("")
             end
-        elseif zone.getGUID() == "822861" then -- red hand
-            CheckHandLimit({ HandID = "822861", HandColor = "Red" })
-        elseif zone.getGUID() == "63b83a" then -- blue hand
-            CheckHandLimit({ HandID = "63b83a", HandColor = "Blue" })
-        elseif zone.getGUID() == "71d77a" then -- yellow hand
-            CheckHandLimit({ HandID = "71d77a", HandColor = "Yellow" })
-        elseif zone.getGUID() == "588435" then -- green hand
-            CheckHandLimit({ HandID = "588435", HandColor = "Green" })
+        elseif handColors[zone.getGUID()] then
+            CheckHandLimit({ HandID = zone.getGUID(), HandColor = handColors[zone.getGUID()] })
         elseif zone.getGUID() == "128335" then -- fellowship card zone
             -- not actively searching the fellowship?
             if not SearchingFellowship then
@@ -432,119 +422,129 @@ function SetDiceFace(Params)
     end
 end
 
+function RefreshHandLimits()
+    for guid, color in pairs(handColors) do
+        CheckHandLimit({ HandID = guid, HandColor = color })
+    end
+end
+
+function SetRulesWarnings(params)
+    if RulesWarnings == params.enabled then return end
+    RulesWarnings = params.enabled
+    RefreshHandLimits()
+end
+
 -- {HandID="",HandColor=""}
 function CheckHandLimit(Params)
-    if getObjectFromGUID(GamePanelID) ~= nil then
-        local EventLimit = 6
-        local FactionLimit = 4
-        local EventCount = 0
-        local FactionCount = 0
-        local AlertText = ""
-        if
-            (getObjectFromGUID(GamePanelID).getVar("Versus") == "1v2" and
-                (Params.HandColor == "Red" or Params.HandColor == "Yellow")) or
-            getObjectFromGUID(GamePanelID).getVar("Versus") == "2v2"
-        then
-            EventLimit = 4
-            FactionLimit = 3
-        end
+    local panel = getObjectFromGUID(GamePanelID)
+    local hand = getObjectFromGUID(Params.HandID)
+    if not panel or not hand then return end
 
-        -- check hand limit
-        for O, Obj in pairs(getObjectFromGUID(Params.HandID).getObjects()) do
-            if Obj.type == "Card" then
-                if string.find(Obj.getDescription(), "Event;") ~= nil then
-                    EventCount = EventCount + 1
-                elseif string.find(Obj.getDescription(), "Faction;") ~= nil then
-                    FactionCount = FactionCount + 1
-                end
+    hand.clearButtons()
+    -- Phase 1 includes manual draws and several consecutive player menus.
+    if not RulesWarnings or Phase == 1 then return end
+
+    local sharedSide = panel.call("IsTeamPlayer", { color = Params.HandColor })
+    local EventLimit = sharedSide and 4 or 6
+    local FactionLimit = sharedSide and 3 or 4
+    local EventCount = 0
+    local FactionCount = 0
+    local AlertText = ""
+
+    -- check hand limit
+    for _, Obj in pairs(hand.getObjects()) do
+        if Obj.type == "Card" then
+            if string.find(Obj.getDescription(), "Event;") ~= nil then
+                EventCount = EventCount + 1
+            elseif string.find(Obj.getDescription(), "Faction;") ~= nil then
+                FactionCount = FactionCount + 1
             end
         end
+    end
 
-        -- check for alert
-        if EventCount > EventLimit then
-            AlertText =
-                "Discard " ..
-                (EventCount - EventLimit) ..
-                " Event Card(s) (In Hand: " .. EventCount .. ", Limit: " .. EventLimit .. ")"
+    -- check for alert
+    if EventCount > EventLimit then
+        AlertText =
+            "Discard " ..
+            (EventCount - EventLimit) ..
+            " Event Card(s) (In Hand: " .. EventCount .. ", Limit: " .. EventLimit .. ")"
+    end
+
+    if FactionCount > FactionLimit then
+        AlertText =
+            AlertText ..
+            "\nDiscard " ..
+            (FactionCount - FactionLimit) ..
+            " Faction Card(s) (In Hand: " .. FactionCount .. ", Limit: " .. FactionLimit .. ")"
+    end
+
+    -- display alert?
+    if AlertText ~= "" then
+        local TextColor = { 1, 1, 0, 0.9 }
+        if Params.HandColor == "Red" then
+            TextColor = { 1, 0, 0, 0.9 }
+        elseif Params.HandColor == "Blue" then
+            TextColor = { 0, 0, 1, 0.9 }
+        elseif Params.HandColor == "Green" then
+            TextColor = { 0, 1, 0, 0.9 }
         end
 
-        if FactionCount > FactionLimit then
-            AlertText =
-                AlertText ..
-                "\nDiscard " ..
-                (FactionCount - FactionLimit) ..
-                " Faction Card(s) (In Hand: " .. FactionCount .. ", Limit: " .. FactionLimit .. ")"
-        end
-
-        -- display alert?
-        getObjectFromGUID(Params.HandID).clearButtons()
-        if AlertText ~= "" and RulesWarnings then
-            local TextColor = { 1, 1, 0, 0.9 }
-            if Params.HandColor == "Red" then
-                TextColor = { 1, 0, 0, 0.9 }
-            elseif Params.HandColor == "Blue" then
-                TextColor = { 0, 0, 1, 0.9 }
-            elseif Params.HandColor == "Green" then
-                TextColor = { 0, 1, 0, 0.9 }
-            end
-
-            getObjectFromGUID(Params.HandID).createButton(
-                {
-                    click_function = "Nothing",
-                    function_owner = Global,
-                    label = "HAND LIMIT EXCEEDED!",
-                    position = { 0.002, 0, 3.002 },
-                    scale = { 0.25, 1, 1 },
-                    rotation = { 0, 180, 0 },
-                    width = 0,
-                    height = 0,
-                    font_size = 150,
-                    font_color = { 0, 0, 0, 0.9 }
-                }
-            )
-            getObjectFromGUID(Params.HandID).createButton(
-                {
-                    click_function = "Nothing",
-                    function_owner = Global,
-                    label = AlertText,
-                    position = { 0.002, 0, 2.502 },
-                    scale = { 0.25, 1, 1 },
-                    rotation = { 0, 180, 0 },
-                    width = 0,
-                    height = 0,
-                    font_size = 75,
-                    font_color = { 0, 0, 0, 0.9 }
-                }
-            )
-            getObjectFromGUID(Params.HandID).createButton(
-                {
-                    click_function = "Nothing",
-                    function_owner = Global,
-                    label = "HAND LIMIT EXCEEDED!",
-                    position = { 0, 0.002, 3 },
-                    scale = { 0.25, 1, 1 },
-                    rotation = { 0, 180, 0 },
-                    width = 0,
-                    height = 0,
-                    font_size = 150,
-                    font_color = TextColor
-                }
-            )
-            getObjectFromGUID(Params.HandID).createButton(
-                {
-                    click_function = "Nothing",
-                    function_owner = Global,
-                    label = AlertText,
-                    position = { 0, 0.002, 2.5 },
-                    scale = { 0.25, 1, 1 },
-                    rotation = { 0, 180, 0 },
-                    width = 0,
-                    height = 0,
-                    font_size = 75,
-                    font_color = TextColor
-                }
-            )
-        end
+        hand.createButton(
+            {
+                click_function = "Nothing",
+                function_owner = Global,
+                label = "HAND LIMIT EXCEEDED!",
+                position = { 0.002, 0, 3.002 },
+                scale = { 0.25, 1, 1 },
+                rotation = { 0, 180, 0 },
+                width = 0,
+                height = 0,
+                font_size = 150,
+                font_color = { 0, 0, 0, 0.9 }
+            }
+        )
+        hand.createButton(
+            {
+                click_function = "Nothing",
+                function_owner = Global,
+                label = AlertText,
+                position = { 0.002, 0, 2.502 },
+                scale = { 0.25, 1, 1 },
+                rotation = { 0, 180, 0 },
+                width = 0,
+                height = 0,
+                font_size = 75,
+                font_color = { 0, 0, 0, 0.9 }
+            }
+        )
+        hand.createButton(
+            {
+                click_function = "Nothing",
+                function_owner = Global,
+                label = "HAND LIMIT EXCEEDED!",
+                position = { 0, 0.002, 3 },
+                scale = { 0.25, 1, 1 },
+                rotation = { 0, 180, 0 },
+                width = 0,
+                height = 0,
+                font_size = 150,
+                font_color = TextColor
+            }
+        )
+        hand.createButton(
+            {
+                click_function = "Nothing",
+                function_owner = Global,
+                label = AlertText,
+                position = { 0, 0.002, 2.5 },
+                scale = { 0.25, 1, 1 },
+                rotation = { 0, 180, 0 },
+                width = 0,
+                height = 0,
+                font_size = 75,
+                font_color = TextColor
+            }
+        )
     end
 end
 

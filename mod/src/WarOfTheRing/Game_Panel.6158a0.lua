@@ -2172,8 +2172,8 @@ end
 function Phase2_FellowshipStep()
     local IDs = Global.call("GetIDs")
     Phase = 2
-
     Global.setVar("Phase", Phase)
+    Global.call("RefreshHandLimits")
     printToAll("Phase 2) Fellowship Phase.")
     Global.call("FellowshipMenu")
 
@@ -6218,4 +6218,9 @@ function ReadTag(Params)
         VarValue = string.sub(VarValue, string.len(Params.Var) + 2, -2)
         return VarValue
     end
+end
+
+function IsTeamPlayer(params)
+    return VersusMode == VersusType.TwoVersusTwo
+        or (VersusMode == VersusType.OneVersusTwo and (params.color == "Red" or params.color == "Yellow"))
 end
