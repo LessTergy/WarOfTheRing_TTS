@@ -16,10 +16,12 @@ def run(language, output):
     save = json.loads((output.parent / language / output.name).read_text(encoding="utf-8-sig"))
     lua = LuaRuntime()
     suite = Path(__file__).with_suffix(".lua").read_text(encoding="utf-8")
-    lua.execute(suite, name="@tests/rules.lua")(lua.table_from(save, recursive=True), language)
+    return lua.execute(suite, name="@tests/rules.lua")(lua.table_from(save, recursive=True), language)
 
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="wotr-rules-") as directory:
-        for language in ("en", "ru"):
-            run(language, Path(directory) / "WarOfTheRing.json")
+        output = Path(directory) / "WarOfTheRing.json"
+        failures = sum(run(language, output) for language in ("en", "ru"))
+        if failures:
+            raise SystemExit(f"{failures} failed scenarios")

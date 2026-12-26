@@ -4,6 +4,8 @@ local companionBag, huntPool = "043c9c", "002387"
 local setupPiles = { characterDeck, "6508fd", "ba06c3", "240819", companionBag, huntPool }
 local trackMarkers = { "6b62ef", "abe1b3", "976dbc", "d0b340" }
 local ringBearers, gandalf = "a456d0", "d760ee"
+local shadowBox, freeBox, freeDiceArea = "9a56a5", "46d2fc", "028249"
+local shadowDie = "1d42b1"
 
 local function find(objects, guid)
     for _, object in ipairs(objects) do
@@ -21,7 +23,10 @@ end
 local function newTable(save)
     local objects, messages = {}, {}
     local threads, steps = {}, {}
+    local timers, frame, framesPerSecond = {}, 0, 60
     local function tick()
+        frame = frame + 1
+        for _, callback in ipairs(timers[frame] or {}) do callback() end
         -- Resume pending children before MainCoroutine polls the panel again.
         for i = #threads, 1, -1 do
             if not resume(threads[i]) then table.remove(threads, i) end
@@ -35,6 +40,11 @@ local function newTable(save)
             Green = {}, Yellow = {}, White = { seated = false },
         },
         Physics = {},
+        Wait = { time = function(callback, seconds)
+            local due = frame + math.ceil(seconds * framesPerSecond)
+            timers[due] = timers[due] or {}
+            table.insert(timers[due], callback)
+        end },
         startLuaCoroutine = function(owner, name)
             if name == "ProcessNextStep" then table.insert(steps, owner.getVar("NextStep")) end
             local thread = coroutine.create(owner.getVar(name))
@@ -59,10 +69,14 @@ local function newTable(save)
         function object.getName() return data.Nickname end
         function object.getPosition()
             local t = data.Transform
-            return object.position or { x = t.posX, y = t.posY, z = t.posZ }
+            local p = object.position
+            if not p then return { x = t.posX, y = t.posY, z = t.posZ } end
+            return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] }
         end
         function object.setPositionSmooth(position) object.position = position end
         function object.setRotationSmooth(rotation) object.rotation = rotation end
+        object.setRotation = object.setRotationSmooth
+        object.setPosition = object.setPositionSmooth
         function object.setScale(scale) object.scale = scale end
         local env = setmetatable({ self = object }, { __index = api })
         env._G = env
@@ -85,6 +99,9 @@ local function newTable(save)
     return {
         global = api.Global, messages = messages, objects = objects,
         steps = steps, tick = tick, threads = threads, physics = api.Physics,
+        wait = function(seconds)
+            for _ = 1, seconds * framesPerSecond do tick() end
+        end,
         load = function(id) return loadObject(find(save.ObjectStates, id), id) end,
     }
 end
@@ -153,7 +170,7 @@ local function expectTurn(game, panel, round, turn)
     assert(button(panel, "Start Turn " .. turn).click_function == "StartTurn")
 end
 
-local function fullScripts(game)
+local function setupMenu(game)
     for _, id in ipairs(setupPiles) do
         local pile = game.load(id)
         function pile.shuffle()
@@ -170,6 +187,11 @@ local function fullScripts(game)
     local panel = restore(game, "Panel;Round:0;Phase:0;Turn:0;Step:SetupCompleteMenu;")
     expectSteps(game, "SetupCompleteMenu")
     for _, id in ipairs(setupPiles) do assert(game.objects[id].shuffled, id) end
+    return panel
+end
+
+local function fullScripts(game)
+    local panel = setupMenu(game)
     click(panel, "Full Scripted Turns", "FullScripts")
     expectSteps(game, "SetupCompleteMenu,StartTurn")
     expectTurn(game, panel, 1, 1)
@@ -194,6 +216,76 @@ local function endTurn(game)
     click(panel, "Continue", "Continue")
     expectSteps(game, "Phase6,EndTurn,StartTurn")
     expectTurn(game, panel, 5, 4)
+end
+
+local function basicScripts(game)
+    local panel = setupMenu(game)
+    click(panel, "Basic Scripts Only", "BasicScripts")
+    expectSteps(game, "SetupCompleteMenu,BasicMenu")
+    button(panel, "Basic Scripts:")
+end
+
+local function basicPanel(game)
+    local panel = restore(game, "Panel;Round:1;Phase:0;Turn:0;Step:BasicMenu;")
+    expectSteps(game, "BasicMenu")
+    -- Exercise the real controls independently of the broken menu dispatch.
+    panel.call("CreateBasicMenu")
+    return panel
+end
+
+local function basicRound(game)
+    local panel = basicPanel(game)
+    local function change(label, handler, round)
+        click(panel, label, handler)
+        for _ = 1, 5 do game.tick() end
+        assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:0;Step:BasicMenu;")
+    end
+    change("+", "IncRound", 2)
+    change("-", "DecRound", 1)
+    change("-", "DecRound", 1)
+end
+
+local function basicDice(game, save, gather)
+    local box = game.load(shadowBox).getPosition()
+    game.load(freeBox)
+    game.load(shadowDiceArea)
+    game.load(freeDiceArea)
+    if gather then
+        for _, data in ipairs(save.ObjectStates) do
+            if (data.Description or ""):match("^Dice;Action;%a+;%d+of%d+;") then
+                game.load(data.GUID)
+            end
+        end
+    end
+    local die = game.objects[shadowDie] or game.load(shadowDie)
+    function die.getRotation() return { x = 0, z = 0 } end
+    function die.getRotationValue() return "Event Action" end
+    function die.getValue() return 2 end
+    local rolls = 0
+    function die.randomize()
+        rolls = rolls + 1
+        die.resting = rolls == 2
+    end
+    game.physics.cast = function(params)
+        if params.origin.x == box.x and params.origin.z == box.z then
+            return { { hit_object = die } }
+        end
+        return {}
+    end
+    local panel = basicPanel(game)
+    if gather then
+        click(panel, "Gather Action Dice", "BasicGatherActionDice")
+        button(panel, "Gathering Action Dice")
+    else
+        click(panel, "Roll Action Dice", "BasicRollActionDice")
+        button(panel, "Rolling Action Dice")
+    end
+    game.wait(2)
+    assert(die.position, "Die was not moved")
+    if not gather then assert(die.resting, "Die was not rolled") end
+    expectSteps(game, "BasicMenu,BasicMenu")
+    button(panel, "Basic Scripts:")
+    button(panel, gather and "Round: 2" or "Round: 1")
 end
 
 local function drawCard(game, save)
@@ -230,15 +322,25 @@ local function playDie(game)
 end
 
 return function(save, language)
+    local failures = 0
     local function scenario(name, run)
         local title = "[" .. language .. "] " .. name
         local ok, err = xpcall(function() run(newTable(save), save) end, debug.traceback)
-        if not ok then error("FAIL " .. title .. "\n" .. err, 0) end
-        print("PASS " .. title)
+        if ok then
+            print("PASS " .. title)
+        else
+            failures = failures + 1
+            print("FAIL " .. title .. "\n" .. err)
+        end
     end
     scenario("Begin the Journey", beginMenu)
     scenario("Full Scripts and manual Continue", fullScripts)
     scenario("Restore victory check and end turn once", endTurn)
     scenario("Draw one Shadow character card", drawCard)
     scenario("Report the Eye once", playDie)
+    scenario("Basic Scripts Only opens BasicMenu", basicScripts)
+    scenario("Basic round controls stop at one", basicRound)
+    scenario("Gather returns to BasicMenu", function(game, data) basicDice(game, data, true) end)
+    scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
+    return failures
 end
