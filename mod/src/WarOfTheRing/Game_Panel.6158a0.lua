@@ -78,10 +78,11 @@ local VersusMode = VersusType.OneVersusOne
 --Bags
 local GraveBagId = "416864"
 
-local PlayersLeader = {
-    FreePeoples = "Gondor",
-    Shadow = "The Witch-king"
-}
+local function leadingPlayers()
+    local second = Turn % 2 == 0
+    return second and VersusMode == VersusType.TwoVersusTwo and "Green" or "Blue",
+        second and VersusMode ~= VersusType.OneVersusOne and "Yellow" or "Red"
+end
 
 local CompanionNames = {
     "Gandalf the Grey: The Grey Wanderer",
@@ -604,47 +605,18 @@ function StartTurnStep()
 
     function StartTurn()
         printToAll("Turn " .. Turn .. " has started.")
-        --pass leader tokens?
-        if Turn == 1 or VersusMode == VersusType.OneVersusOne then
-            PlayersLeader.FreePeoples = "Gondor"
-            PlayersLeader.Shadow = "The Witch-king"
-        elseif VersusMode == VersusType.TwoVersusTwo then
-            PlayersLeader.FreePeoples = "Gondor"
-            if PlayersLeader.Shadow == "The Witch-king" then
-                PlayersLeader.Shadow = "Saruman"
-            else
-                PlayersLeader.Shadow = "The Witch-king"
-            end
-        else
-            if PlayersLeader.Shadow == "The Witch-king" then
-                PlayersLeader.Shadow = "Saruman"
-            else
-                PlayersLeader.Shadow = "The Witch-king"
-            end
-
-            if PlayersLeader.FreePeoples == "Gondor" then
-                PlayersLeader.FreePeoples = "Rohan"
-            else
-                PlayersLeader.FreePeoples = "Gondor"
-            end
+        local fp, shadow = leadingPlayers()
+        if VersusMode == VersusType.TwoVersusTwo then
+            local spot = fp == "Blue" and Spots.LeadingPlayerGondor or Spots.LeadingPlayerRohan
+            local name = fp == "Blue" and "Gondor" or "Rohan"
+            getObjectFromGUID(IDs.FreePeoplesLeaderToken).setPositionSmooth(spot, false, false)
+            printToAll(name .. " Player (" .. fp .. ") has the Free Peoples Leading Player Token.", Player[fp].color)
         end
-
-        if PlayersLeader.FreePeoples == "Gondor" and VersusMode == VersusType.TwoVersusTwo then
-            getObjectFromGUID(IDs.FreePeoplesLeaderToken).setPositionSmooth(Spots.LeadingPlayerGondor, false,
-                false)
-            printToAll("Gondor Player (Blue) has the Free Peoples Leading Player Token.", Player["Blue"].color)
-        elseif VersusMode == VersusType.TwoVersusTwo then
-            getObjectFromGUID(IDs.FreePeoplesLeaderToken).setPositionSmooth(Spots.LeadingPlayerRohan, false,
-                false)
-            printToAll("Rohan Player (Green) has the Free Peoples Leading Player Token.", Player["Green"].color)
-        end
-
-        if PlayersLeader.Shadow == "The Witch-king" and VersusMode ~= VersusType.OneVersusOne then
-            getObjectFromGUID(IDs.ShadowLeaderToken).setPositionSmooth(Spots.LeadingPlayerWitchKing, false, false)
-            printToAll("The Witch-king Player (Red) has the Shadow Leading Player Token.", Player["Red"].color)
-        elseif VersusMode ~= VersusType.OneVersusOne then
-            getObjectFromGUID(IDs.ShadowLeaderToken).setPositionSmooth(Spots.LeadingPlayerSaruman, false, false)
-            printToAll("Saruman Player (Yellow) has the Shadow Leading Player Token.", Player["Yellow"].color)
+        if VersusMode ~= VersusType.OneVersusOne then
+            local spot = shadow == "Red" and Spots.LeadingPlayerWitchKing or Spots.LeadingPlayerSaruman
+            local name = shadow == "Red" and "The Witch-king" or "Saruman"
+            getObjectFromGUID(IDs.ShadowLeaderToken).setPositionSmooth(spot, false, false)
+            printToAll(name .. " Player (" .. shadow .. ") has the Shadow Leading Player Token.", Player[shadow].color)
         end
 
         --look for missing decks
@@ -714,6 +686,25 @@ function StartTurnStep()
     end
 end
 
+local function dealEventCards(player, characters, total)
+    local ids = Global.call("GetIDs")
+    local freePeoples = player == "Blue" or player == "Green"
+    if characters > 0 then
+        DrawFromDeck({
+            player = player, count = characters, deckname = "Character Event",
+            deckid = freePeoples and ids.FreePeoplesCharacterEventDeck or ids.ShadowCharacterEventDeck,
+            deckspot = freePeoples and Spots.FreePeoplesCharacterEventDeck or Spots.ShadowCharacterEventDeck
+        })
+    end
+    if characters < total then
+        DrawFromDeck({
+            player = player, count = total - characters, deckname = "Strategy Event",
+            deckid = freePeoples and ids.FreePeoplesStrategyEventDeck or ids.ShadowStrategyEventDeck,
+            deckspot = freePeoples and Spots.FreePeoplesStrategyEventDeck or Spots.ShadowStrategyEventDeck
+        })
+    end
+end
+
 -- Recover Action Dice and Draw Event Cards
 function Phase1_Step()
     local IDs = Global.call("GetIDs")
@@ -773,354 +764,39 @@ function Phase1_Step()
         --gather action dice
         startLuaCoroutine(self, "GatherActionDiceCoroutine")
         NextStep = StepType.Phase2
-        --NextStep = Steps.EndTurn
-        --draw event cards (and faction cards if playing WoME)
-        if Turn == 1 and TheBreakingOfTheFellowship and VersusMode ~= VersusType.TwoVersusTwo then
-            --players will be prompted what to draw, starting with FreePeoples
-            NextStep = StepType.Phase1_BotF_FreePeoplesDrawMenu
-        elseif Turn == 1 and TheBreakingOfTheFellowship and VersusMode == VersusType.TwoVersusTwo then
-            --players will be prompted what to draw, starting with Gondor
-            NextStep = StepType.Phase1_BotF_GondorDrawMenu
-        elseif VersusMode == VersusType.OneVersusOne then
-            DrawFromDeck(
-                {
-                    deckname = "Character Event",
-                    deckid = IDs.FreePeoplesCharacterEventDeck,
-                    deckspot = Spots.FreePeoplesCharacterEventDeck,
-                    count = 1,
-                    player = "Blue"
-                }
-            )
-            DrawFromDeck(
-                {
-                    deckname = "Strategy Event",
-                    deckid = IDs.FreePeoplesStrategyEventDeck,
-                    deckspot = Spots.FreePeoplesStrategyEventDeck,
-                    count = 1,
-                    player = "Blue"
-                }
-            )
+        local fp, shadow = leadingPlayers()
+        local opening = tonumber(Turn) == 1
+        local botfOpening = opening and TheBreakingOfTheFellowship
+        local fpTeam = VersusMode == VersusType.TwoVersusTwo
+        local shadowTeam = VersusMode ~= VersusType.OneVersusOne
+
+        local function drawSide(first, partner, leader, factionDeck, factionSpot)
+            -- BotF replaces only the opening events. WoME still goes to the leader.
+            if not botfOpening and (opening or not partner) then
+                dealEventCards(first, 1, 2)
+            end
             if WarriorsOfMiddleEarth then
-                DrawFromDeck(
-                    {
-                        deckname = "Faction",
-                        deckid = IDs.WoME.FreePeoplesFactionDeck,
-                        deckspot = Spots.FreePeoplesFactionDeck,
-                        count = 1,
-                        player = "Blue"
-                    }
-                )
+                DrawFromDeck({ deckname = "Faction", count = 1, player = leader,
+                    deckid = factionDeck, deckspot = factionSpot })
             end
-
-            DrawFromDeck(
-                {
-                    deckname = "Character Event",
-                    deckid = IDs.ShadowCharacterEventDeck,
-                    deckspot = Spots.ShadowCharacterEventDeck,
-                    count = 1,
-                    player = "Red"
-                }
-            )
-            DrawFromDeck(
-                {
-                    deckname = "Strategy Event",
-                    deckid = IDs.ShadowStrategyEventDeck,
-                    deckspot = Spots.ShadowStrategyEventDeck,
-                    count = 1,
-                    player = "Red"
-                }
-            )
-            if WarriorsOfMiddleEarth then
-                DrawFromDeck(
-                    {
-                        deckname = "Faction",
-                        deckid = IDs.WoME.ShadowFactionDeck,
-                        deckspot = Spots.ShadowFactionDeck,
-                        count = 1,
-                        player = "Red"
-                    }
-                )
-            end
-        elseif VersusMode == VersusType.OneVersusTwo then
-            DrawFromDeck(
-                {
-                    deckname = "Character Event",
-                    deckid = IDs.FreePeoplesCharacterEventDeck,
-                    deckspot = Spots.FreePeoplesCharacterEventDeck,
-                    count = 1,
-                    player = "Blue"
-                }
-            )
-            DrawFromDeck(
-                {
-                    deckname = "Strategy Event",
-                    deckid = IDs.FreePeoplesStrategyEventDeck,
-                    deckspot = Spots.FreePeoplesStrategyEventDeck,
-                    count = 1,
-                    player = "Blue"
-                }
-            )
-            if WarriorsOfMiddleEarth then
-                DrawFromDeck(
-                    {
-                        deckname = "Faction",
-                        deckid = IDs.WoME.FreePeoplesFactionDeck,
-                        deckspot = Spots.FreePeoplesFactionDeck,
-                        count = 1,
-                        player = "Blue"
-                    }
-                )
-            end
-
-            if Turn == 1 then
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.ShadowCharacterEventDeck,
-                        deckspot = Spots.ShadowCharacterEventDeck,
-                        count = 1,
-                        player = "Red"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.ShadowStrategyEventDeck,
-                        deckspot = Spots.ShadowStrategyEventDeck,
-                        count = 1,
-                        player = "Red"
-                    }
-                )
-                if WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Red"
-                        }
-                    )
-                end
-
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.ShadowCharacterEventDeck,
-                        deckspot = Spots.ShadowCharacterEventDeck,
-                        count = 1,
-                        player = "Yellow"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.ShadowStrategyEventDeck,
-                        deckspot = Spots.ShadowStrategyEventDeck,
-                        count = 1,
-                        player = "Yellow"
-                    }
-                )
-            else
-                --draw a shadow faction card for the leading shadow player
-                if WarriorsOfMiddleEarth and PlayersLeader.Shadow == "The Witch-king" then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Red"
-                        }
-                    )
-                elseif WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Yellow"
-                        }
-                    )
-                end
-
-                --set next step to prompt shadow players which deck to draw from
-                NextStep = StepType.Phase1_TheWitchKingDrawMenu
-            end
-        else --2v2
-            if Turn == 1 then
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.FreePeoplesCharacterEventDeck,
-                        deckspot = Spots.FreePeoplesCharacterEventDeck,
-                        count = 1,
-                        player = "Blue"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.FreePeoplesStrategyEventDeck,
-                        deckspot = Spots.FreePeoplesStrategyEventDeck,
-                        count = 1,
-                        player = "Blue"
-                    }
-                )
-                if WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.FreePeoplesFactionDeck,
-                            deckspot = Spots.FreePeoplesFactionDeck,
-                            count = 1,
-                            player = "Blue"
-                        }
-                    )
-                end
-
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.FreePeoplesCharacterEventDeck,
-                        deckspot = Spots.FreePeoplesCharacterEventDeck,
-                        count = 1,
-                        player = "Green"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.FreePeoplesStrategyEventDeck,
-                        deckspot = Spots.FreePeoplesStrategyEventDeck,
-                        count = 1,
-                        player = "Green"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.ShadowCharacterEventDeck,
-                        deckspot = Spots.ShadowCharacterEventDeck,
-                        count = 1,
-                        player = "Red"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.ShadowStrategyEventDeck,
-                        deckspot = Spots.ShadowStrategyEventDeck,
-                        count = 1,
-                        player = "Red"
-                    }
-                )
-                if WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Red"
-                        }
-                    )
-                end
-
-                DrawFromDeck(
-                    {
-                        deckname = "Character Event",
-                        deckid = IDs.ShadowCharacterEventDeck,
-                        deckspot = Spots.ShadowCharacterEventDeck,
-                        count = 1,
-                        player = "Yellow"
-                    }
-                )
-                DrawFromDeck(
-                    {
-                        deckname = "Strategy Event",
-                        deckid = IDs.ShadowStrategyEventDeck,
-                        deckspot = Spots.ShadowStrategyEventDeck,
-                        count = 1,
-                        player = "Yellow"
-                    }
-                )
-            else
-                --draw a faction card for each leading player
-                if PlayersLeader.FreePeoples == "Gondor" and WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.FreePeoplesFactionDeck,
-                            deckspot = Spots.FreePeoplesFactionDeck,
-                            count = 1,
-                            player = "Blue"
-                        }
-                    )
-                elseif WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.FreePeoplesFactionDeck,
-                            deckspot = Spots.FreePeoplesFactionDeck,
-                            count = 1,
-                            player = "Green"
-                        }
-                    )
-                end
-
-                if PlayersLeader.Shadow == "The Witch-king" and WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Red"
-                        }
-                    )
-                elseif WarriorsOfMiddleEarth then
-                    DrawFromDeck(
-                        {
-                            deckname = "Faction",
-                            deckid = IDs.WoME.ShadowFactionDeck,
-                            deckspot = Spots.ShadowFactionDeck,
-                            count = 1,
-                            player = "Yellow"
-                        }
-                    )
-                end
-
-                --set next step to prompt each player which deck to draw from
-                NextStep = StepType.Phase1_GondorDrawMenu
+            if opening and partner and not botfOpening then
+                dealEventCards(partner, 1, 2)
             end
         end
 
+        drawSide("Blue", fpTeam and "Green", fp, IDs.WoME.FreePeoplesFactionDeck, Spots.FreePeoplesFactionDeck)
+        drawSide("Red", shadowTeam and "Yellow", shadow, IDs.WoME.ShadowFactionDeck, Spots.ShadowFactionDeck)
+
+        if botfOpening then
+            NextStep = fpTeam and StepType.Phase1_BotF_GondorDrawMenu or StepType.Phase1_BotF_FreePeoplesDrawMenu
+        elseif not opening and shadowTeam then
+            NextStep = fpTeam and StepType.Phase1_GondorDrawMenu or StepType.Phase1_TheWitchKingDrawMenu
+        end
         Step = StepType.Empty
     end
 end
 
 -- The Breaking of the Fellowship
-
-local function dealBotFHand(player, characters, total)
-    local ids = Global.call("GetIDs")
-    local freePeoples = player == "Blue" or player == "Green"
-    if characters > 0 then
-        DrawFromDeck({
-            player = player, count = characters, deckname = "Character Event",
-            deckid = freePeoples and ids.FreePeoplesCharacterEventDeck or ids.ShadowCharacterEventDeck,
-            deckspot = freePeoples and Spots.FreePeoplesCharacterEventDeck or Spots.ShadowCharacterEventDeck
-        })
-    end
-    if characters < total then
-        DrawFromDeck({
-            player = player, count = total - characters, deckname = "Strategy Event",
-            deckid = freePeoples and ids.FreePeoplesStrategyEventDeck or ids.ShadowStrategyEventDeck,
-            deckspot = freePeoples and Spots.FreePeoplesStrategyEventDeck or Spots.ShadowStrategyEventDeck
-        })
-    end
-end
 
 -- BotF p. 9: neither teammate can inspect a hand before both have chosen.
 local function chooseBotFHand(player, characters, total)
@@ -1131,10 +807,10 @@ local function chooseBotFHand(player, characters, total)
     else
         if pendingBotFCharacters then
             local partner = player == "Green" and "Blue" or "Red"
-            dealBotFHand(partner, pendingBotFCharacters, total)
+            dealEventCards(partner, pendingBotFCharacters, total)
             pendingBotFCharacters = nil
         end
-        dealBotFHand(player, characters, total)
+        dealEventCards(player, characters, total)
     end
     Step = StepType.Empty
 end

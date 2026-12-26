@@ -75,7 +75,24 @@ return function(scenario, t)
         ["1v1"] = "2-Player (1 vs 1)", ["1v2"] = "3-Player (1 vs 2)", ["2v2"] = "4-Player (2 vs 2)",
     }
 
-    local function phaseOne(game, save, mode, enabled, turn)
+    -- Skip setup and phases unrelated to the draw, keeping the same panel and decks.
+    local function startDraw(game, panel, mode, turn)
+        panel.setVar("NextStep", "StartTurn")
+        panel.setVar("Step", "")
+        game.wait(0.1)
+        t.click(panel, "Start Turn " .. turn, "StartTurn")
+        if mode ~= "1v1" then
+            local leader = game.objects[shadowLeader].getPosition()
+            local expectedX = turn % 2 == 1 and 17.5 or -30.5
+            assert(leader.x == expectedX and leader.z == -65.6, "Wrong Shadow leader position")
+        end
+        game.wait(0.1)
+        t.click(panel, "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.", "PerformPhase1")
+        game.wait(2)
+        assert(#game.threads == 1, "Dice gathering did not finish")
+    end
+
+    local function phaseOne(game, save, mode, enabled, turn, wome)
         t.loadDice(game, save)
         game.load(t.ringBearers)
         game.load(fpLeader)
@@ -87,27 +104,23 @@ return function(scenario, t)
             minion.setPosition({-1, 1.76, -0.88})
         end
         local hands = eventDecks(game, save)
+        local factions = {}
+        local function factionDeck(id, side)
+            game.load(id).deal = function(count, color)
+                assert(count == 1)
+                table.insert(factions, side .. color)
+            end
+        end
+        factionDeck("6897dc", "FP")
+        factionDeck("f8a472", "SH")
         local description = ("Panel;Round:%d;Phase:0;Turn:%d;Step:PlayersMenu;%s"):format(
             turn - 1, turn - 1, enabled and "BotF;" or "")
-        local panel = t.restore(game, description)
+        local panel = t.restore(game, description .. (wome and "WoME;" or ""))
         game.wait(0.1)
         t.click(panel, modes[mode], "Choose" .. mode)
         game.wait(0.1)
-        -- Skip unrelated expansion menus and army placement.
-        panel.setVar("NextStep", "StartTurn")
-        panel.setVar("Step", "")
-        game.wait(0.1)
-        t.click(panel, "Start Turn " .. turn, "StartTurn")
-        if mode ~= "1v1" then
-            local leader = game.objects[shadowLeader].getPosition()
-            local expectedX = turn == 1 and 17.5 or -30.5
-            assert(leader.x == expectedX and leader.z == -65.6, "Wrong Shadow leader position")
-        end
-        game.wait(0.1)
-        t.click(panel, "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.", "PerformPhase1")
-        game.wait(2)
-        assert(#game.threads == 1, "Dice gathering did not finish")
-        return panel, hands
+        startDraw(game, panel, mode, turn)
+        return panel, hands, factions
     end
 
     local function expectHand(hand, characters, strategies)
@@ -282,6 +295,61 @@ return function(scenario, t)
     end)
 
     for _, mode in ipairs({"1v1", "1v2", "2v2"}) do
+        for _, wome in ipairs({ false, true }) do
+            scenario("Three turns " .. mode .. (wome and " WoME" or " base"), function(game, save)
+                local panel, hands, factions = phaseOne(game, save, mode, false, 1, wome)
+                local firstMessage = 1
+                for turn = 1, 3 do
+                    if turn > 1 then startDraw(game, panel, mode, turn) end
+                    local fp = mode == "2v2" and turn == 2 and "Green" or "Blue"
+                    local sh = mode ~= "1v1" and turn == 2 and "Yellow" or "Red"
+                    local expectedMessages = {}
+                    local function draw(color, paired)
+                        if paired and turn > 1 then
+                            local kind = turn == 2 and "Strategy" or "Character"
+                            t.click(panel, "Draw\n" .. kind .. "\nEvent\nCard", "Draw" .. kind, color)
+                            game.wait(0.1)
+                            table.insert(expectedMessages, color .. " player draws 1 " .. kind .. " Event card.")
+                        else
+                            table.insert(expectedMessages, color .. " player draws 1 Character Event card.")
+                            table.insert(expectedMessages, color .. " player draws 1 Strategy Event card.")
+                        end
+                        if paired then
+                            expectHand(hands[color], turn == 3 and 2 or 1, turn == 1 and 1 or 2)
+                        else
+                            expectHand(hands[color], turn, turn)
+                        end
+                    end
+                    draw("Blue", mode == "2v2")
+                    if mode == "2v2" then draw("Green", true) end
+                    draw("Red", mode ~= "1v1")
+                    if mode ~= "1v1" then draw("Yellow", true) end
+                    assert(game.global.getVar("Phase") == 2)
+                    local messages = table.concat(game.messages, "\n", firstMessage)
+                    firstMessage = #game.messages + 1
+                    local function announced(text)
+                        assert(messages:find(text, 1, true), "Missing message: " .. text)
+                    end
+                    for _, text in ipairs(expectedMessages) do announced(text) end
+                    if mode == "2v2" then
+                        local marker = game.objects[fpLeader].getPosition()
+                        assert(marker.x == (turn == 2 and 31.5 or -18) and marker.z == 65.6, "Wrong FP leader")
+                        announced("(" .. fp .. ") has the Free Peoples Leading Player Token.")
+                    end
+                    if mode ~= "1v1" then announced("(" .. sh .. ") has the Shadow Leading Player Token.") end
+                    assert(#factions == (wome and turn * 2 or 0))
+                    if wome then
+                        assert(factions[turn * 2 - 1] == "FP" .. fp and factions[turn * 2] == "SH" .. sh)
+                        announced(fp .. " player draws 1 Faction card.")
+                        announced(sh .. " player draws 1 Faction card.")
+                    end
+                end
+            end)
+        end
+        scenario("BotF WoME opening factions " .. mode, function(game, save)
+            local _, _, factions = phaseOne(game, save, mode, true, 1, true)
+            assert(table.concat(factions, ",") == "FPBlue,SHRed", "Missing opening factions")
+        end)
         scenario("Base opening draw " .. mode, function(game, save)
             local panel, hands = phaseOne(game, save, mode, false, 1)
             expectHand(hands.Blue, 1, 1)
