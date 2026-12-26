@@ -397,7 +397,7 @@ function ProcessNextStep()
         --advance to next step
         NextStep = StepType.StartTurn
         Step = StepType.Empty
-    elseif Step == StepType.EndTurn then
+    elseif Step == StepType.BasicMenu then
         CreateBasicMenu()
     elseif Step == StepType.KillGamePanel then
         Global.setVar("Scripting", false)
@@ -478,7 +478,7 @@ function CreateSetupCompleteMenu()
 
     function BasicScripts()
         self.clearButtons()
-        NextStep = StepType.EndTurn
+        NextStep = StepType.BasicMenu
         Step = StepType.Empty
     end
 
@@ -2997,7 +2997,7 @@ function CreateBasicMenu()
             }
         )
         Round = Round + 1
-        NextStep = StepType.EndTurn
+        NextStep = StepType.BasicMenu
         startLuaCoroutine(self, "GatherActionDiceCoroutine")
         Wait.time(
             function ()
@@ -3021,7 +3021,7 @@ function CreateBasicMenu()
                 font_color = { 1, 1, 1 }
             }
         )
-        NextStep = StepType.EndTurn
+        NextStep = StepType.BasicMenu
         startLuaCoroutine(self, "RollActionDiceCoroutine")
         Wait.time(
             function ()

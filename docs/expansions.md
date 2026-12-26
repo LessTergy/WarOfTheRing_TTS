@@ -11,7 +11,7 @@
 | `2v2` | Blue — Гондор, Green — Рохан | Red — Король-чародей, Yellow — Саруман |
 | Compact | Blue, режим `1v1`, обе руки с одной стороны | Red, изменены рабочие зоны |
 
-Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3366). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5175). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и известное расхождение `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
+Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3366). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5175). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
 
 ## Флаги и порядок подготовки
 

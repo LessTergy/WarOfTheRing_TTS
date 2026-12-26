@@ -225,20 +225,27 @@ local function basicScripts(game)
     button(panel, "Basic Scripts:")
 end
 
-local function basicPanel(game)
-    local panel = restore(game, "Panel;Round:1;Phase:0;Turn:0;Step:BasicMenu;")
+local function expectBasicMenu(panel, round)
+    assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:0;Step:BasicMenu;")
+    button(panel, "Basic Scripts:")
+    button(panel, "Round: " .. round)
+    assert(button(panel, "Gather Action Dice").click_function == "BasicGatherActionDice")
+    assert(button(panel, "Roll Action Dice").click_function == "BasicRollActionDice")
+end
+
+local function basicPanel(game, description)
+    local panel = restore(game, description or "Panel;Round:1;Phase:0;Turn:0;Step:BasicMenu;")
     expectSteps(game, "BasicMenu")
-    -- Exercise the real controls independently of the broken menu dispatch.
-    panel.call("CreateBasicMenu")
     return panel
 end
 
 local function basicRound(game)
     local panel = basicPanel(game)
+    expectBasicMenu(panel, 1)
     local function change(label, handler, round)
         click(panel, label, handler)
         for _ = 1, 5 do game.tick() end
-        assert(panel.getDescription() == "Panel;Round:" .. round .. ";Phase:0;Turn:0;Step:BasicMenu;")
+        expectBasicMenu(panel, round)
     end
     change("+", "IncRound", 2)
     change("-", "DecRound", 1)
@@ -264,7 +271,7 @@ local function basicDice(game, save, gather)
     local rolls = 0
     function die.randomize()
         rolls = rolls + 1
-        die.resting = rolls == 2
+        die.resting = rolls % 2 == 0
     end
     game.physics.cast = function(params)
         if params.origin.x == box.x and params.origin.z == box.z then
@@ -273,19 +280,25 @@ local function basicDice(game, save, gather)
         return {}
     end
     local panel = basicPanel(game)
-    if gather then
-        click(panel, "Gather Action Dice", "BasicGatherActionDice")
-        button(panel, "Gathering Action Dice")
-    else
-        click(panel, "Roll Action Dice", "BasicRollActionDice")
-        button(panel, "Rolling Action Dice")
+    local round = 1
+    for attempt = 1, 2 do
+        die.position = nil
+        if gather then
+            click(panel, "Gather Action Dice", "BasicGatherActionDice")
+            button(panel, "Gathering Action Dice")
+            round = round + 1
+        else
+            click(panel, "Roll Action Dice", "BasicRollActionDice")
+            button(panel, "Rolling Action Dice")
+        end
+        game.wait(2)
+        assert(die.position, "Die was not moved")
+        if not gather then assert(rolls == 2 * attempt and die.resting, "Die was not rolled") end
+        expectSteps(game, "BasicMenu" .. string.rep(",BasicMenu", attempt))
+        expectBasicMenu(panel, round)
     end
-    game.wait(2)
-    assert(die.position, "Die was not moved")
-    if not gather then assert(die.resting, "Die was not rolled") end
-    expectSteps(game, "BasicMenu,BasicMenu")
-    button(panel, "Basic Scripts:")
-    button(panel, gather and "Round: 2" or "Round: 1")
+    local reloaded = basicPanel(newTable(save), panel.getDescription())
+    expectBasicMenu(reloaded, round)
 end
 
 local function drawCard(game, save)
