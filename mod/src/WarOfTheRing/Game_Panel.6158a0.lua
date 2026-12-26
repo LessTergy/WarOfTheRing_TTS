@@ -28,6 +28,7 @@ local TheBreakingOfTheFellowship = false
 local AddTreebeardPromo = false
 local FlagsString = "" --WoME;LoME;KoME;TFoE;BotF;HftR;Compact;
 
+local pendingBotFCharacters
 local StepType = {
     Empty = "",
     BeginMenu = "BeginMenu",
@@ -276,6 +277,8 @@ function onLoad()
     NextStep = ReadTag({ Text = self.getDescription(), Var = "Step", Default = "" })
     Mute = string.find(getObjectFromGUID(Global.getVar("SoundCubeID")).getDescription(), "Muted;") ~= nil
 
+    pendingBotFCharacters = tonumber(ReadTag({ Text = self.getDescription(), Var = "BotFCharacters" }))
+
     --detect expansions
     LordsOfMiddleEarth = string.find(self.getDescription(), "LoME;") ~= nil
     WarriorsOfMiddleEarth = string.find(self.getDescription(), "WoME;") ~= nil
@@ -373,7 +376,7 @@ function ProcessNextStep()
     elseif Step == StepType.Phase1_BotF_TheWitchKingDrawMenu then
         Phase1_BotF_TheWitchKingPlayer_DrawMenu()
     elseif Step == StepType.Phase1_BotF_SarumanDrawMenu then
-        Phase1_BotF_TheWitchKingPlayer_DrawMenu()
+        Phase1_BotF_SarumanPlayer_DrawMenu()
     elseif Step == StepType.Phase1_GondorDrawMenu then
         Phase1_GondorPlayer_DrawMenu()
     elseif Step == StepType.Phase1_RohanDrawMenu then
@@ -1098,8 +1101,51 @@ function Phase1_Step()
 end
 
 -- The Breaking of the Fellowship
+
+local function dealBotFHand(player, characters, total)
+    local ids = Global.call("GetIDs")
+    local freePeoples = player == "Blue" or player == "Green"
+    if characters > 0 then
+        DrawFromDeck({
+            player = player, count = characters, deckname = "Character Event",
+            deckid = freePeoples and ids.FreePeoplesCharacterEventDeck or ids.ShadowCharacterEventDeck,
+            deckspot = freePeoples and Spots.FreePeoplesCharacterEventDeck or Spots.ShadowCharacterEventDeck
+        })
+    end
+    if characters < total then
+        DrawFromDeck({
+            player = player, count = total - characters, deckname = "Strategy Event",
+            deckid = freePeoples and ids.FreePeoplesStrategyEventDeck or ids.ShadowStrategyEventDeck,
+            deckspot = freePeoples and Spots.FreePeoplesStrategyEventDeck or Spots.ShadowStrategyEventDeck
+        })
+    end
+end
+
+-- BotF p. 9: neither teammate can inspect a hand before both have chosen.
+local function chooseBotFHand(player, characters, total)
+    if Step == StepType.Empty then return end
+    self.clearButtons()
+    if Step == StepType.Phase1_BotF_GondorDrawMenu or Step == StepType.Phase1_BotF_TheWitchKingDrawMenu then
+        pendingBotFCharacters = characters
+    else
+        if pendingBotFCharacters then
+            local partner = player == "Green" and "Blue" or "Red"
+            dealBotFHand(partner, pendingBotFCharacters, total)
+            pendingBotFCharacters = nil
+        end
+        dealBotFHand(player, characters, total)
+    end
+    Step = StepType.Empty
+end
+
+local function saveBotFChoice()
+    -- Legacy saves already dealt the first hand. Never deal it again.
+    if pendingBotFCharacters then
+        self.setDescription(self.getDescription() .. "BotFCharacters:" .. pendingBotFCharacters .. ";")
+    end
+end
+
 function Phase1_BotF_FP_DrawMenu()
-    local IDs = Global.call("GetIDs")
 
     -- Free Peoples
     MoveGamePanel("FreePeoples")
@@ -1189,66 +1235,20 @@ function Phase1_BotF_FP_DrawMenu()
     end
 
     function DrawC1S3()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                deckspot = Spots.FreePeoplesCharacterEventDeck,
-                count = 1,
-                player = "Blue"
-            }
-        )
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.FreePeoplesStrategyEventDeck, count = 3, player = "Blue" }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 1, 4)
     end
 
     function DrawC2S2()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                count = 2,
-                player =
-                "Blue"
-            }
-        )
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.FreePeoplesStrategyEventDeck, count = 2, player = "Blue" }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 2, 4)
     end
 
     function DrawC3S1()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                count = 3,
-                player =
-                "Blue"
-            }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.FreePeoplesStrategyEventDeck,
-                deckspot = Spots.FreePeoplesStrategyEventDeck,
-                count = 1,
-                player = "Blue"
-            }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 3, 4)
     end
 end
 
 -- The Breaking of the Fellowship
 function Phase1_BotF_SH_DrawMenu()
-    local IDs = Global.call("GetIDs")
 
     MoveGamePanel("Shadow")
     --choose which card combination to draw
@@ -1359,93 +1359,28 @@ function Phase1_BotF_SH_DrawMenu()
 
     NextStep = StepType.Phase2
     function DrawC1S5()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.ShadowCharacterEventDeck,
-                deckspot = Spots.ShadowCharacterEventDeck,
-                count = 1,
-                player = "Red"
-            }
-        )
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 5,
-            player =
-            "Red"
-        })
-        Step = StepType.Empty
+        chooseBotFHand("Red", 1, 6)
     end
 
     function DrawC2S4()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 2, player = "Red" }
-        )
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 4,
-            player =
-            "Red"
-        })
-        Step = StepType.Empty
+        chooseBotFHand("Red", 2, 6)
     end
 
     function DrawC3S3()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 3, player = "Red" }
-        )
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 3,
-            player =
-            "Red"
-        })
-        Step = StepType.Empty
+        chooseBotFHand("Red", 3, 6)
     end
 
     function DrawC4S2()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 4, player = "Red" }
-        )
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 2,
-            player =
-            "Red"
-        })
-        Step = StepType.Empty
+        chooseBotFHand("Red", 4, 6)
     end
 
     function DrawC5S1()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 5, player = "Red" }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.ShadowStrategyEventDeck,
-                deckspot = Spots.ShadowStrategyEventDeck,
-                count = 1,
-                player = "Red"
-            }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Red", 5, 6)
     end
 end
 
 function Phase1_BotF_GondorPlayer_DrawMenu()
-    local IDs = Global.call("GetIDs")
-    CharacterCardCount = 0
-    StrategyCardCount = 0
+    pendingBotFCharacters = nil
     --move game panel to player's spot
     MoveGamePanel("Gondor")
     --choose which card combination to draw
@@ -1529,57 +1464,20 @@ function Phase1_BotF_GondorPlayer_DrawMenu()
     )
     NextStep = StepType.Phase1_BotF_RohanDrawMenu
     function DrawC2S0()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                count = 2,
-                player =
-                "Blue"
-            }
-        )
-        CharacterCardCount = 2
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 2, 2)
     end
 
     function DrawC1S1()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                deckspot = Spots.FreePeoplesCharacterEventDeck,
-                count = 1,
-                player = "Blue"
-            }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.FreePeoplesStrategyEventDeck,
-                deckspot = Spots.FreePeoplesStrategyEventDeck,
-                count = 1,
-                player = "Blue"
-            }
-        )
-        CharacterCardCount = 1
-        StrategyCardCount = 1
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 1, 2)
     end
 
     function DrawC0S2()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.FreePeoplesStrategyEventDeck, count = 2, player = "Blue" }
-        )
-        StrategyCardCount = 2
-        Step = StepType.Empty
+        chooseBotFHand("Blue", 0, 2)
     end
 end
 
 function Phase1_BotF_RohanPlayer_DrawMenu()
-    local IDs = Global.call("GetIDs")
+    saveBotFChoice()
     MoveGamePanel("Rohan")
 
     --choose which card combination to draw
@@ -1600,7 +1498,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples\nGRohan (Green) Player\nis choosing which\nEvent Cards to Draw",
+            label = "Free Peoples\nRohan (Green) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1609,7 +1507,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
             font_color = { 0.5, 1, 0.5 }
         }
     )
-    if StrategyCardCount > 0 then
+    if pendingBotFCharacters and pendingBotFCharacters < 2 then
         self.createButton(
             {
                 click_function = "DrawC2S0",
@@ -1638,7 +1536,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
             tooltip = "Draw 1 Character Event Card and 1 Strategy Event Card."
         }
     )
-    if CharacterCardCount > 0 then
+    if pendingBotFCharacters and pendingBotFCharacters > 0 then
         self.createButton(
             {
                 click_function = "DrawC0S2",
@@ -1669,55 +1567,20 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
     )
     NextStep = StepType.Phase1_BotF_TheWitchKingDrawMenu
     function DrawC2S0()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                count = 2,
-                player =
-                "Green"
-            }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Green", 2, 2)
     end
 
     function DrawC1S1()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.FreePeoplesCharacterEventDeck,
-                deckspot = Spots.FreePeoplesCharacterEventDeck,
-                count = 1,
-                player = "Green"
-            }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.FreePeoplesStrategyEventDeck,
-                deckspot = Spots.FreePeoplesStrategyEventDeck,
-                count = 1,
-                player = "Green"
-            }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Green", 1, 2)
     end
 
     function DrawC0S2()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.FreePeoplesStrategyEventDeck, count = 2, player = "Green" }
-        )
-        Step = StepType.Empty
+        chooseBotFHand("Green", 0, 2)
     end
 end
 
 function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
-    local IDs = Global.call("GetIDs")
-    CharacterCardCount = 0
-    StrategyCardCount = 0
+    pendingBotFCharacters = nil
     --move game panel to player's spot
     MoveGamePanel("TheWitchKing")
     --choose which card combination to draw
@@ -1738,7 +1601,7 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples\nThe Witch-King (Red) Player\nis choosing which\nEvent Cards to Draw",
+            label = "Shadow\nThe Witch-King (Red) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1814,72 +1677,24 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
     )
     NextStep = StepType.Phase1_BotF_SarumanDrawMenu
     function DrawC3S0()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 3, player = "Red" }
-        )
-        CharacterCardCount = 3
-        Step = StepType.Empty
+        chooseBotFHand("Red", 3, 3)
     end
 
     function DrawC2S1()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 2, player = "Red" }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.ShadowStrategyEventDeck,
-                deckspot = Spots.ShadowStrategyEventDeck,
-                count = 1,
-                player = "Red"
-            }
-        )
-        CharacterCardCount = 2
-        StrategyCardCount = 1
-        Step = StepType.Empty
+        chooseBotFHand("Red", 2, 3)
     end
 
     function DrawC1S2()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.ShadowCharacterEventDeck,
-                deckspot = Spots.ShadowCharacterEventDeck,
-                count = 1,
-                player = "Red"
-            }
-        )
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 2,
-            player =
-            "Red"
-        })
-        CharacterCardCount = 1
-        StrategyCardCount = 2
-        Step = StepType.Empty
+        chooseBotFHand("Red", 1, 3)
     end
 
     function DrawC0S3()
-        self.clearButtons()
-        DrawFromDeck({
-            deckname = "Strategy Event",
-            deckid = IDs.ShadowStrategyEventDeck,
-            count = 3,
-            player =
-            "Red"
-        })
-        StrategyCardCount = 3
-        Step = StepType.Empty
+        chooseBotFHand("Red", 0, 3)
     end
 end
 
 function Phase1_BotF_SarumanPlayer_DrawMenu()
-    local IDs = Global.call("GetIDs")
+    saveBotFChoice()
     MoveGamePanel("Saruman")
 
     self.clearButtons()
@@ -1899,7 +1714,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples\nSaruman (Yellow) Player\nis choosing which\nEvent Cards to Draw",
+            label = "Shadow\nSaruman (Yellow) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1908,7 +1723,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
             font_color = { 1, 1, 0 }
         }
     )
-    if StrategyCardCount > 0 then
+    if pendingBotFCharacters and pendingBotFCharacters < 3 then
         self.createButton(
             {
                 click_function = "DrawC3S0",
@@ -1950,7 +1765,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
             tooltip = "Draw 1 Character Event Card and 2 Strategy Event Cards."
         }
     )
-    if CharacterCardCount > 0 then
+    if pendingBotFCharacters and pendingBotFCharacters > 0 then
         self.createButton(
             {
                 click_function = "DrawC0S3",
@@ -1981,59 +1796,19 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
     )
     NextStep = StepType.Phase2
     function DrawC3S0()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 3, player = "Yellow" }
-        )
-        CharacterCardCount = 3
-        Step = StepType.Empty
+        chooseBotFHand("Yellow", 3, 3)
     end
 
     function DrawC2S1()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Character Event", deckid = IDs.ShadowCharacterEventDeck, count = 2, player = "Yellow" }
-        )
-        DrawFromDeck(
-            {
-                deckname = "Strategy Event",
-                deckid = IDs.ShadowStrategyEventDeck,
-                deckspot = Spots.ShadowStrategyEventDeck,
-                count = 1,
-                player = "Yellow"
-            }
-        )
-        CharacterCardCount = 2
-        StrategyCardCount = 1
-        Step = StepType.Empty
+        chooseBotFHand("Yellow", 2, 3)
     end
 
     function DrawC1S2()
-        self.clearButtons()
-        DrawFromDeck(
-            {
-                deckname = "Character Event",
-                deckid = IDs.ShadowCharacterEventDeck,
-                deckspot = Spots.ShadowCharacterEventDeck,
-                count = 1,
-                player = "Yellow"
-            }
-        )
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.ShadowStrategyEventDeck, count = 2, player = "Yellow" }
-        )
-        CharacterCardCount = 1
-        StrategyCardCount = 2
-        Step = StepType.Empty
+        chooseBotFHand("Yellow", 1, 3)
     end
 
     function DrawC0S3()
-        self.clearButtons()
-        DrawFromDeck(
-            { deckname = "Strategy Event", deckid = IDs.ShadowStrategyEventDeck, count = 3, player = "Yellow" }
-        )
-        StrategyCardCount = 3
-        Step = StepType.Empty
+        chooseBotFHand("Yellow", 0, 3)
     end
 end
 

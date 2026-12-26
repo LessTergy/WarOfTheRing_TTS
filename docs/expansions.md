@@ -4,29 +4,29 @@
 
 ## Режимы
 
-| Выбор в [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3281) | Свободные народы | Тень |
+| Выбор в [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3056) | Свободные народы | Тень |
 | --- | --- | --- |
 | `1v1` | Blue | Red |
 | `1v2` | Blue | Red — Король-чародей, Yellow — Саруман |
 | `2v2` | Blue — Гондор, Green — Рохан | Red — Король-чародей, Yellow — Саруман |
 | Compact | Blue, режим `1v1`, обе руки с одной стороны | Red, изменены рабочие зоны |
 
-Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3366). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5175). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
+Compact меняет позиции спутников и зоны кубиков уже при [подтверждении мест](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3141). Остальная перестановка идёт при [подготовке Братства](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4950). Уровень автоматизации выбирается отдельно. Пути `No Scripting Please`, `Full Scripted Turns` и `Basic Scripts Only` описаны в [ходе партии](game-flow.md).
 
 ## Флаги и порядок подготовки
 
-[ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3417) меняет локальные переменные панели. [UpdateFlags](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L507) собирает строку тегов для описания панели и передаёт переменные в Global. Из перечисленных ниже флагов `HftR;` записывается в строку, но отдельного `Global.setVar` для него здесь нет. Для компактного режима используется `Compact;` и переменная `CompactMode`.
+[ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3192) меняет локальные переменные панели. [UpdateFlags](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L510) собирает строку тегов для описания панели и передаёт переменные в Global. Из перечисленных ниже флагов `HftR;` записывается в строку, но отдельного `Global.setVar` для него здесь нет. Для компактного режима используется `Compact;` и переменная `CompactMode`.
 
 | Тег и переменная панели | Что меняется |
 | --- | --- |
-| `HftR;` · `HuntForTheRing` | [Меню жетонов](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3668) для обеих сторон. При выключении убираются объекты с этим тегом |
-| `TFoE;` · `TheFateOfErebor` | [Судьба Эребора](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4445) меняет события, персонажей, поселения и маркеры. Дополнительные города задаёт отдельный выбор `TheFateOfErebor_NewCities` |
-| `LoME;` · `LordsOfMiddleEarth` | [Владыки](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4579) добавляют персонажей, кольца, события и выбор версий спутников. При BotF пропускаются Совет, выбор альтернативных спутников и добавление двух жетонов Смеагола |
-| `WoME;` · `WarriorsOfMiddleEarth` | [Воины](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4644) добавляют фракции, их колоды, сброс и кубики. Пропускается [выбор промоверсии Древоборода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3990) |
-| `KoME;` · `KingsOfMiddleEarth` | [Короли](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4726) добавляют правителей, жетоны Охоты и события. [Хельмова Падь](../mod/src/includes/KingsExpansionController.ttslua) зависит от состояния Теодена и контроля |
+| `HftR;` · `HuntForTheRing` | [Меню жетонов](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3443) для обеих сторон. При выключении убираются объекты с этим тегом |
+| `TFoE;` · `TheFateOfErebor` | [Судьба Эребора](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4220) меняет события, персонажей, поселения и маркеры. Дополнительные города задаёт отдельный выбор `TheFateOfErebor_NewCities` |
+| `LoME;` · `LordsOfMiddleEarth` | [Владыки](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4354) добавляют персонажей, кольца, события и выбор версий спутников. При BotF пропускаются Совет, выбор альтернативных спутников и добавление двух жетонов Смеагола |
+| `WoME;` · `WarriorsOfMiddleEarth` | [Воины](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4419) добавляют фракции, их колоды, сброс и кубики. Пропускается [выбор промоверсии Древоборода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3765) |
+| `KoME;` · `KingsOfMiddleEarth` | [Короли](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4501) добавляют правителей, жетоны Охоты и события. [Хельмова Падь](../mod/src/includes/KingsExpansionController.ttslua) зависит от состояния Теодена и контроля |
 | `BotF;` · `TheBreakingOfTheFellowship` | [Распад Братства](../mod/src/includes/BreakingOfTheFellowshipController.ttslua#L56) меняет начальное положение, Охоту, события и раздачу первого хода |
 
-Порядок работы с событиями задаёт [SetupExpansionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4367). После TFoE, LoME, WoME и KoME обрабатывается Древобород. Позже [SetupCompanionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5406) передаёт LoME и WoME непосредственно в Global для BotF. Публикация окончательного выбора через `UpdateFlags` происходит позже, в меню завершения подготовки.
+Порядок работы с событиями задаёт [SetupExpansionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4142). После TFoE, LoME, WoME и KoME обрабатывается Древобород. Позже [SetupCompanionsStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5181) передаёт LoME и WoME непосредственно в Global для BotF. Публикация окончательного выбора через `UpdateFlags` происходит позже, в меню завершения подготовки.
 
 ## Колоды событий
 
@@ -50,15 +50,15 @@ Compact меняет позиции спутников и зоны кубико�
 
 ## Раздача
 
-[PerformPhase1](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L767) запускает сбор кубиков. В обычной дуэли каждая сторона получает по карте персонажа и стратегии, с WoME также карту фракции. Отдельные колоды фракций — `6897dc` у СН и `f8a472` у Тени. [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L6363) при необходимости ищет источник на месте колоды, включая последнюю одиночную карту.
+[PerformPhase1](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L770) запускает сбор кубиков. В обычной дуэли каждая сторона получает по карте персонажа и стратегии, с WoME также карту фракции. Отдельные колоды фракций — `6897dc` у СН и `f8a472` у Тени. [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L6138) при необходимости ищет источник на месте колоды, включая последнюю одиночную карту.
 
-При BotF в первый ход открываются специальные меню. В дуэли сначала выбирают СН, затем Тень. Втроём после Blue ожидается Red → Yellow. Вчетвером последовательность начинается с Blue → Green, затем Red → Yellow. В следующих ходах работают обычные ветви режима.
+В первый ход BotF Свободные народы берут четыре карты, Тень шесть. [Порядок выбора](game-flow.md#первый-добор-botf) зависит от состава команд. Каждая сторона должна получить хотя бы одну карту персонажа и одну стратегии. Если первый напарник выбрал только один тип, второй обязан взять хотя бы одну карту другого типа. Карты поступают в обе руки после второго выбора. Со второго хода действует обычная раздача.
 
 | Риск по коду | Как воспроизвести на двух копиях стола |
 | --- | --- |
-| [Шаг Сарумана](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L375) вызывает меню Короля-чародея вместо [обработчика Yellow](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1881) | BotF, 1v2 и 2v2. После выбора Red проверить получателя следующего меню и достижимость фазы 2 |
+| [Шаг Сарумана](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L378) открывает [меню Yellow](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1696) | BotF, 1v2 и 2v2. Проверить пустую руку Red до выбора Yellow, затем по три карты и один переход в фазу 2 |
 | [CheckHandLimit](../mod/src/WarOfTheRing.lua#L436) читает `Versus`, панель хранит локальный `VersusMode` | Сравнить предупреждения при превышении лимита руки в дуэли и командной партии |
-| [StartTurn](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L604) в 2v2 снова назначает Гондор. Переключение на Рохан находится в ветке 1v2 | Включить WoME, сравнить ведущих и получателей карты фракции на втором ходу |
-| В [описании панели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L329) отсутствуют `VersusMode` и `PlayersLeader` | Сравнить следующий ход в непрерывной партии и после загрузки копии из фазы 5 |
+| [StartTurn](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L607) в 2v2 снова назначает Гондор. Переключение на Рохан находится в ветке 1v2 | Включить WoME, сравнить ведущих и получателей карты фракции на втором ходу |
+| В [описании панели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L332) отсутствуют `VersusMode` и `PlayersLeader` | Сравнить следующий ход в непрерывной партии и после загрузки копии из фазы 5 |
 
 Тест 64 сочетаний проверяет состав событий и выложенные карты. Сценарии меню и восстановления выше требуют отдельных проверок P4.4–P4.9.

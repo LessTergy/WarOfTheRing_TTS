@@ -1065,12 +1065,12 @@ function SetupBreakingOfTheFellowship(expansions)
         )
 
 
-        -- fellowship is revealed at step 0
         getObjectFromGUID("0546b6").setRotation({ 0, 180, 180 })
 
+        -- The progress counter and Hunt Box both read the revealed side from Z.
         printToAll("The Fellowship starts Revealed at 0 on the Fellowship Track", { 1, 1, 0 })
         getObjectFromGUID("6b62ef").setPositionSmooth({ 5.3, 1.01, 23.20 }, false, false)
-        getObjectFromGUID("6b62ef").setRotation({ 0, 270, 0 })
+        getObjectFromGUID("6b62ef").setRotation({ 0, 270, 180 })
         -- corruption starts at 3
         printToAll("The Corruption of the Ring-bearer starts at 3.", { 1, 1, 0 })
         getObjectFromGUID("abe1b3").setPositionSmooth({ 10.04, 1.01, 24.15 }, false, false)

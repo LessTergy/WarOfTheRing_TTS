@@ -370,7 +370,7 @@ return function(save, language)
     scenario("Basic round controls stop at one", basicRound)
     scenario("Gather returns to BasicMenu", function(game, data) basicDice(game, data, true) end)
     scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
-    botf(scenario, { panelId = panelId, find = find, button = button, click = click, restore = restore,
+    botf(scenario, { newTable = newTable, panelId = panelId, find = find, button = button, click = click, restore = restore,
         loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag })
     return failures
 end
