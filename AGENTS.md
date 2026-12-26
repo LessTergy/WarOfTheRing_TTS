@@ -38,6 +38,8 @@
 
 ## Где искать
 
+- Для переходов и загрузки партии см. [ход игры](docs/game-flow.md), для режимов, флагов и колод — [дополнения](docs/expansions.md). Перед изменением текста или обработчика проверь [соглашения Lua и UI](docs/scripting-conventions.md).
+
 - `mod/src/WarOfTheRing.json` задаёт дерево сохранения. Скрипт Global находится в `mod/src/WarOfTheRing.lua`, общие модули в `mod/src/includes/`, объекты и их UI в `mod/src/WarOfTheRing/`.
 - `Game_Panel.6158a0.lua` ведёт подготовку и фазы партии через `MainCoroutine` и `ProcessNextStep`. Состояние частично хранится в описании панели. `IdController.ttslua` сопоставляет игровые объекты по GUID, именам и описаниям. Проверяй потребителей до перевода или переименования этих строк.
 - Команды определены в `package.json`, диспетчер в `tool/main.ts`, сборка в `src/index.ts`, извлечение в `src/extract.ts`. Пути объектов и связи с общими модулями восстанавливает `src/sourceLayout.ts`. Проверяй побочные эффекты утилит из `tool/python/` перед запуском.

@@ -81,6 +81,13 @@ An existing link to `dist` is reused. In a regular `TTSDevLink` folder, the
 command creates edition links alongside existing saves. A conflicting link
 or directory at an edition path stops setup.
 
+### Following a scripted action
+
+Start with the [game flow](docs/game-flow.md) to trace a button press from
+the Game Panel to the next phase. Check [modes and expansions](docs/expansions.md)
+for deck changes and player roles. Before renaming an object or editing a
+label, review the [Lua and UI conventions](docs/scripting-conventions.md).
+
 ### Checking Lua
 
 Install [Luacheck 1.2.0](https://github.com/lunarmodules/luacheck/releases/tag/v1.2.0)
