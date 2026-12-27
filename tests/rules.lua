@@ -396,6 +396,7 @@ end
 
 local botf = dofile("tests/botf.lua")
 local handLimits = dofile("tests/hand_limits.lua")
+local hunt = dofile("tests/hunt.lua")
 
 return function(save, language)
     local failures = 0
@@ -423,5 +424,6 @@ return function(save, language)
         loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag }
     botf(scenario, helpers)
     handLimits(scenario, helpers)
+    hunt(scenario, helpers)
     return failures
 end

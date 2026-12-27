@@ -1,8 +1,82 @@
+local shadowRollerId = "92a611"
+
+local function huntDice(zone, currentDie)
+    local eyes, previousMoves = 0, 0
+    for _, object in ipairs(zone.getObjects()) do
+        local description = object.getDescription()
+        if object.getGUID() ~= currentDie.getGUID() and description:find("Dice;", 1, true) then
+            if description:find("Shadow;", 1, true) or tostring(object.getRotationValue()):find("Eye", 1, true) then
+                eyes = eyes + 1
+            elseif description:find("FreePeoples;", 1, true) then
+                previousMoves = previousMoves + 1
+            end
+        end
+    end
+    return math.min(5, eyes), math.max(2, 6 - previousMoves)
+end
+
+local function huntRerolls(bearers)
+    local region = Global.call("ReadTag", { Var = "Region", Text = bearers.getGMNotes(), Default = "" })
+    local location = Global.getTable("Regions")[region]
+    if not location then
+        printToAll("Could not determine the Ring-bearer's region.")
+        return 0
+    end
+
+    local rerolls = 0
+    if location.Control == "Shadow" and location.Settlement == "Stronghold" then
+        rerolls = 1
+        printToAll("The Ring-Bearers are in a Shadow Controlled Stronghold.")
+    end
+
+    -- Match a complete region tag. Siege boxes use the same name with a Stronghold suffix.
+    local regionTag = "Region:" .. region .. ";"
+    local siegeTag = "Region:" .. region .. " Stronghold;"
+    local nazgul, army = false, false
+    for _, object in ipairs(getAllObjects()) do
+        local notes = object.getGMNotes()
+        if notes:find(regionTag, 1, true) or notes:find(siegeTag, 1, true) then
+            local description = object.getDescription()
+            if description:find("Shadow;", 1, true) then
+                if description:find("Nazgul;", 1, true) or object.getName():find("Witch-King", 1, true) then
+                    nazgul = true
+                elseif description:find("Regular;", 1, true) or description:find("Elite;", 1, true) then
+                    army = true
+                end
+            end
+        end
+        if nazgul and army then break end
+    end
+    if nazgul then
+        printToAll("A Nazgul is in the same region as The Ring Bearers.")
+        rerolls = rerolls + 1
+    end
+    if army then
+        printToAll("A shadow Army Unit is in the same region as The Ring Bearers.")
+        rerolls = rerolls + 1
+    end
+    return rerolls
+end
+
+local function prepareHunt(bearers, currentDie)
+    local roller = getObjectFromGUID(shadowRollerId)
+    local zone = getObjectFromGUID(Global.getVar("HuntBoxZoneID"))
+    if not roller or not zone then
+        printToAll("Hunt panel or Hunt Box unavailable. Resolve the Hunt manually.")
+        return
+    end
+    local count, target = huntDice(zone, currentDie)
+    if count == 0 then
+        printToAll("No Eyes in the Hunt Box. No Hunt roll is required.")
+        return
+    end
+    roller.call("switchToHunt", { HuntLevel = count, ToHit = target, ReRolls = huntRerolls(bearers) })
+end
+
 function onCollisionEnter(collision_info)
     local collisionObject = collision_info.collision_object
-    local isDice = string.find(collisionObject.getDescription(), "Dice;") ~= nil
-
-    if not isDice then
+    local description = collisionObject.getDescription()
+    if not description:find("Dice;", 1, true) or not description:find("FreePeoples;", 1, true) then
         return
     end
 
@@ -28,73 +102,7 @@ function onCollisionEnter(collision_info)
             "The Fellowship moved on the Fellowship Track from " ..
             tostring(OldValue) .. " to " .. tostring(OldValue + 1) .. ".", { 1, 1, 0 })
 
-        --if sic shadow panel is in play
-        local combatRollPanel = getObjectFromGUID("4b6f4c")
-        if combatRollPanel ~= nil then
-            local HuntLevel = 0
-            local ToHit = 6
-            local ReRolls = 0
-            for _, Obj in pairs(getObjectFromGUID("b06145").getObjects()) do
-                --make sure it's not this new die (ignore if it is)
-                if Obj.getGUID() ~= collisionObject.getGUID() then
-                    --if eye or shadow die then increment hunt level to max 5
-                    if string.find(Obj.getDescription(), "Shadow;") ~= nil or string.find(Obj.getRotationValue(), "Eye") ~= nil then
-                        HuntLevel = HuntLevel + 1
-                    elseif string.find(Obj.getDescription(), "FreePeoples;") ~= nil then
-                        ToHit = ToHit - 1
-                    end
-                end
-            end
-
-            --get RingBearer's region
-
-            local Region = Global.call("ReadTag", { Var = "Region", Text = ringBearersObj.getGMNotes(), Default = "" })
-            if Region ~= "" then
-                --shadow stronghold?
-                local Regions = Global.getTable("Regions")
-                if Regions[Region].Control == "Shadow" and Regions[Region].Settlement == "Stronghold" then
-                    ReRolls = ReRolls + 1
-                    printToAll("The Ring-Bearers are in a Shadow Controlled Stronghold.")
-                end
-                --nazgul or shadow army unit in the same region?
-                local NFlag = 0
-                local AFlag = 0
-                for _, Obj in pairs(getAllObjects()) do
-                    if string.find(Obj.getGMNotes(), Region) ~= nil then
-                        --shadow?
-                        if string.find(Obj.getDescription(), "Shadow;") ~= nil then
-                            --nazgul or shadow army?
-                            if string.find(Obj.getDescription(), "Nazgul;") ~= nil or string.find(Obj.getName(), "Witch%-King") ~= nil then
-                                NFlag = 1
-                            elseif string.find(Obj.getDescription(), "Regular;") or string.find(Obj.getDescription(), "Elite;") then
-                                AFlag = 1
-                            end
-                        end
-                    end
-                    if NFlag + AFlag == 2 then break end
-                end
-                if NFlag > 0 then
-                    printToAll("A Nazgul is in the same region as The Ring Bearers.")
-                    ReRolls = ReRolls + 1
-                end
-                if AFlag > 0 then
-                    printToAll("A shadow Army Unit is in the same region as The Ring Bearers.")
-                    ReRolls = ReRolls + 1
-                end
-            else
-                printToAll("Could not determine the Ring-bearer's region.")
-            end
-
-            if ReRolls > 3 then ReRolls = 3 end
-            if HuntLevel > 5 then HuntLevel = 5 end
-            if ToHit < 2 then ToHit = 2 end
-            getObjectFromGUID("92a611").call("switchToHunt", {
-                HuntLevel = HuntLevel,
-                ToHit = ToHit,
-                ReRolls =
-                    ReRolls
-            })
-        end
+        prepareHunt(ringBearersObj, collisionObject)
     else
         broadcastToAll("The Fellowship is attempting to move on the Mordor Track.", { 1, 1, 0 })
     end
