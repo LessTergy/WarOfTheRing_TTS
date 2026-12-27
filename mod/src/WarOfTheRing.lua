@@ -825,16 +825,13 @@ function UnitEvent(Params)
                             -- cracks of doom.
                             broadcastToAll("Reminder: Rebuild the Hunt Pool for the Mordor Track.", { 1, 1, 0 })
                         elseif Params.UnitObj.getName() == "The Ring-bearers" and Region == "Crack of Doom" then
-                            -- corruption 12?
-                            if getObjectFromGUID("abe1b3").getPosition().x < 23.5 then
+                            if not getObjectFromGUID("abe1b3").call("CheckCorruptionVictory") then
                                 -- ring destroyed!
                                 broadcastToAll(
                                     "Free Peoples Victory Detected!\n(The One Ring was destroyed)",
                                     { 1, 1, 0 }
                                 )
                                 PlaySound({ ID = 39 })
-                            else
-                                printToAll("The Ring-bearers reached the Crack of Doom, but were Corrupted!")
                             end
                         elseif LastRegion == "" and Region ~= "" then
                             if Params.UnitObj.getName() == "Gandalf the White: Emissary from the West" then
@@ -1131,17 +1128,14 @@ function SettlementControlMarkerEvent(Params)
     )
     Regions[Region].Control = GetControlMarkerSide(Params.MarkerObj)
 
-    -- what type of event?
-    if Params.Event == "Load" then
-
-    elseif Params.Event == "Pickup" then
+    if Params.Event == "Pickup" then
         Params.MarkerObj.setVar("PickedUp", true)
     elseif Params.Event == "Drop" then
-        if Params.MarkerObj.getVar("PickedUp") then
-            -- remove picked up flag
-            Params.MarkerObj.setVar("PickedUp", false)
-        end
-    elseif Params.Event == "Collide" then
+        Params.MarkerObj.setVar("PickedUp", false)
+    end
+
+    -- Either event can arrive first. Compare with the last recorded side before updating the notes.
+    if Params.Event == "Drop" or Params.Event == "Collide" then
         -- control changed?
         if Control ~= Regions[Region].Control then
             -- unconquered?
@@ -1158,7 +1152,6 @@ function SettlementControlMarkerEvent(Params)
             -- re-calc victory points
             CalculateVictoryPoints()
         end
-    elseif Params.Event == "Destroy" then
     end
 
     Params.MarkerObj.setGMNotes("Region:" .. Region .. ";Control:" .. Regions[Region].Control .. ";")
@@ -1215,122 +1208,68 @@ function CalculateVictoryPoints()
     end
 end
 
--- {TokenObj=Obj,Event="Load"}  Load|Pickup|Drop|Collide|Destroy
+local warSounds = {
+    Dwarves = 24, Elves = 22, Gondor = 21, North = 23,
+    Rohan = 20, Haradrim = 17, Isengard = 18, Sauron = 19
+}
+
+local function politicalLevel(z)
+    if z >= 2.5 then return 3 end
+    if z >= -1.2 then return 2 end
+    if z >= -4.6 then return 1 end
+    return 0
+end
+
 function PoliticalTokenEvent(Params)
-    if Scripting then
-        local Nation = GetNationFromText(Params.TokenObj.getDescription())
-        local Side = GetSideFromText(Nation)
-        local Level = PoliticalTrack[Nation].Level
-        local Active = PoliticalTrack[Nation].Active
-        local Color = { 1, 0.5, 0.5 }
-        if Side == "FreePeoples" then
-            Color = { 0.5, 0.5, 1 }
-        end
+    if not Scripting then return end
 
-        if Params.Event == "Load" then
-            for P, PI in pairs(PoliticalTrack) do
-                if Params.TokenObj.getGUID() == PI.ID then
-                    -- Active?
-                    if Params.TokenObj.getRotation().z > 90 and Params.TokenObj.getRotation().z < 270 then
-                        -- printToAll(Nation..": Active on the Political Track.",Color)
-                        PoliticalTrack[Nation].Active = true
-                    else
-                        -- printToAll(Nation..": not Active on the Political Track.")
-                        PoliticalTrack[Nation].Active = false
-                    end
+    local token = Params.TokenObj
+    local nation = GetNationFromText(token.getDescription())
+    local state = PoliticalTrack[nation]
+    if not state or token.getGUID() ~= state.ID then return end
 
-                    -- where on the track?
-                    if Params.TokenObj.getPosition().z >= 2.5 then
-                        PoliticalTrack[Nation].Level = 3
-                        PoliticalTrack[Nation].AtWar = false
-                    elseif Params.TokenObj.getPosition().z >= -1.2 then
-                        PoliticalTrack[Nation].Level = 2
-                        PoliticalTrack[Nation].AtWar = false
-                    elseif Params.TokenObj.getPosition().z >= -4.6 then
-                        PoliticalTrack[Nation].Level = 1
-                        PoliticalTrack[Nation].AtWar = false
-                    else
-                        PoliticalTrack[Nation].Level = 0
-                        PoliticalTrack[Nation].AtWar = true
-                        printToAll(Nation .. " is At War on the Political Track.", Color)
-                    end
+    local event = Params.Event
+    if event == "Pickup" then
+        token.setVar("PickedUp", true)
+        return
+    end
+
+    local color = GetSideFromText(nation) == "FreePeoples" and { 0.5, 0.5, 1 } or { 1, 0.5, 0.5 }
+    -- The face controls activation, independently of the space occupied on the track.
+    if event == "Load" or event == "Collide" or event == "Drop" then
+        local angle = token.getRotation().z
+        local active = angle < 90 or angle > 270
+        if state.Active ~= active then
+            state.Active = active
+            if event ~= "Load" then
+                if active then
+                    printToAll(nation .. ": Activated!", color)
+                else
+                    printToAll(nation .. ": no longer Active.")
                 end
             end
-        elseif Params.Event == "Pickup" then
-            Params.TokenObj.setVar("PickedUp", true)
-            Params.TokenObj.setVar("LastLevel", PoliticalTrack[Nation].Level)
-        elseif Params.Event == "Drop" then
-            if Params.TokenObj.getVar("PickedUp") then
-                Params.TokenObj.setVar("PickedUp", false)
-                -- remove picked up flag.
-                -- where was it dropped onto the track?
-                if Params.TokenObj.getPosition().z >= 2.5 then
-                    PoliticalTrack[Nation].Level = 3
-                    if Level ~= 3 then
-                        printToAll(Nation .. " moved on the Political Track from " .. Level .. " to 3.")
-                    end
-                elseif Params.TokenObj.getPosition().z >= -1.2 then
-                    PoliticalTrack[Nation].Level = 2
-                    if Level ~= 2 then
-                        printToAll(Nation .. " moved on the Political Track from " .. Level .. " to 2.")
-                    end
-                elseif Params.TokenObj.getPosition().z >= -4.6 then
-                    PoliticalTrack[Nation].Level = 1
-                    if Level ~= 1 then
-                        printToAll(Nation .. " moved on the Political Track from " .. Level .. " to 1.")
-                    end
-                else -- token must have been dropped At War: flag and blow horn
-                    PoliticalTrack[Nation].Level = 0
-                    PoliticalTrack[Nation].AtWar = true
-                    printToAll(Nation .. " at War!")
-                    if not PoliticalTrack[Nation].Active then
-                        broadcastToAll(
-                            "Warning: " .. Nation .. " was set to At-War, but was not Active yet.",
-                            { 1, 1, 0 }
-                        )
-                    end
-
-                    -- political level changed?  then sound the alarm!
-                    if Params.TokenObj.getVar("LastLevel") ~= PoliticalTrack[Nation].Level then
-                        if Nation == "Dwarves" then
-                            -- Far Over
-                            Global.call("PlaySound", { ID = 24 })
-                        elseif Nation == "Elves" then
-                            -- Elven Horn
-                            Global.call("PlaySound", { ID = 22 })
-                        elseif Nation == "Gondor" then
-                            -- For Gondor!
-                            Global.call("PlaySound", { ID = 21 })
-                        elseif Nation == "North" then
-                            -- North Horn
-                            Global.call("PlaySound", { ID = 23 })
-                        elseif Nation == "Rohan" then
-                            -- rohan horn
-                            Global.call("PlaySound", { ID = 20 })
-                        elseif Nation == "Haradrim" then
-                            -- haradrim horn
-                            Global.call("PlaySound", { ID = 17 })
-                        elseif Nation == "Isengard" then
-                            -- isengard horn
-                            Global.call("PlaySound", { ID = 18 })
-                        elseif Nation == "Sauron" then
-                            Global.call("PlaySound", { ID = 19 })
-                            -- sauron music
-                        end
-                    end
-                end
-            end
-        elseif Params.Event == "Collide" then
-            -- check to see if active status changed
-            if Params.TokenObj.getRotation().z > 90 and Params.TokenObj.getRotation().z < 270 and Active then
-                printToAll(Nation .. ": no longer Active.")
-                PoliticalTrack[Nation].Active = false
-            elseif (Params.TokenObj.getRotation().z < 90 or Params.TokenObj.getRotation().z > 270) and not Active then
-                printToAll(Nation .. ": Activated!", Color)
-                PoliticalTrack[Nation].Active = true
-            end
-        elseif Params.Event == "Destroy" then
         end
+    end
+
+    if event == "Drop" and token.getVar("PickedUp") then
+        token.setVar("PickedUp", false)
+    elseif event ~= "Load" then
+        return
+    end
+
+    local previous = state.Level
+    state.Level = politicalLevel(token.getPosition().z)
+    state.AtWar = state.Level == 0
+    if event == "Load" then
+        if state.AtWar then printToAll(nation .. " is At War on the Political Track.", color) end
+    elseif state.AtWar then
+        printToAll(nation .. " at War!")
+        if not state.Active then
+            broadcastToAll("Warning: " .. nation .. " was set to At-War, but was not Active yet.", { 1, 1, 0 })
+        end
+        if previous ~= state.Level then PlaySound({ ID = warSounds[nation] }) end
+    elseif previous ~= state.Level then
+        printToAll(nation .. " moved on the Political Track from " .. previous .. " to " .. state.Level .. ".")
     end
 end
 

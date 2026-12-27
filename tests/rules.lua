@@ -67,7 +67,9 @@ local function newTable(save)
     local function loadObject(data, id)
         local object = { buttons = {} }
         object.type = data.Name == "CardCustom" and "Card" or data.Name
-        function object.getName() return data.Nickname end
+        local name = data.Nickname
+        function object.getName() return name end
+        function object.setName(value) name = value end
         function object.getPosition()
             local t = data.Transform
             local p = object.position
@@ -430,5 +432,6 @@ return function(save, language)
     dofile("tests/combat.lua")(scenario, helpers)
     dofile("tests/expansion_setup.lua")(scenario, helpers)
     dofile("tests/expansion_rewards.lua")(scenario, helpers)
+    dofile("tests/victory.lua")(scenario, helpers)
     return failures
 end

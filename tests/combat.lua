@@ -146,7 +146,12 @@ return function(scenario, t)
             local city = game.load("3c44c9")
             local box = game.load("4fde65")
             local marker = game.load("0b11f6")
+            game.global.call("InitRegions")
+            game.global.call("InitGrid")
+            game.load("d0b340")
+            game.load("976dbc")
             if case.shadow then marker.setRotation({0, 0, 180}) end
+            marker.call("onLoad")
             city.call("onLoad")
             local function click(object, handler)
                 for _, button in ipairs(object.buttons) do
@@ -174,6 +179,8 @@ return function(scenario, t)
             for _, unit in ipairs(units) do original[unit] = unit.getPosition() end
             click(city, "StartSiege")
             assert(city.getDescription() == "Stronghold;Besieged;")
+            game.global.call("CalculateVictoryPoints")
+            assert(game.global.getTable("VictoryPoints").Shadow == (case.shadow and 2 or 0))
             for _, unit in ipairs(units) do
                 assert(unit.getGMNotes():find("Region:Minas Tirith Stronghold;", 1, true))
                 assert(unit.getPosition().x ~= original[unit].x)

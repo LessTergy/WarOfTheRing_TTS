@@ -2364,20 +2364,20 @@ function Phase6_VictoryCheckStep()
             font_size = 100
         }
     )
-    --check military victory
+    function Continue()
+        NextStep = StepType.EndTurn
+        Step = StepType.Empty
+    end
+    -- Continue is still available after a Ring victory. Do not announce a second winner.
+    local bearerId = Global.call("GetIDs").Companions.TheRingBearers
+    local bearers = bearerId and getObjectFromGUID(bearerId)
+    if CorruptionTrack == 12 or (bearers and bearers.getGMNotes():find("Region:Crack of Doom;", 1, true)) then return end
     if ShadowVP >= 10 then
-        --isengard
         broadcastToAll("Shadow Military Victory Detected!", { 1, 1, 0 })
         Global.call("PlaySound", { ID = 5 })
     elseif FreePeoplesVP >= 4 then
         broadcastToAll("Free Peoples Military Victory Detected!", { 1, 1, 0 })
         Global.call("PlaySound", { ID = 3 })
-        --riders of rohan
-    end
-
-    function Continue()
-        NextStep = StepType.EndTurn
-        Step = StepType.Empty
     end
 end
 

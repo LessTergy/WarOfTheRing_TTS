@@ -52,7 +52,6 @@ return function(scenario, t)
             local obj = game.load(id)
             function obj.setLock(value) obj.locked = value end
             function obj.destruct() game.objects[id] = nil end
-            function obj.setName(name) obj.getName = function() return name end end
         end
         return game.global.getTable("Regions")
     end
@@ -78,6 +77,9 @@ return function(scenario, t)
             local erebor, dale, hills = regions.Erebor, regions.Dale, regions["Iron Hills"]
             assert(erebor.Side == "Shadow" and erebor.Control == "Shadow" and erebor.Nation == "Sauron")
             assert(erebor.Settlement == "Stronghold" and erebor.Starting.R == 2 and objects.d39196.getRotation().z == 180)
+            objects.d39196.call("onCollisionEnter", {})
+            game.global.call("CalculateVictoryPoints")
+            assert(game.global.getTable("VictoryPoints").Shadow == 0, "TFoE Erebor scored for Shadow")
             assert(fort and dale.Settlement == "Fortification" and dale.Nation == "" and dale.Points == 0)
             assert(hills.Nation == "Dwarves" and hills.Settlement == "City" and hills.Starting.L == 1 and hills.Starting.R == 2)
             assert(not objects.db77a1 and not objects.fb9626 and not objects["8f175c"])
@@ -100,7 +102,6 @@ return function(scenario, t)
         local regions = board(game, {"534719","c9bcd7","011a2a","ef398b","231cc7","04cc5c","d0b340","976dbc"})
         local units = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
         local king = game.spawn(t.find(units, "51d8e0"))
-        function king.setName(name) king.getName = function() return name end end
         function king.setColorTint() end
         game.load("74cc15").AssetBundle = {playTriggerEffect = function() end}
         local corruption = game.load("3caf09")

@@ -25,7 +25,7 @@
 
 До исправления у четырёх GUID было 16 вхождений, из них 12 сверх первого в каждой группе. Во всех трёх ревизиях совпадают пути, имена, описания, контейнеры, GUID и CardID этих 16 карт. Позиции в DeckIDs совпали с CardID. [Извлечение](../src/sourceLayout.ts#L17) различает карты по паре GUID и CardID. [Тест мода](../tests/mod.test.ts) проверяет уникальность GUID, соответствие CardID слотам колоды и привязку Балрога.
 
-- [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5853) выдаёт карту через deal по колоде, при необходимости ищет её на месте колоды. [Global](../mod/src/WarOfTheRing.lua#L325) создаёт кнопки по контейнеру, [сброс](../mod/src/WarOfTheRing.lua#L2934) использует метки описания. Прямых обращений к 1ae5d2, 647b1f и 73da40 в Lua и XML нет.
+- [DrawFromDeck](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5853) выдаёт карту через deal по колоде, при необходимости ищет её на месте колоды. [Global](../mod/src/WarOfTheRing.lua#L325) создаёт кнопки по контейнеру, [сброс](../mod/src/WarOfTheRing.lua#L2876) использует метки описания. Прямых обращений к 1ae5d2, 647b1f и 73da40 в Lua и XML нет.
 - [Подготовка WoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4222) переносит 8abdc7 в 6508fd. [Панель призыва Тени](../mod/src/WarOfTheRing/Shadow_Call_to_Battle_Cards_go_here.9e8059.lua#L10) раздаёт колоду целиком, при возврате отбирает карты в руке по типу и стороне.
 - [BalrogOfMoriaCard](../mod/src/includes/IdController.ttslua#L39) сохраняет c6b2ab за Balrog of Moria. Чтений этого поля по имени не найдено. [LoME](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4143) передаёт колоду 8c377e, имя и описание. [RemoveObjectFromGame](../mod/src/WarOfTheRing.lua#L552) ищет совпадение внутри колоды и извлекает по Item.guid. The Last Stroke of Doom теперь имеет GUID ba7928.
 ## Подготовка колод событий
@@ -72,10 +72,10 @@
 |---:|---|---|
 | 75 | Nothing, в том числе 64 в Game Panel | Надписи нулевого размера или шаблон [CreateButton](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L500). Для активных кнопок имя присваивается позднее. |
 | 2 | ApplyPreferences, [702](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L702) и [894](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L894) | Надписи Please Wait с нулевыми размерами. |
-| 2 | [FuncName](../mod/src/WarOfTheRing.lua#L1392) | Ветви осады выбирают StartSiege или EndSiege в Global. Обе функции определены. |
+| 2 | [FuncName](../mod/src/WarOfTheRing.lua#L1340) | Ветви осады выбирают StartSiege или EndSiege в Global. Обе функции определены. |
 | 3 | GamePanelID и GamePanel | InPlay, ShowInformationText и AddFreePeopleDiceToHunt определены у 6158a0. |
 | 2 | SoundCubeID | Обе панели вызывают [Menu](../mod/src/WarOfTheRing/Sound_Cube.74cc15.lua#L5) у 74cc15. |
-| 1 | [roller_guid](../mod/src/WarOfTheRing.lua#L3796) | switchToCombat есть у 4b6f4c и 92a611. |
+| 1 | [roller_guid](../mod/src/WarOfTheRing.lua#L3747) | switchToCombat есть у 4b6f4c и 92a611. |
 | 4 | ROLLER_SA | Обе панели находят 92a611, где определена [sendFPCombatState](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua#L809). |
 | 20 только в f5d8c48 и RU | Старые панели и кубики | 4 Roll на кубиках, 4 DeleteRoll, 8 InsertRoll и 4 ReportRoll на панелях. Владелец определяется через Die или PanelID. |
 

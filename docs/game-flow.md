@@ -37,7 +37,7 @@
 | 3. [Phase3_HuntAllocationStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2114) | Определяет предел по спутникам и обязательный кубик по числу возвращённых кубиков движения (`recoveredMovementDice`). Очи Хранителей не создают обязательного минимума. Тень завершает распределение вручную и подтверждает переход к `Phase4` |
 | 4. [Phase4_ActionRollStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2203) | `PerformPhase4` запускает `RollActionDiceCoroutine` и ставит таймер на две секунды для освобождения шага. Прямой `Continue` сразу открывает путь к `Phase5` |
 | 5. [Phase5_ActionResolutionStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2266) | Действия, движение и бои выполняют игроки с помощью объектов стола. Кнопка `Continue` назначает `Phase6` |
-| 6. [Phase6_VictoryCheckStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2303) | Выводит треки и очки. Сначала проверяет 10 очков Тени, затем 4 очка Свободных народов. Исход по Кольцу проверяют игроки. Даже после объявления победы `Continue` ведёт к `EndTurn`, затем к `StartTurn` |
+| 6. [Phase6_VictoryCheckStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2303) | Показывает треки и очки. Если порча достигла 12 или Хранители в Роковой расщелине, военную победу не объявляет. Иначе сначала проверяет 10 очков Тени, затем 4 очка Свободных народов. После любого исхода `Continue` ведёт к `EndTurn`, затем к `StartTurn` |
 
 ### Первый добор BotF
 
