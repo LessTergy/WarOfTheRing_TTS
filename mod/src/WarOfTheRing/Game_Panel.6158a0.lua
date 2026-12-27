@@ -4243,7 +4243,7 @@ function SetupKingsExpansion()
     local IDs = Global.call("GetIDs")
 
     for _, Obj in pairs(getAllObjects()) do
-        if Obj.getName() == "Hunt Tile" and string.find(Obj.getDescription(), "KoME;") ~= nil then
+        if IDs.HuntTiles[Obj.getGUID()] == "KoME" then
             getObjectFromGUID(IDs.HuntTileBag).putObject(Obj)
         end
         getObjectFromGUID(IDs.HuntTileBag).shuffle()
@@ -4812,7 +4812,7 @@ function SetupCompanionsStep()
                     Obj.getName() == "(Vilya Action Die)" or
                     Obj.getName() == "(Nenya Action Die)" or
                     role == "TreeBeard" or
-                    Obj.getName() == "Smeagol Hunt Tile"))
+                    IDs.HuntTiles[Obj.getGUID()] == "Smeagol"))
                 then
                     Global.call(
                         "MoveObject",

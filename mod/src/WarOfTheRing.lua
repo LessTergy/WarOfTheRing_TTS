@@ -213,28 +213,28 @@ function onObjectEnterZone(zone, enter_object)
     if Scripting then
         if zone.getGUID() == HuntBoxZoneID then
             if enter_object.getName() == "Shadow Action Dice" then
-                printToAll("Shadow Action Dice added to the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.addedShadowActionDice]]"Shadow Action Dice added to the Hunt Box.", { 1, 0.4, 0.4 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Shadow Faction Die)" then
-                printToAll("Shadow Faction Die added to the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.addedShadowFactionDie]]"Shadow Faction Die added to the Hunt Box.", { 1, 0.4, 0.4 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Balrog Die)" then
-                printToAll("Balrog Die added to the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.addedBalrogDie]]"Balrog Die added to the Hunt Box.", { 1, 0.4, 0.4 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Gothmog Die)" then
-                printToAll("Gothmog Die added to the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.addedGothmogDie]]"Gothmog Die added to the Hunt Box.", { 1, 0.4, 0.4 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Free Peoples Action Die)" then
-                printToAll("Free Peoples Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.addedFreePeoplesActionDie]]"Free Peoples Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Vilya Action Die)" then
-                printToAll("Vilya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.addedVilyaActionDie]]"Vilya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Nenya Action Die)" then
-                printToAll("Nenya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.addedNenyaActionDie]]"Nenya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
                 enter_object.setGMNotes("HuntBox;")
             elseif enter_object.getName() == "(Narya Action Die)" then
-                printToAll("Narya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.addedNaryaActionDie]]"Narya Action Die added to the Hunt Box.", { 0.4, 0.4, 1 })
                 enter_object.setGMNotes("HuntBox;")
             end
         elseif zone.getGUID() == "ba2c6e" then -- Shadow side of huntbox
@@ -261,36 +261,36 @@ function onObjectLeaveZone(zone, leave_object)
     if Scripting then
         if zone.getGUID() == HuntBoxZoneID then
             if leave_object.getName() == "Shadow Action Dice" then
-                printToAll("Shadow Action Dice removed from the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.removedShadowActionDice]]"Shadow Action Dice removed from the Hunt Box.", { 1, 0.4, 0.4 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Shadow Faction Die)" then
-                printToAll("Shadow Faction Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.removedShadowFactionDie]]"Shadow Faction Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Balrog Die)" then
-                printToAll("Balrog Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.removedBalrogDie]]"Balrog Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Gothmog Die)" then
-                printToAll("Gothmog Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
+                printToAll(--[[ui:hunt.removedGothmogDie]]"Gothmog Die removed from the Hunt Box.", { 1, 0.4, 0.4 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Free Peoples Action Die)" then
-                printToAll("Free Peoples Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.recoveredFreePeoplesActionDie]]"Free Peoples Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Vilya Action Die)" then
-                printToAll("Vilya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
+                printToAll(--[[ui:hunt.removedVilyaActionDie]]"Vilya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Nenya Action Die)" then
                 if leave_object.getRotationValue() == "Character + Remove" then
-                    printToAll("Nenya Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
+                    printToAll(--[[ui:hunt.recoveredNenyaActionDie]]"Nenya Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
                 else
-                    printToAll("Nenya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
+                    printToAll(--[[ui:hunt.removedNenyaActionDie]]"Nenya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
                 end
 
                 leave_object.setGMNotes("")
             elseif leave_object.getName() == "(Narya Action Die)" then
                 if leave_object.getRotationValue() == "Character" then
-                    printToAll("Narya Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
+                    printToAll(--[[ui:hunt.recoveredNaryaActionDie]]"Narya Action Die recovered from the Hunt Box.", { 0.4, 0.4, 1 })
                 else
-                    printToAll("Narya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
+                    printToAll(--[[ui:hunt.removedNaryaActionDie]]"Narya Action Die removed from the Hunt Box.", { 0.4, 0.4, 1 })
                 end
 
                 leave_object.setGMNotes("")
@@ -392,7 +392,7 @@ end
 function onObjectSearchEnd(Object, PlayerColor)
     if Object.getGUID() == "002387" then
         Object.shuffle()
-        printToAll("Shuffling Hunt Pool")
+        printToAll(--[[ui:hunt.shuffle]]"Shuffling Hunt Pool")
     elseif Object.getGUID() == "043c9c" then
         Object.shuffle()
         printToAll("Shuffling Companion Random Pool")
@@ -829,7 +829,7 @@ function UnitEvent(Params)
                         elseif Region == "Mount Doom 1" and isRingFigure(Params.UnitObj) then
                             PlaySound({ ID = 7 })
                             -- cracks of doom.
-                            broadcastToAll("Reminder: Rebuild the Hunt Pool for the Mordor Track.", { 1, 1, 0 })
+                            broadcastToAll(--[[ui:hunt.rebuild]]"Reminder: Rebuild the Hunt Pool for the Mordor Track.", { 1, 1, 0 })
                         elseif Region == "Crack of Doom" and isRingFigure(Params.UnitObj) then
                             if not getObjectFromGUID("abe1b3").call("CheckCorruptionVictory") then
                                 -- ring destroyed!

@@ -42,7 +42,7 @@ export async function withLocalizedSource<T>(
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         await writeRoleIds(root, tree.objects);
         const localized = new Set<string>();
-        for (const group of ["events", "cards", "heroes"]) {
+        for (const group of ["events", "cards", "heroes", "huntObjects"]) {
             const paths = await localizeObjects(tree.objects, locales, group, language);
             paths.forEach(file => localized.add(file));
         }
@@ -67,7 +67,6 @@ export async function withLocalizedSource<T>(
         for (const [file, text] of Array.from(scripts)) {
             await fs.writeFile(path.join(root, "includes", file), text);
         }
-        await localizePanel(path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"), locales, language, ["botf"]);
         const handScripts = [
             "Fellowship_Progress_Counter.6b62ef.lua",
             "To_the_Hunt_Box.dcf102.lua",
@@ -78,8 +77,13 @@ export async function withLocalizedSource<T>(
             "Shadow_Event_Discards_go_here.61c02b.lua",
             "Shadow_Faction_Discards_go_here.bbab30.lua",
         ].map(file => path.join(objects, file));
-        await localizePanel([path.join(root, "WarOfTheRing.lua"), ...handScripts], locales, language, ["hand", "fellowship"]);
-        await localizePanel(path.join(objects, "Ruler_Corruption_Board.3caf09.lua"), locales, language, ["rulers"]);
+        await localizePanel([
+            path.join(root, "WarOfTheRing.lua"),
+            path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"),
+            path.join(objects, "Ruler_Corruption_Board.3caf09.lua"),
+            path.join(objects, "Hunt_Pool.002387.lua"),
+            ...handScripts,
+        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {

@@ -4,6 +4,41 @@ local shadowRoller, freeRoller = "92a611", "4b6f4c"
 local keeperCard, narya, nenya, vilya = "43b95c", "76c749", "934aa8", "03d817"
 
 return function(scenario, t)
+    scenario("Hunt Pool: empty, return and draw again", function(game, save)
+        local pool = game.load("002387")
+        local tiles = t.find(save.ObjectStates, "002387").ContainedObjects
+        local wanted = t.find(tiles, "9ec4f1")
+        local ready, drawn, shuffled = false, nil, 0
+        game.load("c35be9").setVar("Scream", "Never")
+        function pool.getQuantity() return ready and 1 or 0 end
+        function pool.shuffle() shuffled = shuffled + 1 end
+        function pool.putObject(tile)
+            assert(tile.getGUID() == wanted.GUID and not ready)
+            ready = true
+        end
+        function pool.takeObject(params)
+            assert(ready)
+            drawn = game.spawn(wanted)
+            drawn.setPosition(params.position)
+            ready = false
+            return drawn
+        end
+        pool.getVar("Player").Blue.pingTable = function() end
+        pool.call("onLoad")
+        local button = t.ru and "Взять жетон" or "Draw Tile"
+        t.click(pool, button, "DrawHuntTile")
+        assert(not drawn and shuffled == 0 and game.messages[#game.messages] ==
+            (t.ru and "Мешок Охоты пуст." or "Hunt Pool is empty."))
+        local tile = game.spawn(wanted)
+        for i = 1, 2 do
+            pool.putObject(tile)
+            t.click(pool, button, "DrawHuntTile")
+            game.wait(0.3)
+            assert(drawn.getGUID() == wanted.GUID and drawn.getPosition().x == -37.5 and shuffled == i)
+            tile = drawn
+        end
+    end)
+
     local function setup(game, save, description)
         t.loadDice(game, save)
         local panel = description and t.restore(game, description) or game.load(t.panelId)
@@ -153,10 +188,10 @@ return function(scenario, t)
         bag.call("onLoad")
         h.move()
         assert(h.die.position and h.roller.getVar("CURRENT_PANEL") == "" and draws == 0)
-        t.click(bag, "Draw Tile", "DrawHuntTile")
+        t.click(bag, t.ru and "Взять жетон" or "Draw Tile", "DrawHuntTile")
         game.wait(0.3)
         assert(shuffles == 1 and draws == 1)
-        t.button(bag, "Draw Tile")
+        t.button(bag, t.ru and "Взять жетон" or "Draw Tile")
         -- A Stop tile needs no rollback. The pad never advances either piece here.
         assert(not h.marker.position and not h.bearers.position)
     end)

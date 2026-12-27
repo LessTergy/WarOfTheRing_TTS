@@ -196,6 +196,7 @@ return function(scenario, t)
             function pool.shuffle() shuffles = shuffles + 1 end
             function pool.takeObject(params)
                 local tile = game.spawn(t.find(tiles, order[#drawn + 1]))
+                tile.setName("secret")
                 if params and params.rotation then tile.setRotation(params.rotation) end
                 -- The numbered face of the Hunt Tile mesh points up at zero rotation.
                 assert(tile.getRotation().z == 180 and params.smooth == false, "Tile exposed on extraction")
@@ -211,10 +212,13 @@ return function(scenario, t)
             end
             board.call("onLoad")
             for i = 1, eyes - 1 do
-                t.click(board, "Draw Tile", "DrawTileCorruption", "Red")
+                t.click(board, t.ru and "Взять жетон" or "Draw Tile", "DrawTileCorruption", "Red")
                 game.wait(0.1)
                 assert(shuffles == i and #drawn == i and #game.threads == 0)
                 local p = drawn[i].getPosition()
+                assert(drawn[i].getGUID() == order[i])
+                local messages = table.concat(game.messages)
+                assert(not messages:find("secret", 1, true) and not messages:find(order[i], 1, true))
                 assert(p.x == -50 + (i - 1) * 2 and p.z == -21 and drawn[i].getRotation().z == 180)
             end
         end)

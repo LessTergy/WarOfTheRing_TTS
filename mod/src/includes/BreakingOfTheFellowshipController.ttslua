@@ -1150,7 +1150,7 @@ function SetupBreakingOfTheFellowship(expansions)
         coroutine.yield(0)
         -- remove tiles
         printToAll(
-            "Removing standard Hunt Tiles from the Hunt Pool:\nOne Eye tile\nOne 1 Tile\nTwo 2 tiles\nTwo Zero/Reveal tiles\n"
+            --[[ui:hunt.remove]]"Removing standard Hunt Tiles from the Hunt Pool:\nOne Eye tile\nOne 1 Tile\nTwo 2 tiles\nTwo Zero/Reveal tiles\n"
         )
         getObjectFromGUID("002387").takeObject(
             { smooth = true, guid = "8aaa0a", position = { -43.2, 1, -21 }, rotation = { 0, 180, 0 } }
@@ -1173,7 +1173,7 @@ function SetupBreakingOfTheFellowship(expansions)
         coroutine.yield(0)
         -- add tiles
         printToAll(
-            "Adding Special Tiles as played:\nZero Hunt tile (Elven Cloaks)\nZero Hunt tile (Elven Rope)\n-2 Hunt tile (Phial of Galadriel)\n"
+            --[[ui:hunt.add]]"Adding Special Tiles as played:\nZero Hunt tile (Elven Cloaks)\nZero Hunt tile (Elven Rope)\n-2 Hunt tile (Phial of Galadriel)\n"
         )
         if getObjectFromGUID("a31079") ~= nil then
             getObjectFromGUID("a31079").setPositionSmooth({ -41.9, 1, -22.5 }, false, false)

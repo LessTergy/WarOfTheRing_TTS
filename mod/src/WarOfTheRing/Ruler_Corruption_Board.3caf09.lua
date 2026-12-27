@@ -270,7 +270,7 @@ function RefreshPanel()
     self.createButton({
         click_function = "DrawTileCorruption",
         function_owner = self,
-        label = "Draw Tile",
+        label = --[[ui:hunt.draw]]"Draw Tile",
         position = { -0.48, 0, 1.08 },
         scale = { 0.2, 0.2, 0.2 },
         width = 1000,
@@ -279,7 +279,7 @@ function RefreshPanel()
         color = { 0, 0, 0 },
         font_color = { 1, 1, 0 },
         tooltip =
-        "Draw a Tile face down and attempt to to corrupt a Sovereign."
+        --[[ui:hunt.corrupt]]"Draw a Tile face down and attempt to to corrupt a Sovereign."
     })
 end
 
@@ -288,19 +288,20 @@ function DrawTileCorruption(Object, PlayerColor)
         local HuntPool = getObjectFromGUID(HuntPoolID)
         if HuntPool ~= nil then
             if HuntPool.getQuantity() < 1 then
-                printToAll("Hunt Pool is empty.")
+                printToAll(--[[ui:hunt.empty]]"Hunt Pool is empty.")
             else
                 --shuffle the hunt pool
-                printToAll("\nShuffling " .. HuntPool.getQuantity() .. " Tiles in the Hunt Pool")
+                printToAll(--[[text:hunt.mixHidden]]"\nShuffling " .. HuntPool.getQuantity() .. " Tiles in the Hunt Pool"--[[/text]])
                 HuntPool.shuffle()
                 coroutine.yield(0)
-                printToAll("Drawing a face down Hunt Tile from the Hunt Pool")
+                printToAll(--[[ui:hunt.hidden]]"Drawing a face down Hunt Tile from the Hunt Pool")
 
+                local tiles = Global.call("GetIDs").HuntTiles
                 local NextSpot = { -50, 1.03, -21 }
                 for X = 1, 3 do
                     local Free = true --spot is free?
                     for _, Obj in pairs(Physics.cast({ origin = { NextSpot[1] + (X - 1) * 2, NextSpot[2], NextSpot[3] }, direction = { 0, 1, 0 }, type = 3, size = { 1, 1, 1 }, orientation = { 0, 0, 0 }, max_distance = 0, debug = false })) do
-                        if Obj.hit_object.getName() == "Hunt Tile" or Obj.hit_object.getName() == "Smeagol Hunt Tile" then
+                        if tiles[Obj.hit_object.getGUID()] then
                             Free = false
                             break
                         end

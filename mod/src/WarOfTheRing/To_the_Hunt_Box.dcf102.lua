@@ -19,14 +19,14 @@ local function huntRerolls(bearers)
     local region = Global.call("ReadTag", { Var = "Region", Text = bearers.getGMNotes(), Default = "" })
     local location = Global.getTable("Regions")[region]
     if not location then
-        printToAll("Could not determine the Ring-bearer's region.")
+        printToAll(--[[ui:hunt.where]]"Could not determine the Ring-bearer's region.")
         return 0
     end
 
     local rerolls = 0
     if location.Control == "Shadow" and location.Settlement == "Stronghold" then
         rerolls = 1
-        printToAll("The Ring-Bearers are in a Shadow Controlled Stronghold.")
+        printToAll(--[[ui:hunt.fort]]"The Ring-Bearers are in a Shadow Controlled Stronghold.")
     end
 
     -- Match a complete region tag. Siege boxes use the same name with a Stronghold suffix.
@@ -50,11 +50,11 @@ local function huntRerolls(bearers)
         if nazgul and army then break end
     end
     if nazgul then
-        printToAll("A Nazgul is in the same region as The Ring Bearers.")
+        printToAll(--[[ui:hunt.nazgul]]"A Nazgul is in the same region as The Ring Bearers.")
         rerolls = rerolls + 1
     end
     if army then
-        printToAll("A shadow Army Unit is in the same region as The Ring Bearers.")
+        printToAll(--[[ui:hunt.army]]"A shadow Army Unit is in the same region as The Ring Bearers.")
         rerolls = rerolls + 1
     end
     return rerolls
@@ -64,12 +64,12 @@ local function prepareHunt(bearers, currentDie)
     local roller = getObjectFromGUID(shadowRollerId)
     local zone = getObjectFromGUID(Global.getVar("HuntBoxZoneID"))
     if not roller or not zone then
-        printToAll("Hunt panel or Hunt Box unavailable. Resolve the Hunt manually.")
+        printToAll(--[[ui:hunt.manual]]"Hunt panel or Hunt Box unavailable. Resolve the Hunt manually.")
         return
     end
     local count, target = huntDice(zone, currentDie)
     if count == 0 then
-        printToAll("No Eyes in the Hunt Box. No Hunt roll is required.")
+        printToAll(--[[ui:hunt.eyes]]"No Eyes in the Hunt Box. No Hunt roll is required.")
         return
     end
     roller.call("switchToHunt", { HuntLevel = count, ToHit = target, ReRolls = huntRerolls(bearers) })

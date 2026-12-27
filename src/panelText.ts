@@ -2,6 +2,8 @@ import fs from "fs-extra";
 import path from "path";
 
 const parameters = new Map([
+    ["quantity", "self.getQuantity()"],
+    ["poolSize", "HuntPool.getQuantity()"],
     ["companion", "companionCaption"],
     ["heroCard", "CardObj.getName()"],
     ["chosenCard", "Obj.getName()"],

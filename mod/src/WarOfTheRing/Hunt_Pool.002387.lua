@@ -1,29 +1,6 @@
 function onLoad(save_state)
     self.clearButtons()
-    self.createButton({
-        click_function = "DrawHuntTile",
-        function_owner = self,
-        label = "Draw Tile",
-        position = { 0, 0.3, 2 },
-        color = { 0, 0, 0 },
-        font_color = { 1, 1, 1 },
-        width = 1000,
-        height = 300,
-        font_size = 150,
-        tooltip = "Shuffle the bag and draw a hunt tile."
-    })
-    self.createButton({
-        click_function = "GetOffTheRoad",
-        function_owner = self,
-        label = ">",
-        position = { 1.4, 0.3, 2 },
-        color = { 0, 0, 0 },
-        font_color = { 1, 1, 1 },
-        width = 300,
-        height = 300,
-        font_size = 300,
-        tooltip = "Get off the road!"
-    })
+    CreateButtons()
 end
 
 function DrawHuntTile(Object, PlayerColor)
@@ -31,12 +8,12 @@ function DrawHuntTile(Object, PlayerColor)
 
     function DrawHuntTileCoroutine()
         if self.getQuantity() < 1 then
-            printToAll("Hunt Pool is empty.")
+            printToAll(--[[ui:hunt.empty]]"Hunt Pool is empty.")
         else
-            printToAll("\nShuffling " .. self.getQuantity() .. " Tiles in the Hunt Pool")
+            printToAll(--[[text:hunt.mix]]"\nShuffling " .. self.getQuantity() .. " Tiles in the Hunt Pool"--[[/text]])
             self.shuffle()
 
-            printToAll("Drawing a Hunt Tile from the Hunt Pool")
+            printToAll(--[[ui:hunt.drawn]]"Drawing a Hunt Tile from the Hunt Pool")
             self.takeObject({ smooth = true, position = { -37.5, 3, -18 } })
             for D = 1, 10 do coroutine.yield(0) end
             Player[PlayerColor].pingTable({ -37.5, 2, -18 })
@@ -59,14 +36,14 @@ function CreateButtons()
     self.createButton({
         click_function = "DrawHuntTile",
         function_owner = self,
-        label = "Draw Tile",
+        label = --[[ui:hunt.draw]]"Draw Tile",
         position = { 0, 0.3, 2 },
         color = { 0, 0, 0 },
         font_color = { 1, 1, 1 },
         width = 1000,
         height = 300,
         font_size = 150,
-        tooltip = "Shuffle the bag and draw a hunt tile."
+        tooltip = --[[ui:hunt.hint]]"Shuffle the bag and draw a hunt tile."
     })
 
     self.createButton({
@@ -79,7 +56,7 @@ function CreateButtons()
         width = 300,
         height = 300,
         font_size = 300,
-        tooltip = "Get off the road!"
+        tooltip = --[[ui:hunt.road]]"Get off the road!"
     })
 end
 

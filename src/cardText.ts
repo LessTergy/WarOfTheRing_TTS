@@ -20,7 +20,7 @@ export async function localizeObjects(objects: SourceObject[], locales: string, 
     if (en.size !== ru.size) throw new Error(group + ": different dictionary sizes");
     const changed = new Set<string>();
     for (const [key, name] of Array.from(en)) {
-        if (group === "heroes") {
+        if (group !== "cards" && group !== "events") {
             for (const id of key.split("+")) {
                 const matches = objects.filter(o => o.object.GUID === id);
                 const entry = matches[0];

@@ -98,7 +98,7 @@ return function(scenario, t)
             function bag.takeObject() end
             bag.getVar("Player").Blue.pingTable = function() end
             bag.call("onLoad")
-            t.click(bag, "Draw Tile", "DrawHuntTile")
+            t.click(bag, t.ru and "Взять жетон" or "Draw Tile", "DrawHuntTile")
             game.wait(0.3)
             assert(#effects == counts[3])
             for _, effect in ipairs(effects) do assert(effect == 8) end
