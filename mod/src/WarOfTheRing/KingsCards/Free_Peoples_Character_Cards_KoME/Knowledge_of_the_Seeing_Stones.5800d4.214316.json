@@ -14,7 +14,7 @@
             "scaleZ": 2.8
         },
         "Nickname": "Knowledge of the Seeing Stones",
-        "Description": "Card;Event;Character;FreePeoples;Init:4;#Promo1;KoME;",
+        "Description": "Card;Event;Character;FreePeoples;Init:4;#Promo1;KoME;Promo;",
         "GMNotes": "",
         "AltLookAngle": {
             "x": 0,
