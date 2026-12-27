@@ -4003,38 +4003,38 @@ function SetupFateOfEreborExpansion()
     --Remove Free Peoples Strategy Event Card #4, #19, and #22, then remove FP character card #17
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "There and Back Again", Description = "#17;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.ThereAndBackAgain, Description = "#17;" }
     )
     coroutine.yield(0)
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Book of Mazarbul", Description = "#4;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.BookOfMazarbul, Description = "#4;" }
     )
     coroutine.yield(0)
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "King Brand's Men", Description = "#19;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.KingBrandsMen, Description = "#19;" }
     )
     coroutine.yield(0)
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Dain Ironfoot's Guard", Description = "#22;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.DainIronfootsGuard, Description = "#22;" }
     )
     coroutine.yield(0)
 
     --Remove Shadow Event Card #20 and #22 (Orcs Multiplying Again & Monsters Roused)
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Orcs Multiplying Again", Description = "#20;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.OrcsMultiplyingAgain, Description = "#20;" }
     )
     coroutine.yield(0)
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Monsters Roused", Description = "#22;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.MonstersRoused, Description = "#22;" }
     )
     coroutine.yield(0)
 
@@ -4150,7 +4150,7 @@ function SetupLordsExpansion()
         "RemoveObjectFromGame",
         {
             BagID = IDs.ShadowCharacterEventDeck,
-            Name = "Balrog of Moria",
+            ID = IDs.Cards.BalrogOfMoria,
             Description = "Card;Event;Character;Shadow;"
         }
     )
@@ -4183,41 +4183,41 @@ function SetupWarriorsExpansion()
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "Gwaihir the Windlord", Description = "#15;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.GwaihirTheWindlord, Description = "#15;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "The Eagles are Coming!", Description = "#18;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.TheEaglesAreComing, Description = "#18;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "The Ents Awake: Treebeard", Description = "#19;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.TheEntsAwakeTreebeard, Description = "#19;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "The Ents Awake: Huorns", Description = "#20;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.TheEntsAwakeHuorns, Description = "#20;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "The Ents Awake: Entmoot", Description = "#21;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.TheEntsAwakeEntmoot, Description = "#21;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "Dead Men of Dunharrow", Description = "#22;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.DeadMenOfDunharrow, Description = "#22;" }
     )
     coroutine.yield(0)
 
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowCharacterEventDeck, Name = "Shelob's Lair", Description = "#1;" }
+        { BagID = IDs.ShadowCharacterEventDeck, ID = IDs.Cards.ShelobsLair, Description = "#1;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Corsairs of Umbar", Description = "#10;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.CorsairsOfUmbar, Description = "#10;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Rage of the Dunlendings", Description = "#11;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.RageOfTheDunlendings, Description = "#11;" }
     )
     coroutine.yield(0)
 
@@ -4251,67 +4251,67 @@ function SetupKingsExpansion()
     --Remove Event Cards
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesCharacterEventDeck, Name = "House of the Stewards", Description = "#23;" }
+        { BagID = IDs.FreePeoplesCharacterEventDeck, ID = IDs.Cards.HouseOfTheStewards, Description = "#23;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Wisdom of Elrond", Description = "#8;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.WisdomOfElrond, Description = "#8;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Riders of Theoden", Description = "#16;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.RidersOfTheoden, Description = "#16;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Thranduil's Archers", Description = "#24;" }
+        { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.ThranduilsArchers, Description = "#24;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Return to Valinor", Description = "#1;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.ReturnToValinor, Description = "#1;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Denethor's Folly", Description = "#3;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.DenethorsFolly, Description = "#3;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Threats and Promises", Description = "#5;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.ThreatsAndPromises, Description = "#5;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "Stormcrow", Description = "#6;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.Stormcrow, Description = "#6;" }
     )
     Global.call(
         "RemoveObjectFromGame",
-        { BagID = IDs.ShadowStrategyEventDeck, Name = "The King is Revealed", Description = "#18;" }
+        { BagID = IDs.ShadowStrategyEventDeck, ID = IDs.Cards.TheKingIsRevealed, Description = "#18;" }
     )
 
     -- If The Fate of Erebor is used then do not swap 2 of the cards (King Brands Men and Dain Ironfoot's Guard)
     if TheFateOfErebor then
         --remove the new cards, we will keep old ones
-        Global.call("RemoveObjectFromGame", { BagID = "890b46", Name = "King Brand's Men", Description = "#19;" })
+        Global.call("RemoveObjectFromGame", { BagID = IDs.KoME.FreeStrategy, ID = IDs.Cards.KingBrandsMenKoME, Description = "#19;" })
         Global.call(
             "RemoveObjectFromGame",
-            { BagID = "890b46", Name = "Dain Ironfoot's Guard", Description = "#22;" }
+            { BagID = IDs.KoME.FreeStrategy, ID = IDs.Cards.DainIronfootsGuardKoME, Description = "#22;" }
         )
     else
         --remove the 2 base cards, they will be replaced with the KoME new cards
         Global.call(
             "RemoveObjectFromGame",
-            { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "King Brand's Men", Description = "#19;" }
+            { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.KingBrandsMen, Description = "#19;" }
         )
         Global.call(
             "RemoveObjectFromGame",
-            { BagID = IDs.FreePeoplesStrategyEventDeck, Name = "Dain Ironfoot's Guard", Description = "#22;" }
+            { BagID = IDs.FreePeoplesStrategyEventDeck, ID = IDs.Cards.DainIronfootsGuard, Description = "#22;" }
         )
     end
 
     --Add New Event Cards
     mergeEventDecks({
-        { IDs.ShadowCharacterEventDeck, "70fc9b" },
-        { IDs.ShadowStrategyEventDeck, "cc76b8" },
-        { IDs.FreePeoplesCharacterEventDeck, "0534ed" },
-        { IDs.FreePeoplesStrategyEventDeck, "890b46" }
+        { IDs.ShadowCharacterEventDeck, IDs.KoME.ShadowCharacter },
+        { IDs.ShadowStrategyEventDeck, IDs.KoME.ShadowStrategy },
+        { IDs.FreePeoplesCharacterEventDeck, IDs.KoME.FreeCharacter },
+        { IDs.FreePeoplesStrategyEventDeck, IDs.KoME.FreeStrategy }
     })
 end
 
@@ -4930,7 +4930,7 @@ function SetupCompanionsStep()
 
     if TheBreakingOfTheFellowship then
         -- UpdateFlags runs later, when the setup menu opens.
-        Global.call("SetupBreakingOfTheFellowship", { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth })
+        Global.call("SetupBreakingOfTheFellowship", { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth, KoME = KingsOfMiddleEarth })
     else
         Step = StepType.Empty
     end

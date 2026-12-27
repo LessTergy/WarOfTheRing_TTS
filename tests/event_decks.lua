@@ -55,6 +55,21 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
     env._G = env
     local setupCards = assert(load(globalScript .. "\nIDs = IDsBase; return SetupBotFEventCards", "Global", "t", env))()
     env.UpdateIDs = noop
+    for _, action in ipairs({env.FetchObject, env.RemoveObjectFromGame}) do
+        local deck = add("test", "Deck", "", "")
+        local other = add("other", "Deck", "", "")
+        local loose = add("loose", "Card", "same", "")
+        deck.contents = {{guid = "first", name = "same"}, {guid = "last", name = "same"}}
+        assert(not action({BagID = deck.guid, ID = loose.guid}))
+        assert(not action({BagID = other.guid, ID = "first"}))
+        assert(not action({BagID = "missing", ID = loose.guid}))
+        assert(objects.loose == loose and #deck.contents == 2)
+        assert(action({BagID = deck.guid, ID = "last"}))
+        assert(#deck.contents == 1 and deck.contents[1].guid == "first")
+        assert(action({BagID = deck.guid, ID = "first"}))
+        assert(not action({BagID = deck.guid, ID = "first"}))
+        for _, id in ipairs({"test", "other", "loose", "first", "last"}) do objects[id] = nil end
+    end
     local panel = setmetatable({self = {clearButtons = noop, createButton = noop}}, {__index = env})
     panel.Global = {call = function(name, args)
         if name == "SetupTheFateOfErebor" or name == "SetupTheFateOfErebor_NewCities" then return end
@@ -98,7 +113,7 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
             assert(moved[replacement] == (fate and original or nil), "Unexpected Gimli position: " .. replacement)
             if fate then assert(not objects[original], "Original Gimli still present: " .. original) end
         end
-        if botf then setupCards({LoME = lords, WoME = warriors}) end
+        if botf then setupCards({LoME = lords, WoME = warriors, KoME = kings}) end
         for _, id in ipairs({"792f54", "e7073a", "b9f8d6"}) do
             assert((objects[id] ~= nil) == (lords and not botf), "Unexpected Balrog component: " .. id)
         end

@@ -14,6 +14,9 @@ test("Ring-bearer roles bind once to the correct objects", async () => {
     const source = await fs.readFile("mod/src/includes/IdController.ttslua", "utf8");
     const card = tree.byGuid.get("a456d0")![0];
     assert.ok(bindRoles(source, tree.objects).includes('RingBearers = "a456d0"'));
+    for (const binding of ["8c377e:205617", "240819:205616"]) {
+        assert.throws(() => bindRoles(source.replace("8c377e:205616", binding), tree.objects), /Cards.BalrogOfMoria/);
+    }
     assert.throws(() => bindRoles(source + source, tree.objects), /duplicate role/);
     assert.throws(() => bindRoles(source, tree.objects.filter(o => o !== card)), /Cards.RingBearers/);
     card.object.Name = "Deck";

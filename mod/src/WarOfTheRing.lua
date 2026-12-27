@@ -572,7 +572,7 @@ function RemoveObjectFromGame(Params)
     end
 
     local GraveObj = getObjectFromGUID("416864")
-    local Obj = Params.ID ~= "" and getObjectFromGUID(Params.ID) or nil
+    local Obj = Params.BagID == "" and Params.ID ~= "" and getObjectFromGUID(Params.ID) or nil
     if Obj ~= nil then
         if Params.Logs then
             print("Removing Object:", Params.ID, " ", Obj.getName())
@@ -582,7 +582,7 @@ function RemoveObjectFromGame(Params)
     end
 
     local bagObj = Params.BagID ~= "" and getObjectFromGUID(Params.BagID) or nil
-    if bagObj ~= nil then
+    if bagObj ~= nil and (bagObj.type == "Deck" or bagObj.type == "Bag") then
         local bagObjects = bagObj.getObjects()
         for _, Item in pairs(bagObjects) do
             if
@@ -590,6 +590,7 @@ function RemoveObjectFromGame(Params)
                 (Params.Description == "" or string.find(Item.description, Params.Description) ~= nil)
             then
                 local FoundObj = bagObj.takeObject({ guid = Item.guid })
+                if not FoundObj then return false end
                 if Item.name ~= FoundObj.getName() then
                     print("Found Object with same id - ", Item.name, "/", FoundObj.getName())
                 end
@@ -598,7 +599,7 @@ function RemoveObjectFromGame(Params)
                         " from Container:", bagObj.getGUID())
                 end
                 GraveObj.putObject(FoundObj)
-                return true
+                return true, Item.name
             end
         end
     end

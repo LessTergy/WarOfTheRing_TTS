@@ -76,15 +76,18 @@ def expected(enabled, index):
 
 
 fixture = Path(__file__).with_name("event_decks.lua").read_text(encoding="utf-8")
-for flags in product([True, False], repeat=6):
+for rename, *flags in product([True, False], repeat=7):
     enabled = {name for name, flag in zip([*expansions, "BotF", "HftR"], flags) if flag}
     lua = LuaRuntime()
     table = lua.execute(fixture)
     for guid, item in objects.items():
-        table.add(guid, item["Name"], item.get("Nickname", ""), item.get("Description", ""))
+        name = item.get("Nickname", "")
+        if rename and (item["Name"].startswith("Deck") or "Card;Event;" in item.get("Description", "")):
+            name = ""
+        table.add(guid, item["Name"], name, item.get("Description", ""))
         if item["Name"].startswith("Deck"):
             for c in cards(guid):
-                table.insert(guid, c["GUID"], c["Nickname"], c["Description"])
+                table.insert(guid, c["GUID"], "same" if rename else c["Nickname"], c["Description"])
     table.run(save["LuaScript"], panel, *flags)
     on_table = set()
     for index, guid in enumerate(decks):
@@ -94,4 +97,4 @@ for flags in product([True, False], repeat=6):
         assert actual == wanted, (enabled, guid, "missing", set(wanted)-set(actual),
                                   "unexpected", set(actual)-set(wanted))
     assert set(table.played.keys()) == on_table, enabled
-print("64 setup combinations passed, including all four event decks and cards in play")
+print("64 setup combinations passed twice, with original and substituted names")

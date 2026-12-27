@@ -1,10 +1,12 @@
-local function RemoveBotFEvents(deckID, names)
+-- luacheck: read globals RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
+local function RemoveBotFEvents(deckID, ids)
     local removed = {}
-    for _, name in ipairs(names) do
-        if RemoveObjectFromGame({ BagID = deckID, Name = name, Description = "Card;Event;" }) then
+    for _, id in ipairs(ids) do
+        local ok, name = RemoveObjectFromGame({ BagID = deckID, ID = id, Description = "Card;Event;" })
+        if ok then
             table.insert(removed, name)
         else
-            printToAll("BotF: could not remove " .. name .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+            printToAll("BotF: could not remove " .. id .. " from deck " .. deckID, { 1, 0.4, 0.4 })
         end
         coroutine.yield(0)
     end
@@ -20,41 +22,42 @@ local function SetupBotFEventCards(expansions)
         RemoveObjectFromGame({ Name = "(Balrog Die)", Description = "Dice;Action;Balrog;" })
         RemoveObjectFromGame({ Name = "The Balrog of Moria (Evil of the Ancient World)", Description = "Card;" })
     end
+    local cards = decks.Cards
     RemoveBotFEvents(decks.FreePeoplesCharacterEventDeck, {
-        "Mithril Coat and Sting", "Mirror of Galadriel", "Elven Rope", "Elven Cloaks", "Phial of Galadriel"
+        cards.MithrilCoatAndSting, cards.MirrorOfGaladriel, cards.ElvenRope, cards.ElvenCloaks, cards.PhialOfGaladriel
     })
     RemoveBotFEvents(decks.FreePeoplesStrategyEventDeck, {
-        "A Power too Great", "Kindred of Glorfindel", "Eomer, Son of Eomund"
+        cards.APowerTooGreat, cards.KindredOfGlorfindel, cards.EomerSonOfEomund
     })
     RemoveBotFEvents(decks.ShadowCharacterEventDeck, {
-        "Cruel Weather", "Foul Thing from the Deep", "Lure of the Ring", "The Breaking of the Fellowship",
-        "Worn with Sorrow and Toil", "Flocks of Crebain",
-        expansions.LoME and "A Balrog is Come!" or "Balrog of Moria"
+        cards.CruelWeather, cards.FoulThingFromTheDeep, cards.LureOfTheRing, cards.TheBreakingOfTheFellowship,
+        cards.WornWithSorrowAndToil, cards.FlocksOfCrebain,
+        expansions.LoME and cards.ABalrogIsCome or cards.BalrogOfMoria
     })
     -- WoME already removed Rage of the Dunlendings when replacing the Shadow events.
-    local strategy = { "Return to Valinor" }
+    local strategy = { expansions.KoME and cards.ReturnToValinorKoME or cards.ReturnToValinor }
     if not expansions.WoME then
-        table.insert(strategy, "Rage of the Dunlendings")
+        table.insert(strategy, cards.RageOfTheDunlendings)
     end
     RemoveBotFEvents(decks.ShadowStrategyEventDeck, strategy)
 
-    local function PlayEvent(deckID, name, x)
+    local function PlayEvent(deckID, id, x)
         local card = FetchObject({
-            BagID = deckID, Name = name, Description = "Card;Event;",
+            BagID = deckID, ID = id, Description = "Card;Event;",
             Position = { x, 1, -6 }, Rotation = { 0, 180, 0 }, Smooth = true
         })
         if not card then
-            printToAll("BotF: could not play " .. name .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+            printToAll("BotF: could not play " .. id .. " from deck " .. deckID, { 1, 0.4, 0.4 })
         end
         coroutine.yield(0)
     end
-    PlayEvent(decks.ShadowCharacterEventDeck, "The Palantir of Orthanc", -26.5)
-    PlayEvent(decks.ShadowCharacterEventDeck, "Wormtongue", -21.5)
-    PlayEvent(decks.ShadowStrategyEventDeck, "Threats and Promises", -16.5)
+    PlayEvent(decks.ShadowCharacterEventDeck, cards.ThePalantirOfOrthanc, -26.5)
+    PlayEvent(decks.ShadowCharacterEventDeck, cards.Wormtongue, -21.5)
+    PlayEvent(decks.ShadowStrategyEventDeck, expansions.KoME and cards.ThreatsAndPromisesKoME or cards.ThreatsAndPromises, -16.5)
 end
 
 function SetupBreakingOfTheFellowship(expansions)
-    expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth }
+    expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth, KoME = KingsOfMiddleEarth }
     function SetupBotFCoroutine()
         ShowInformationText("Setting up\nThe Breaking of the Fellowship\nMini-Expansion Content")
 
@@ -1210,7 +1213,7 @@ function FetchObject(Params)
         Params.Smooth = false
     end
     local FetchedObj = nil
-    if Params.ID ~= "" and getObjectFromGUID(Params.ID) ~= nil then
+    if Params.BagID == "" and Params.ID ~= "" then
         FetchedObj = getObjectFromGUID(Params.ID)
     else
         for O, Obj in pairs(getAllObjects()) do

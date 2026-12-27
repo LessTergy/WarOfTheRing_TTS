@@ -26,7 +26,21 @@ export function bindRoles(source: string, objects: SourceObject[]) {
     for (const key of Array.from(roles.keys())) {
         if (!seen.has(key)) throw new Error("Missing binding " + key);
     }
-    return registry;
+    // TTS may reuse a GUID in another deck. Resolve only in its original container.
+    const events = registry.replace(/(\w+) = --\[\[event:(\w+):(\d+)\]\]"(\w+)"/g,
+        (_, key, deck, card, guid) => {
+            const role = "Cards." + key;
+            if (seen.has(role)) throw new Error("Duplicate role " + role);
+            seen.add(role);
+            const parents = objects.filter(o => o.object.GUID === deck && o.object.Name.startsWith("Deck"));
+            const matches = objects.filter(o => o.parent === parents[0]?.path && o.object.GUID === guid);
+            const target = matches[0]?.object;
+            if (parents.length !== 1 || matches.length !== 1 || target.Name !== "Card" ||
+                target.CardID !== Number(card)) throw new Error("Invalid event binding " + role);
+            return key + " = " + JSON.stringify(target.GUID);
+        });
+    if (events.includes("--[[event:")) throw new Error("Malformed event binding");
+    return events;
 }
 
 export async function writeRoleIds(root: string, objects: SourceObject[]) {
