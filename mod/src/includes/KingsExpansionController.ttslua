@@ -9,7 +9,7 @@ function UpdateHelmsDeepControl(Region)
         local TheodenCharacter = getObjectFromGUID(TheodenID)
 
         if TheodenCharacter ~= nil then
-            if TheodenCharacter.getName() == "Theoden: Corrupted Ruler" then
+            if TheodenCharacter.getDescription():find("RulerState:Corrupted;", 1, true) then
                 CorruptHelmsDeep()
             end
         end

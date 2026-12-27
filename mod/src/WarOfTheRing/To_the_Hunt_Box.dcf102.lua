@@ -32,13 +32,15 @@ local function huntRerolls(bearers)
     -- Match a complete region tag. Siege boxes use the same name with a Stronghold suffix.
     local regionTag = "Region:" .. region .. ";"
     local siegeTag = "Region:" .. region .. " Stronghold;"
+    local ids = Global.call("GetIDs")
     local nazgul, army = false, false
     for _, object in ipairs(getAllObjects()) do
         local notes = object.getGMNotes()
         if notes:find(regionTag, 1, true) or notes:find(siegeTag, 1, true) then
             local description = object.getDescription()
             if description:find("Shadow;", 1, true) then
-                if description:find("Nazgul;", 1, true) or object.getName():find("Witch-King", 1, true) then
+                local role = ids.TemplateRoles[object.getGUID()] or description:match("Role:(%w+);")
+                if description:find("Nazgul;", 1, true) or role == "TheWitchKing" or role == "TheWitchKingCotR" then
                     nazgul = true
                 elseif description:find("Regular;", 1, true) or description:find("Elite;", 1, true) then
                     army = true
@@ -84,14 +86,14 @@ function onCollisionEnter(collision_info)
     local fellowshipIsHidden = fellowshipToken.getRotation().z < 90 or fellowshipToken.getRotation().z > 270
 
     if not fellowshipIsHidden then
-        broadcastToAll("Warning: Fellowship cannot move while revealed.", { 1, 1, 0 })
+        broadcastToAll(--[[ui:fellowship.stop]]"Warning: Fellowship cannot move while revealed.", { 1, 1, 0 })
         return
     end
 
     local IDs = Global.call("GetIDs")
     local id = IDs.Companions.TheRingBearers
     local ringBearersObj = id and getObjectFromGUID(id)
-    if not ringBearersObj then printToAll("Missing Companions.TheRingBearers") return end
+    if not ringBearersObj then printToAll(--[[ui:fellowship.missingFigure]]"Missing Companions.TheRingBearers") return end
 
     --if ring-bearers are not on the mordor track
     local isOnMtDoomTrack = string.find(ringBearersObj.getGMNotes(), "Mount Doom") ~= nil
@@ -101,12 +103,12 @@ function onCollisionEnter(collision_info)
         fellowshipToken.setPositionSmooth(
             { fellowshipToken.getPosition().x + 1.6, 1.01, 23.2 }, false, false)
         broadcastToAll(
-            "The Fellowship moved on the Fellowship Track from " ..
-            tostring(OldValue) .. " to " .. tostring(OldValue + 1) .. ".", { 1, 1, 0 })
+            --[[text:fellowship.progress]]"The Fellowship moved on the Fellowship Track from " ..
+            tostring(OldValue) .. " to " .. tostring(OldValue + 1) .. "."--[[/text]], { 1, 1, 0 })
 
         prepareHunt(ringBearersObj, collisionObject)
     else
-        broadcastToAll("The Fellowship is attempting to move on the Mordor Track.", { 1, 1, 0 })
+        broadcastToAll(--[[ui:fellowship.mordor]]"The Fellowship is attempting to move on the Mordor Track.", { 1, 1, 0 })
     end
 
     local DiceName = collisionObject.getName()

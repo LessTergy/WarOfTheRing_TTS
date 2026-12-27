@@ -78,7 +78,7 @@ return function(scenario, t)
             assert(unit.getGMNotes() == "Region:Nazgul Reinforcements;", unit.getGMNotes())
             local movementTint
             game.global.setVar("printToAll", function(message, tint)
-                if message:find("Player moved Nazgul", 1, true) then movementTint = tint end
+                if message:find(t.ru and "перемещает фигуру «" .. unit.getName() or "Player moved Nazgul", 1, true) then movementTint = tint end
             end)
             for i, z in ipairs({-5.7, -7.2}) do
                 local color = i == 1 and "Black" or "Red"
@@ -125,7 +125,7 @@ return function(scenario, t)
         game.global.call("UpdateIDs")
         game.global.call("SetMute", {muted = true})
         board.call("BlackBrand")
-        assert(brand.getName() == "Brand: Corrupted Ruler" and #effects == 0)
+        assert(brand.getName() == (t.ru and "Бранд — Правитель, порабощенный Тьмой" or "Brand: Corrupted Ruler") and #effects == 0)
         game.global.call("SetMute", {muted = false})
         board.call("WhiteBrand")
         assert(#effects == 1 and effects[1] == 42)

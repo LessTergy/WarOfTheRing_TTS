@@ -58,7 +58,7 @@ return function(scenario, t)
         assert(damage.position and math.floor((damage.getPosition().x - 5) / 1.58) == 3)
         marker.call("onCollisionEnter", {})
         local message = game.messages[#game.messages]
-        assert(message == "Fellowship is Revealed.", "Expected revealed, got " .. tostring(message))
+        assert(message == (t.ru and "Братство раскрыто." or "Fellowship is Revealed."), "Expected revealed, got " .. tostring(message))
     end)
 
     local function eventDecks(game, save)

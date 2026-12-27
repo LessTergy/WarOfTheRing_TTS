@@ -1,6 +1,6 @@
 require('!/MapController')
 require('!/IdController')
--- luacheck: read globals IDsBase isRingFigure
+-- luacheck: read globals GetIDs IDsBase isRingFigure figureRole
 require('!/BreakingOfTheFellowshipController')
 require('!/FateOfEreborExpansionController')
 require('!/KingsExpansionController')
@@ -628,7 +628,8 @@ function PositionUnit(Params)
 
     for O, Obj in pairs(getAllObjects()) do
         if (Params.RingBearers and isRingFigure(Obj)) or
-            (not Params.RingBearers and Obj.getName() == Params.Name) then
+            (Params.Role and figureRole(Obj) == Params.Role) or
+            (not Params.Role and not Params.RingBearers and Obj.getName() == Params.Name) then
             -- print("Found:",Obj.getName(),";'",Obj.getGMNotes(),"'")
             if Obj.getGMNotes() == "Region:" .. Params.FromLocation .. ";" then
                 printToAll(
@@ -775,6 +776,7 @@ end
 
 -- {UnitObj=Obj,Event="Load",Color="",Info=collision_info}  Load|Pickup|Drop|Collide|Destroy
 function UnitEvent(Params)
+    local role = figureRole(Params.UnitObj)
     if Scripting then
         local UnitNation = GetNationFromText(Params.UnitObj.getDescription())
         local Side = GetSideFromText(UnitNation)
@@ -838,49 +840,49 @@ function UnitEvent(Params)
                                 PlaySound({ ID = 39 })
                             end
                         elseif LastRegion == "" and Region ~= "" then
-                            if Params.UnitObj.getName() == "Gandalf the White: Emissary from the West" then
+                            if role == "GandalfTheWhite" then
                                 -- i've been sent back
                                 PlaySound({ ID = 9 })
-                            elseif Params.UnitObj.getName() == "Aragorn: Heir to Isildur" then
+                            elseif role == "Aragorn" then
                                 -- stand!
                                 PlaySound({ ID = 31 })
-                            elseif Params.UnitObj.getName() == "Gollum" then
+                            elseif role == "Gollum" then
                                 -- gollum
                                 PlaySound({ ID = 14 })
-                            elseif Params.UnitObj.getName() == "Smeagol" then
+                            elseif role == "Smeagol" then
                                 -- smeagol
                                 PlaySound({ ID = 16 })
-                            elseif Params.UnitObj.getName() == "Lady Galadriel: Keeper of Nenya" then
+                            elseif role == "LadyGaladriel" then
                                 -- task
                                 PlaySound({ ID = 30 })
-                            elseif Params.UnitObj.getName() == "Lord Elrond: Keeper of Vilya" then
+                            elseif role == "LordElrond" then
                                 -- unite
                                 PlaySound({ ID = 29 })
-                            elseif Params.UnitObj.getName() == "Treebeard: Tree-herd" then
+                            elseif role == "TreeBeard" then
                                 -- no curse
                                 PlaySound({ ID = 34 })
-                            elseif Params.UnitObj.getName() == "Saruman: Corrupted Wizard" then
+                            elseif role == "Saruman" then
                                 -- A new power
                                 PlaySound({ ID = 10 })
-                            elseif string.find(Params.UnitObj.getName(), "The Witch") ~= nil then
+                            elseif (role == "TheWitchKing" or role == "TheWitchKingCotR") then
                                 -- break him
                                 PlaySound({ ID = 25 })
-                            elseif string.find(Params.UnitObj.getName(), "The Mouth of Sauron") ~= nil then
+                            elseif (role == "TheMouthOfSauron" or role == "TheMouthOfSauronBN") then
                                 -- welcome
                                 PlaySound({ ID = 27 })
-                            elseif Params.UnitObj.getName() == "Balrog: Evil of the Ancient World" then
+                            elseif role == "TheBalrog" then
                                 -- roar!
                                 PlaySound({ ID = 28 })
-                            elseif Params.UnitObj.getName() == "Gothmog: Lieutenant of Morgul" then
+                            elseif role == "Gothmog" then
                                 -- fear
                                 PlaySound({ ID = 26 })
-                            elseif Params.UnitObj.getName() == "Ugluk: Chieftain of the Uruk-Hai" then
+                            elseif role == "Ugluk" then
                                 -- ugluk
                                 PlaySound({ ID = 54 })
-                            elseif Params.UnitObj.getName() == "The Shadow of Mirkwood: Chieftain of the Dark Lord" then
+                            elseif role == "TheShadowOfMirkwood" then
                                 -- vampire king
                                 PlaySound({ ID = 53 })
-                            elseif Params.UnitObj.getName() == "The Black Serpent: Chieftain of the Haradrim" then
+                            elseif role == "TheBlackSerpent" then
                                 PlaySound({ ID = 52 })
                                 -- black serpent
                             end
@@ -892,7 +894,7 @@ function UnitEvent(Params)
                             LastRegion == "Fellowship Box" and
                             string.find(Params.UnitObj.getDescription(), "Companion;") ~= nil
                         then
-                            SeparateCompanionFromFellowship(Params.UnitObj.getName())
+                            SeparateCompanionFromFellowship(role, Params.UnitObj)
                         elseif
                             Region == "Fellowship Box" and
                             string.find(Params.UnitObj.getDescription(), "Companion;") ~= nil
@@ -930,13 +932,13 @@ function UnitEvent(Params)
 
                                 coroutine.yield(0)
                                 -- what type of unit?
-                                if Params.UnitObj.getName() == "Saruman: Corrupted Wizard" then
+                                if role == "Saruman" then
                                     if Region ~= "Orthanc" then
                                         broadcastToAll("Warning: Saruman can never leave Orthanc.", { 1, 1, 0 })
                                     end
                                 elseif
                                     Params.UnitObj.getName() == "Nazgul" or
-                                    string.find(Params.UnitObj.getName(), "The Witch-King") ~= nil
+                                    (role == "TheWitchKing" or role == "TheWitchKingCotR")
                                 then
                                     -- Nazgul cannot enter region with a stronghold controlled by FP unless it is besieged
                                     if
@@ -949,10 +951,7 @@ function UnitEvent(Params)
                                             { 1, 1, 0 }
                                         )
                                     end
-                                elseif string.find(Params.UnitObj.getName(), "Minion;") ~= nil then
-                                elseif string.find(Params.UnitObj.getName(), "Companion;") ~= nil then
-                                elseif string.find(Params.UnitObj.getName(), "Character;") ~= nil then
-                                elseif UnitNation ~= "" and UnitNation ~= nil then
+                                elseif not role and UnitNation ~= "" and UnitNation ~= nil then
                                     coroutine.yield(0)
                                     -- regular or elite army unit?
                                     if
@@ -1014,7 +1013,7 @@ function UnitEvent(Params)
                             startLuaCoroutine(Global, "ValidateMoveCoroutine")
                         end
                     else -- dropped out of play
-                        if Params.UnitObj.getName() == "Gandalf the Grey" then
+                        if role == "GandalfTheGrey" then
                             PlaySound({ ID = 6 })
                             -- sorrow
                         end
@@ -1034,15 +1033,15 @@ function UnitEvent(Params)
                 Params.UnitObj.setGMNotes("Region:" .. Region .. ";")
                 if Params.Color ~= nil then
                     printToAll(
-                        "\n" ..
+                        --[[text:fellowship.playerMove]]"\n" ..
                         Params.Color ..
                         " Player moved " ..
-                        Params.UnitObj.getName() .. " from " .. LastRegion .. " to " .. Region .. ".",
+                        Params.UnitObj.getName() .. " from " .. LastRegion .. " to " .. Region .. "."--[[/text]],
                         movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
-                        "\n" .. Params.UnitObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."
+                        --[[text:fellowship.move]]"\n" .. Params.UnitObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."--[[/text]]
                     )
                 end
             end
@@ -1784,8 +1783,8 @@ function DetectGuide()
             -- printToAll("\n"..Guide.." (Level:"..GuideLevel..") is the Fellowship Guide.\n", {1,1,0})
             if Round ~= 0 and Guide ~= IDsBase.Cards.Smeagol and HighestLevel > GuideLevel and RulesWarnings then
                 broadcastToAll(
-                    "Warning: There are Companions in the Fellowship with a higher level than the Guide.\n(The Guide should be Level: " ..
-                    HighestLevel .. ").",
+                    --[[text:fellowship.level]]"Warning: There are Companions in the Fellowship with a higher level than the Guide.\n(The Guide should be Level: " ..
+                    HighestLevel .. ")."--[[/text]],
                     { 1, 1, 0 }
                 )
             end
@@ -1793,7 +1792,7 @@ function DetectGuide()
     end
 
     if Guide == "" and Round > 0 then
-        printToAll("Warning: Could not determine the Fellowship Guide!", { 1, 1, 0 })
+        printToAll(--[[ui:fellowship.warn]]"Warning: Could not determine the Fellowship Guide!", { 1, 1, 0 })
     end
 
     return Guide ~= "" and getObjectFromGUID(Guide).getName() or ""
@@ -1801,7 +1800,7 @@ end
 
 local function ringCard()
     local card = getObjectFromGUID(IDsBase.Cards.RingBearers)
-    if not card then printToAll("Missing Cards.RingBearers") end
+    if not card then printToAll(--[[ui:fellowship.missing]]"Missing Cards.RingBearers") end
     return card
 end
 
@@ -1815,7 +1814,7 @@ function FellowshipMenu()
             {
                 click_function = "SearchFellowship",
                 function_owner = Global,
-                label = "Search Fellowship",
+                label = --[[ui:fellowship.search]]"Search Fellowship",
                 position = { 0, 0, 2 },
                 rotation = { 0, 0, 0 },
                 scale = { 0.5, 0.5, 0.5 },
@@ -1824,14 +1823,14 @@ function FellowshipMenu()
                 width = 1800,
                 height = 400,
                 font_size = 200,
-                tooltip = "Search the Fellowship Cards."
+                tooltip = --[[ui:fellowship.inspect]]"Search the Fellowship Cards."
             }
         )
         getObjectFromGUID(IDs.Cards.RingBearers).createButton(
             {
                 click_function = "SearchFellowship",
                 function_owner = Global,
-                label = "Search Fellowship",
+                label = --[[ui:fellowship.search]]"Search Fellowship",
                 position = { -37.5, 0, 16.7 },
                 rotation = { 0, 0, 0 },
                 scale = { 0.5, 0.5, 0.5 },
@@ -1840,7 +1839,7 @@ function FellowshipMenu()
                 width = 1800,
                 height = 400,
                 font_size = 200,
-                tooltip = "Search the Fellowship Cards."
+                tooltip = --[[ui:fellowship.inspect]]"Search the Fellowship Cards."
             }
         )
     else
@@ -1848,7 +1847,7 @@ function FellowshipMenu()
             {
                 click_function = "SearchFellowship",
                 function_owner = Global,
-                label = "Search Fellowship",
+                label = --[[ui:fellowship.search]]"Search Fellowship",
                 position = { 0, 0, -2 },
                 rotation = { 0, 0, 0 },
                 scale = { 0.5, 0.5, 0.5 },
@@ -1857,7 +1856,7 @@ function FellowshipMenu()
                 width = 1800,
                 height = 400,
                 font_size = 200,
-                tooltip = "Search the Fellowship Cards."
+                tooltip = --[[ui:fellowship.inspect]]"Search the Fellowship Cards."
             }
         )
     end
@@ -1889,7 +1888,7 @@ function FellowshipMenu()
 
     -- no more companions?
     if CompanionCount < 1 then
-        MoveObject({ Name = "Gollum", Type = "Figurine", Position = { 27.55, 2, 17.45 }, Rotation = { 0, 0, 0 } })
+        MoveObject({ ID = GetIDs().Companions.Gollum, Type = "Figurine", Position = { 27.55, 2, 17.45 }, Rotation = { 0, 0, 0 } })
         MoveObject(
             { ID = IDsBase.Cards.Gollum, Type = "Card", Position = { 32.9, 2, 20.0 }, Rotation = { 0, 180, 0 } }
         )
@@ -1912,7 +1911,7 @@ function FellowshipMenu()
             width = 0,
             height = 0,
             font_size = 500,
-            tooltip = CompanionCount .. " Companions in the Fellowship."
+            tooltip = --[[text:fellowship.size]]CompanionCount .. " Companions in the Fellowship."--[[/text]]
         }
     )
     getObjectFromGUID(IDs.Cards.RingBearers).createButton(
@@ -2002,7 +2001,7 @@ function SearchFellowship(ButtonObj, PlayerColor)
             {
                 click_function = "BuildFellowshipDeck",
                 function_owner = Global,
-                label = "Done",
+                label = --[[ui:fellowship.done]]"Done",
                 position = ButtonPosition,
                 rotation = { 0, 0, 0 },
                 scale = { 0.5, 0.5, 0.5 },
@@ -2011,16 +2010,16 @@ function SearchFellowship(ButtonObj, PlayerColor)
                 width = 1800,
                 height = 400,
                 font_size = 200,
-                tooltip = "Build the Fellowship Deck."
+                tooltip = --[[ui:fellowship.build]]"Build the Fellowship Deck."
             }
         )
         return 1
     end
 
     if PlayerColor == "Red" then
-        printToAll("Sauron cannot search the Fellowship.", { 1, 1, 0 })
+        printToAll(--[[ui:fellowship.sauron]]"Sauron cannot search the Fellowship.", { 1, 1, 0 })
     elseif PlayerColor == "Yellow" then
-        printToAll("Saruman cannot search the Fellowship.", { 1, 1, 0 })
+        printToAll(--[[ui:fellowship.saruman]]"Saruman cannot search the Fellowship.", { 1, 1, 0 })
     else
         startLuaCoroutine(Global, "SearchFellowshipCoroutine")
     end
@@ -2035,7 +2034,7 @@ function FellowshipCardMenu(CardObj)
             {
                 click_function = "SearchFellowship",
                 function_owner = Global,
-                label = "Fellowship Guide",
+                label = --[[ui:fellowship.guide]]"Fellowship Guide",
                 position = { 0, 0.2, -1.42 },
                 scale = { 0.5, 0.5, 0.5 },
                 font_color = { 1, 1, 0 },
@@ -2049,7 +2048,7 @@ function FellowshipCardMenu(CardObj)
             {
                 click_function = "GuideTheFellowship",
                 function_owner = Global,
-                label = "Become the Guide",
+                label = --[[ui:fellowship.become]]"Become the Guide",
                 position = { 0, 0.2, -1.42 },
                 scale = { 0.5, 0.5, 0.5 },
                 color = { 1, 1, 1, 0.9 },
@@ -2057,7 +2056,7 @@ function FellowshipCardMenu(CardObj)
                 width = 1800,
                 height = 250,
                 font_size = 200,
-                tooltip = "Set " .. CardObj.getName() .. " as the New Fellowship Guide."
+                tooltip = --[[text:fellowship.heroCardGuide]]"Set " .. CardObj.getName() .. " as the New Fellowship Guide."--[[/text]]
             }
         )
     else
@@ -2065,7 +2064,7 @@ function FellowshipCardMenu(CardObj)
             {
                 click_function = "GuideTheFellowship",
                 function_owner = Global,
-                label = "Become the Guide",
+                label = --[[ui:fellowship.become]]"Become the Guide",
                 position = { 0, 0.2, -1.42 },
                 scale = { 0.5, 0.5, 0.5 },
                 color = { 1, 1, 1, 0.6 },
@@ -2073,7 +2072,7 @@ function FellowshipCardMenu(CardObj)
                 width = 1800,
                 height = 250,
                 font_size = 200,
-                tooltip = "Set " .. CardObj.getName() .. " as the New Fellowship Guide.\n(Level is too low)."
+                tooltip = --[[text:fellowship.heroCardLow]]"Set " .. CardObj.getName() .. " as the New Fellowship Guide.\n(Level is too low)."--[[/text]]
             }
         )
     end
@@ -2083,7 +2082,7 @@ function FellowshipCardMenu(CardObj)
             {
                 click_function = "SeparateCardFromFellowship",
                 function_owner = Global,
-                label = "Separate",
+                label = --[[ui:fellowship.separate]]"Separate",
                 position = { -0.2, 0.2, 1.1 },
                 scale = { 0.5, 0.5, 0.5 },
                 color = { 1, 1, 1, 0.9 },
@@ -2091,14 +2090,14 @@ function FellowshipCardMenu(CardObj)
                 width = 1100,
                 height = 250,
                 font_size = 200,
-                tooltip = "Seperate " .. CardObj.getName() .. " from the Fellowship."
+                tooltip = --[[text:fellowship.heroCardLeave]]"Seperate " .. CardObj.getName() .. " from the Fellowship."--[[/text]]
             }
         )
         CardObj.createButton(
             {
                 click_function = "ConfirmCompanionDeath",
                 function_owner = Global,
-                label = "Dead",
+                label = --[[ui:fellowship.dead]]"Dead",
                 position = { -0.2, 0.2, 1.4 },
                 scale = { 0.5, 0.5, 0.5 },
                 color = { 1, 1, 1, 0.9 },
@@ -2106,7 +2105,7 @@ function FellowshipCardMenu(CardObj)
                 width = 1100,
                 height = 250,
                 font_size = 200,
-                tooltip = "Kill " .. CardObj.getName() .. "."
+                tooltip = --[[text:fellowship.kill]]"Kill " .. CardObj.getName() .. "."--[[/text]]
             }
         )
     end
@@ -2119,7 +2118,7 @@ function ConfirmCompanionDeath(CardObj)
         {
             click_function = "ConfirmCompanionDeath",
             function_owner = Global,
-            label = "Dead?",
+            label = --[[ui:fellowship.confirm]]"Dead?",
             position = { 0, 0.2, 1.4 },
             scale = { 0.5, 0.5, 0.5 },
             font_color = { 1, 1, 0 },
@@ -2132,7 +2131,7 @@ function ConfirmCompanionDeath(CardObj)
         {
             click_function = "KillCompanionCard",
             function_owner = Global,
-            label = "Yes",
+            label = --[[ui:fellowship.yes]]"Yes",
             position = { 0.7, 0.2, 1.4 },
             scale = { 0.5, 0.5, 0.5 },
             color = { 1, 1, 1, 0.9 },
@@ -2140,14 +2139,14 @@ function ConfirmCompanionDeath(CardObj)
             width = 500,
             height = 250,
             font_size = 200,
-            tooltip = "YES: " .. CardObj.getName() .. " is dead."
+            tooltip = --[[text:fellowship.confirmYes]]"YES: " .. CardObj.getName() .. " is dead."--[[/text]]
         }
     )
     CardObj.createButton(
         {
             click_function = "FellowshipCardMenu",
             function_owner = Global,
-            label = "No",
+            label = --[[ui:fellowship.no]]"No",
             position = { -0.7, 0.2, 1.4 },
             scale = { 0.5, 0.5, 0.5 },
             color = { 1, 1, 1, 0.9 },
@@ -2155,14 +2154,14 @@ function ConfirmCompanionDeath(CardObj)
             width = 500,
             height = 250,
             font_size = 200,
-            tooltip = "NO: " .. CardObj.getName() .. " is not dead."
+            tooltip = --[[text:fellowship.confirmNo]]"NO: " .. CardObj.getName() .. " is not dead."--[[/text]]
         }
     )
 end
 
 function KillCompanionCard(CardObj)
     -- Kill this Companion, and remove from the game
-    printToAll(CardObj.getName() .. " has died.", { 1, 1, 0 })
+    printToAll(--[[text:fellowship.died]]CardObj.getName() .. " has died."--[[/text]], { 1, 1, 0 })
     -- guide died?
     if Guide == CardObj.getGUID() then
         Guide = ""
@@ -2190,13 +2189,13 @@ function KillCompanionCard(CardObj)
     -- try to locate the figure and remove it
     for O, Obj in pairs(getAllObjects()) do
         -- if Obj.getName() == "Boromir" then print(Obj.getName(),":",Obj.getGUID(),":",Obj.type) end
-        if Obj.getName() == "Gandalf the Grey" then
+        if figureRole(Obj) == "GandalfTheGrey" then
             PlaySound({ ID = 6 })
             -- sorrow
         end
 
         if
-            (Obj.type == "Figurine" or Obj.type == "Tileset") and IDsBase.CardCompanions[CardObj.getGUID()] == Obj.getName() and
+            (Obj.type == "Figurine" or Obj.type == "Tileset") and IDsBase.CardCompanions[CardObj.getGUID()] == figureRole(Obj) and
             string.find(Obj.getDescription(), "Companion;") ~= nil
         then
             getObjectFromGUID("416864").putObject(Obj)
@@ -2227,7 +2226,7 @@ function GuideTheFellowship(CardObj)
                     {
                         click_function = "SearchFellowship",
                         function_owner = Global,
-                        label = "Fellowship Guide",
+                        label = --[[ui:fellowship.guide]]"Fellowship Guide",
                         position = { 0, 0.2, -1.42 },
                         scale = { 0.5, 0.5, 0.5 },
                         font_color = { 1, 1, 0 },
@@ -2241,7 +2240,7 @@ function GuideTheFellowship(CardObj)
                     {
                         click_function = "GuideTheFellowship",
                         function_owner = Global,
-                        label = "Become the Guide",
+                        label = --[[ui:fellowship.become]]"Become the Guide",
                         position = { 0, 0.2, -1.42 },
                         scale = { 0.5, 0.5, 0.5 },
                         color = { 1, 1, 1, 0.9 },
@@ -2249,7 +2248,7 @@ function GuideTheFellowship(CardObj)
                         width = 1800,
                         height = 250,
                         font_size = 200,
-                        tooltip = "Set " .. Obj.getName() .. " as the New Fellowship Guide."
+                        tooltip = --[[text:fellowship.chosenCardGuide]]"Set " .. Obj.getName() .. " as the New Fellowship Guide."--[[/text]]
                     }
                 )
             else
@@ -2257,7 +2256,7 @@ function GuideTheFellowship(CardObj)
                     {
                         click_function = "GuideTheFellowship",
                         function_owner = Global,
-                        label = "Become the Guide",
+                        label = --[[ui:fellowship.become]]"Become the Guide",
                         position = { 0, 0.2, -1.42 },
                         scale = { 0.5, 0.5, 0.5 },
                         color = { 1, 1, 1, 0.6 },
@@ -2265,7 +2264,7 @@ function GuideTheFellowship(CardObj)
                         width = 1800,
                         height = 250,
                         font_size = 200,
-                        tooltip = "Set " .. Obj.getName() .. " as the New Fellowship Guide.\n(Level is too low)."
+                        tooltip = --[[text:fellowship.chosenCardLow]]"Set " .. Obj.getName() .. " as the New Fellowship Guide.\n(Level is too low)."--[[/text]]
                     }
                 )
             end
@@ -2274,7 +2273,7 @@ function GuideTheFellowship(CardObj)
                 {
                     click_function = "SeparateCardFromFellowship",
                     function_owner = Global,
-                    label = "Separate",
+                    label = --[[ui:fellowship.separate]]"Separate",
                     position = { -0.2, 0.2, 1.2 },
                     scale = { 0.5, 0.5, 0.5 },
                     color = { 1, 1, 1, 0.9 },
@@ -2282,18 +2281,22 @@ function GuideTheFellowship(CardObj)
                     width = 1100,
                     height = 250,
                     font_size = 200,
-                    tooltip = "Seperate " .. Obj.getName() .. " from the Fellowship."
+                    tooltip = --[[text:fellowship.chosenCardLeave]]"Seperate " .. Obj.getName() .. " from the Fellowship."--[[/text]]
                 }
             )
         end
     end
 end
 
-function SeparateCompanionFromFellowship(CompanionName)
+function SeparateCompanionFromFellowship(CompanionName, CompanionObj)
+    if not CompanionName then return end
+    local guid = GetIDs().Companions[CompanionName]
+    local figure = CompanionObj or (guid and getObjectFromGUID(guid))
+    local companionCaption = figure and figure.getName() or CompanionName
     -- describe action to players
-    printToAll(CompanionName .. " separated from the Fellowship.", { 0.4, 0.4, 1 })
+    printToAll(--[[text:fellowship.leave]]companionCaption .. " separated from the Fellowship."--[[/text]], { 0.4, 0.4, 1 })
     if IDsBase.CardCompanions[Guide] == CompanionName then
-        printToAll(CompanionName .. " is no longer the Fellowship Guide.", { 1, 1, 0 })
+        printToAll(--[[text:fellowship.former]]companionCaption .. " is no longer the Fellowship Guide."--[[/text]], { 1, 1, 0 })
         Guide = ""
         GuideLevel = 0
     end
@@ -2413,12 +2416,12 @@ end
 
 function ReturnCompanionToFellowship(CompanionObj)
     -- CompantionObj is a figure dropped into the fellowhip box
-    printToAll(CompanionObj.getName() .. " has joined the Fellowship.", { 1, 1, 0 })
+    printToAll(--[[text:fellowship.join]]CompanionObj.getName() .. " has joined the Fellowship."--[[/text]], { 1, 1, 0 })
     -- does Gollum flee?
     if Guide == IDsBase.Cards.Gollum then
-        printToAll("Gollum flees the Fellowship!")
+        printToAll(--[[ui:fellowship.flee]]"Gollum flees the Fellowship!")
         MoveObject(
-            { Name = "Gollum", Type = "Figurine", Position = { 39.5, 1.1, 20.0 }, Rotation = { 0, 0, 0 }, smooth = true }
+            { ID = GetIDs().Companions.Gollum, Type = "Figurine", Position = { 39.5, 1.1, 20.0 }, Rotation = { 0, 0, 0 }, smooth = true }
         )
         MoveObject(
             {
@@ -2436,7 +2439,7 @@ function ReturnCompanionToFellowship(CompanionObj)
     -- return token to fellowship bag(416864 to 043c9c)
     for I, Item in pairs(getObjectFromGUID("416864").getObjects()) do
         if
-            IDsBase.CompanionTokens[CompanionObj.getName()] == Item.guid and
+            IDsBase.CompanionTokens[figureRole(CompanionObj)] == Item.guid and
             string.find(Item.description, "Counter;Companion;") ~= nil
         then
             getObjectFromGUID("043c9c").putObject(
@@ -2451,7 +2454,7 @@ function ReturnCompanionToFellowship(CompanionObj)
     -- check for the token on the table if not in the bag
     for O, Obj in pairs(getAllObjects()) do
         if
-            IDsBase.CompanionTokens[CompanionObj.getName()] == Obj.getGUID() and
+            IDsBase.CompanionTokens[figureRole(CompanionObj)] == Obj.getGUID() and
             string.find(Obj.getDescription(), "Counter;Companion;") ~= nil
         then
             getObjectFromGUID("043c9c").putObject(Obj)
@@ -2463,18 +2466,18 @@ function ReturnCompanionToFellowship(CompanionObj)
     local CardObj = nil
     for O, Obj in pairs(getAllObjects()) do
         if
-            Obj.type == "Card" and IDsBase.CardCompanions[Obj.getGUID()] == CompanionObj.getName() and
+            Obj.type == "Card" and IDsBase.CardCompanions[Obj.getGUID()] == figureRole(CompanionObj) and
             string.find(Obj.getDescription(), "Separated;") ~= nil
         then
             CardObj = Obj
             break
-        elseif Obj.type == "Card" and CompanionObj.getName() == "Smeagol" and Obj.getGUID() == IDsBase.Cards.Smeagol then
+        elseif Obj.type == "Card" and figureRole(CompanionObj) == "Smeagol" and Obj.getGUID() == IDsBase.Cards.Smeagol then
             Guide = IDsBase.Cards.Smeagol
-            printToAll("Smeagol is now the Fellowship guide.", { 1, 1, 0 })
+            printToAll(--[[ui:fellowship.smeagol]]"Smeagol is now the Fellowship guide.", { 1, 1, 0 })
             CardObj = Obj
             break
         elseif
-            Obj.type == "Card" and CompanionObj.getName() == "Gollum" and Obj.getGUID() == IDsBase.Cards.Gollum
+            Obj.type == "Card" and figureRole(CompanionObj) == "Gollum" and Obj.getGUID() == IDsBase.Cards.Gollum
         then
             CardObj = Obj
             break
@@ -2518,7 +2521,7 @@ function ReturnCompanionToFellowship(CompanionObj)
             -- place the card back into the fellowship
             CardObj.setPosition({ 32.9, 1.01, 20.0 })
             CardObj.setRotation({ 0, 180, 180 })
-            printToAll(CompanionObj.getName() .. "'s Card was placed into the Fellowship card stack.")
+            printToAll(--[[text:fellowship.stack]]CompanionObj.getName() .. "'s Card was placed into the Fellowship card stack."--[[/text]])
         end
     end
 
@@ -2531,7 +2534,7 @@ function SeparateCardFromFellowship(CardObj)
     local IDs = GetIDs()
     local id = IDs.Companions.TheRingBearers
     local RBObj = id and getObjectFromGUID(id)
-    if not RBObj then printToAll("Missing Companions.TheRingBearers") return end
+    if not RBObj then printToAll(--[[ui:fellowship.missingFigure]]"Missing Companions.TheRingBearers") return end
     local SeparateRegion = ReadTag({ Text = RBObj.getGMNotes(), Var = "Region", Default = "(Unknown Region)" })
     local FellowshipTrack = math.floor((getObjectFromGUID("6b62ef").getPosition().x - 5.0) / 1.58)
     -- remove buttons from card
@@ -2539,13 +2542,13 @@ function SeparateCardFromFellowship(CardObj)
     CardObj.setHiddenFrom()
     -- describe action to players
     printToAll(
-        CardObj.getName() ..
+        --[[text:fellowship.depart]]CardObj.getName() ..
         " separated from the Fellowship at " ..
-        SeparateRegion .. ".\n(Fellowship Track was at: " .. FellowshipTrack .. ").",
+        SeparateRegion .. ".\n(Fellowship Track was at: " .. FellowshipTrack .. ")."--[[/text]],
         { 0.4, 0.4, 1 }
     )
     if Guide == CardObj.getGUID() then
-        printToAll(CardObj.getName() .. " is no longer the Fellowship Guide.", { 1, 1, 0 })
+        printToAll(--[[text:fellowship.formerCard]]CardObj.getName() .. " is no longer the Fellowship Guide."--[[/text]], { 1, 1, 0 })
         Guide = ""
         GuideLevel = 0
     end
@@ -2620,7 +2623,7 @@ function SeparateCardFromFellowship(CardObj)
         )
     ) do
         if
-            IDsBase.CardCompanions[CardObj.getGUID()] == Obj.hit_object.getName() and
+            IDsBase.CardCompanions[CardObj.getGUID()] == figureRole(Obj.hit_object) and
             (Obj.hit_object.type == "Figurine" or Obj.hit_object.type == "Tileset") and
             string.find(Obj.hit_object.getDescription(), "Character;") ~= nil
         then
@@ -2630,7 +2633,7 @@ function SeparateCardFromFellowship(CardObj)
                 Player["Blue"].pingTable({ OpenSpot[1], 1.1, OpenSpot[3] - 5 })
             end
 
-            printToAll("Place " .. CardObj.getName() .. " Figurine on the game board.", { 0.4, 0.4, 1 })
+            printToAll(--[[text:fellowship.place]]"Place " .. CardObj.getName() .. " Figurine on the game board."--[[/text]], { 0.4, 0.4, 1 })
             break
         end
     end
@@ -3331,14 +3334,11 @@ addHotkey(
 )
 
 local CHARACTER_DB = {
-    ["Aragorn: Heir to Isildur"] = {
+    ["Aragorn"] = {
         leadership = 2,
         bonus_strength = 1,
         note = "Aragorn: Heir to Isildur - +1 Combat Strength",
         short_note = "Aragorn - +1 Strength"
-    },
-    ["Boromir"] = {
-        lookup_index = 5
     },
     ["Boromir: Son of Denethor"] = {
         leadership = 1,
@@ -3352,18 +3352,15 @@ local CHARACTER_DB = {
         note = "Boromir: Captain General of Gondor - +1? Combat Strength",
         short_note = "Boromir - +1? Strength"
     },
-    ["Lord Elrond: Keeper of Vilya"] = {
+    ["LordElrond"] = {
         leadership = 2,
         note = "Lord Elrond: Keeper of Vilya - Elven Elites are Leaders",
         short_note = "Lord Elrond - Elven Elites are Leaders"
     },
-    ["Gandalf the White: Emissary from the West"] = {
+    ["GandalfTheWhite"] = {
         leadership = 1,
         note = "Gandalf the White: Emissary from the West -  May forfeit 1 Leadership to cancel Nazgul Leadership",
         short_note = "Gandalf the White -  Forfeit 1 Leadership to cancel Nazgul Leadership"
-    },
-    ["Gandalf the Grey"] = {
-        lookup_index = 2
     },
     ["Gandalf the Grey: The Grey Wanderer"] = {
         leadership = 1,
@@ -3375,9 +3372,6 @@ local CHARACTER_DB = {
         leadership = 1,
         note = "Gandalf the Grey: Keeper of Narya",
         short_note = "Gandalf the Grey"
-    },
-    ["Gimli"] = {
-        lookup_index = 4
     },
     ["Gimli: Son of Gloin"] = {
         leadership = 1,
@@ -3391,18 +3385,15 @@ local CHARACTER_DB = {
         note = "Gimli: Dwarven Lord - +1? Combat Strength",
         short_note = "Gimli - +1? Strength"
     },
-    ["Gothmog: Lieutenant of Morgul"] = {
+    ["Gothmog"] = {
         leadership = 1,
         note = "Gothmog: Lieutenant of Morgul",
         short_note = "Gothmog"
     },
-    ["Lady Galadriel: Keeper of Nenya"] = {
+    ["LadyGaladriel"] = {
         leadership = 2,
         note = "Lady Galadriel: Keeper of Nenya",
         short_note = "Lady Galadriel"
-    },
-    ["Legolas"] = {
-        lookup_index = 3
     },
     ["Legolas: Son of Thranduil"] = {
         leadership = 1,
@@ -3416,13 +3407,10 @@ local CHARACTER_DB = {
         note = "Legolas: Elven Prince - +1? Combat Strength",
         short_note = "Legolas - +1? Strength"
     },
-    ["The Mouth of Sauron: Black Numenorean"] = {
+    ["TheMouthOfSauronBN"] = {
         leadership = 2,
         note = "The Mouth of Sauron: Black Numenorean - Extend siege by one turn without reducing an Elite",
         short_note = "The Mouth of Sauron - Extend siege by one turn without reducing an Elite"
-    },
-    ["Meriadoc"] = {
-        lookup_index = 7
     },
     ["Meriadoc Brandybuck: Hobbit Companion"] = {
         leadership = 1,
@@ -3435,13 +3423,10 @@ local CHARACTER_DB = {
         note = "Meriadoc: Hobbit of the Shire - +1? Combat Strength",
         short_note = "Meriadoc - +1? Strength"
     },
-    ["The Mouth of Sauron: Lieutenant of Barad~Dur"] = {
+    ["TheMouthOfSauron"] = {
         leadership = 2,
         note = "The Mouth of Sauron: Lieutenant of Barad-Dur",
         short_note = "The Mouth of Sauron"
-    },
-    ["Peregrin"] = {
-        lookup_index = 6
     },
     ["Peregrin Took: Hobbit Companion"] = {
         leadership = 1,
@@ -3454,13 +3439,10 @@ local CHARACTER_DB = {
         note = "Peregrin: Hobbit of the Shire - +1? Combat Strength",
         short_note = "Peregrin - +1? Strength"
     },
-    ["Saruman: Corrupted Wizard"] = {
+    ["Saruman"] = {
         leadership = 1,
         note = "Saruman: Corrupted Wizard",
         short_note = "Saruman"
-    },
-    ["Strider"] = {
-        lookup_index = 2
     },
     ["Strider: Ranger of the North"] = {
         leadership = 1,
@@ -3474,24 +3456,24 @@ local CHARACTER_DB = {
         note = "Strider: Dúnadan - +1 Combat Strength",
         short_note = "Strider - +1 Strength"
     },
-    ["Balrog: Evil of the Ancient World"] = {
+    ["TheBalrog"] = {
         leadership = 3,
         bonus_strength = 2,
         note = "Balrog: Evil of the Ancient World - +2 Combat Strength",
         short_note = "Balrog - +2 Strength"
     },
-    ["Treebeard: Tree-herd"] = {
+    ["TreeBeard"] = {
         leadership = 0,
         possible_bonus_strength = 1,
         note = "Treebeard: Tree-herd - +1? Combat Strength",
         short_note = "Treebeard - +1? Strength"
     },
-    ["The Witch-King: The Black Captain"] = {
+    ["TheWitchKing"] = {
         leadership = 2,
         note = "The Witch-King: The Black Captain - If playing first round Combat Card draw a matching card",
         short_note = "The Witch-King: First round Combat Card draws a matching card"
     },
-    ["The Witch-King: Chief of the Ring Wraiths"] = {
+    ["TheWitchKingCotR"] = {
         leadership = 1,
         note = "The Witch-King: Chief of the Ring Wraiths",
         short_note = "The Witch-King"
@@ -3533,10 +3515,12 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
         min_loc_count = 10000
     }
 
-    -- Copies the CompanionNames off the GamePanel to work out who is play. Unfortunately I don't think this is saved
-    -- between sessions?
     local panel = getObjectFromGUID(GamePanelID)
-    local companion_names = panel.getVar("CompanionNames")
+    local variants = {}
+    for _, guid in ipairs(IDsBase.CompanionCards) do
+        local role = IDsBase.CardCompanions[guid]
+        if role then variants[role] = IDsBase.CompanionOptions[guid] end
+    end
     -- Check the Shadow seats even when a Free Peoples player counts the enemy.
     local teamShadow = side_to_count == "sa" and panel.call("IsTeamPlayer", { color = "Red" })
     local sarumanInPlay
@@ -3597,23 +3581,10 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
                 info.faction.dunlendings.qty = info.faction.dunlendings.qty + 1
                 info.has_faction_units = true
             else
-                local char = CHARACTER_DB[name]
-                if (char ~= nil) then
+                local role = figureRole(obj)
+                local char = CHARACTER_DB[variants[role] or role]
+                if char then
                     table.insert(locations, location)
-                    if (char.lookup_index ~= nil) then
-                        -- Ensure we test index 1 and 2 to determine which one is the right one!
-                        -- Gandalf and Strider can be swapped
-                        if (char.lookup_index == 1 or char.lookup_index == 2) then
-                            if (string.find(name, companion_names[1]) ~= nil) then
-                                char.lookup_index = 1
-                            elseif (string.find(name, companion_names[2]) ~= nil) then
-                                char.lookup_index = 2
-                            else
-                                print("ERROR: Could not find character in table", WARNING_COLOUR)
-                            end
-                        end
-                        char = CHARACTER_DB[companion_names[char.lookup_index]]
-                    end
                     if (char.leadership ~= nil) then
                         info.leadership = info.leadership + char.leadership
                     end

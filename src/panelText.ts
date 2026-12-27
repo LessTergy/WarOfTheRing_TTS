@@ -2,6 +2,19 @@ import fs from "fs-extra";
 import path from "path";
 
 const parameters = new Map([
+    ["companion", "companionCaption"],
+    ["heroCard", "CardObj.getName()"],
+    ["chosenCard", "Obj.getName()"],
+    ["hero", "CompanionObj.getName()"],
+    ["size", "CompanionCount"],
+    ["place", "SeparateRegion"],
+    ["highest", "HighestLevel"],
+    ["piece", "Params.UnitObj.getName()"],
+    ["mover", "Params.Color"],
+    ["before", "LastRegion"],
+    ["after", "Region"],
+    ["begin", "tostring(OldValue)"],
+    ["finish", "tostring(OldValue + 1)"],
     ["blue", "Player.Blue.steam_name"],
     ["green", "Player.Green.steam_name"],
     ["yellow", "Player.Yellow.steam_name"],

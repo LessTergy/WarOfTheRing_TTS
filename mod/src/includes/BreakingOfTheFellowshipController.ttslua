@@ -1,4 +1,4 @@
--- luacheck: read globals GetIDs RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
+-- luacheck: read globals SeparateCompanionFromFellowship GetIDs RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
 local function RemoveBotFEvents(deckID, ids)
     local removed = {}
     for _, id in ipairs(ids) do
@@ -940,6 +940,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move saruman to Orthanc. 61bc09 {-1.02, 1.00, -0.88}
         PositionUnit(
             {
+                Role = "Saruman",
                 Name = "Saruman: Corrupted Wizard",
                 FromLocation = "",
                 ToLocation = "Orthanc",
@@ -951,7 +952,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         -- flip saruman's card
         getObjectFromGUID("8039f2").setRotation({ 0, 180, 0 })
-        printToAll("The Balrog is Dead.", { 1, 1, 0 })
+        printToAll(--[[ui:botf.balrog]]"The Balrog is Dead.", { 1, 1, 0 })
 
         -- move ring-bearers to Eastemnet
         PositionUnit(
@@ -967,7 +968,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         -- fellowship is broken
         -- Gandalf the Grey is gone
-        local CardObj = SeparateCompanionFromFellowship("Gandalf the Grey")
+        local CardObj = SeparateCompanionFromFellowship("GandalfTheGrey")
         for D = 1, 30 do
             coroutine.yield(0)
         end
@@ -989,6 +990,7 @@ function SetupBreakingOfTheFellowship(expansions)
         end
         PositionUnit(
             {
+                Role = "Strider",
                 Name = "Strider",
                 FromLocation = "Fellowship Box",
                 ToLocation = "Eastemnet",
@@ -1004,6 +1006,7 @@ function SetupBreakingOfTheFellowship(expansions)
         end
         PositionUnit(
             {
+                Role = "Legolas",
                 Name = "Legolas",
                 FromLocation = "Fellowship Box",
                 ToLocation = "Eastemnet",
@@ -1019,6 +1022,7 @@ function SetupBreakingOfTheFellowship(expansions)
         end
         PositionUnit(
             {
+                Role = "Gimli",
                 Name = "Gimli",
                 FromLocation = "Fellowship Box",
                 ToLocation = "Eastemnet",
@@ -1033,6 +1037,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- meriadoc and peregrin start in Fangorn
         PositionUnit(
             {
+                Role = "Meriadoc",
                 Name = "Meriadoc",
                 FromLocation = "Fellowship Box",
                 ToLocation = "Fangorn",
@@ -1046,6 +1051,7 @@ function SetupBreakingOfTheFellowship(expansions)
         end
         PositionUnit(
             {
+                Role = "Peregrin",
                 Name = "Peregrin",
                 FromLocation = "Fellowship Box",
                 ToLocation = "Fangorn",
@@ -1059,9 +1065,10 @@ function SetupBreakingOfTheFellowship(expansions)
         end
 
         -- gandalf the white starts in Lorien
-        printToAll("Gandalf the White has returned to Lorien.", { 1, 1, 0 })
+        printToAll(--[[ui:botf.white]]"Gandalf the White has returned to Lorien.", { 1, 1, 0 })
         PositionUnit(
             {
+                Role = "GandalfTheWhite",
                 Name = "Gandalf the White: Emissary from the West",
                 FromLocation = "",
                 ToLocation = "Lorien",
@@ -1074,20 +1081,21 @@ function SetupBreakingOfTheFellowship(expansions)
         getObjectFromGUID("0546b6").setRotation({ 0, 180, 180 })
 
         -- The progress counter and Hunt Box both read the revealed side from Z.
-        printToAll("The Fellowship starts Revealed at 0 on the Fellowship Track", { 1, 1, 0 })
+        printToAll(--[[ui:botf.revealed]]"The Fellowship starts Revealed at 0 on the Fellowship Track", { 1, 1, 0 })
         getObjectFromGUID("6b62ef").setPositionSmooth({ 5.3, 1.01, 23.20 }, false, false)
         getObjectFromGUID("6b62ef").setRotation({ 0, 180, 180 })
         -- corruption starts at 3
-        printToAll("The Corruption of the Ring-bearer starts at 3.", { 1, 1, 0 })
+        printToAll(--[[ui:botf.corruption]]"The Corruption of the Ring-bearer starts at 3.", { 1, 1, 0 })
         getObjectFromGUID("abe1b3").setPositionSmooth({ 10.04, 1.01, 24.15 }, false, false)
         -- gollum is the Fellowship Guide {27.65, 0.98, 17.00}
-        printToAll("All Companions have left the Fellowship, and Gollum is the Guide.", { 1, 1, 0 })
+        printToAll(--[[ui:botf.guide]]"All Companions have left the Fellowship, and Gollum is the Guide.", { 1, 1, 0 })
         Guide = GetIDs().Cards.Gollum
         GuideLevel = 0
         coroutine.yield(0)
 
         PositionUnit(
             {
+                Role = "Gollum",
                 Name = "Gollum",
                 FromLocation = "",
                 ToLocation = "Fellowship Box",

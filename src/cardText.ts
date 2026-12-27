@@ -3,12 +3,12 @@ import path from "path";
 import { SourceObject } from "./objectTree";
 
 // The parent scopes reused GUIDs. A standalone card uses its own GUID as the parent.
-export async function localizeCards(objects: SourceObject[], locales: string, group: string, language: string) {
+export async function localizeObjects(objects: SourceObject[], locales: string, group: string, language: string) {
     const read = async (locale: string) => {
         const file = path.join(locales, group, locale + ".json");
         const result = new Map<string, string>();
         for (const row of await fs.readJson(file)) {
-            if (!Array.isArray(row) || row.length !== 2 || !/^[a-f0-9]{6}(\/[a-f0-9]{6}\/\d+)?$/.test(row[0]) ||
+            if (!Array.isArray(row) || row.length !== 2 || !/^[a-f0-9]{6}(\/[a-f0-9]{6}\/\d+|(?:\+[a-f0-9]{6})+)?$/.test(row[0]) ||
                 result.has(row[0]) || typeof row[1] !== "string" || !row[1].trim())
                 throw new Error(file + ": invalid or duplicate card " + row[0]);
             result.set(row[0], row[1]);
@@ -20,6 +20,17 @@ export async function localizeCards(objects: SourceObject[], locales: string, gr
     if (en.size !== ru.size) throw new Error(group + ": different dictionary sizes");
     const changed = new Set<string>();
     for (const [key, name] of Array.from(en)) {
+        if (group === "heroes") {
+            for (const id of key.split("+")) {
+                const matches = objects.filter(o => o.object.GUID === id);
+                const entry = matches[0];
+                if (!ru.has(key) || matches.length !== 1 || changed.has(entry.path) || entry.object.Nickname !== name)
+                    throw new Error(group + ": missing or mismatched model " + id);
+                if (language === "ru") entry.object.Nickname = ru.get(key)!;
+                changed.add(entry.path);
+            }
+            continue;
+        }
         const [deck, guid, card] = key.split("/");
         const parents = objects.filter(o => o.object.GUID === deck && !o.state &&
             (deck === guid ? o.object.Name === "Card" : o.object.Name.startsWith("Deck") || (!guid && o.object.Name === "Custom_Token")));

@@ -257,19 +257,24 @@ IDsBase.CompanionTokens = {
     ["Gimli"] = "f06931",
     ["Strider"] = "8054b3",
     ["Legolas"] = "400d3c",
-    ["Gandalf the Grey"] = "ccfda3",
+    GandalfTheGrey = "ccfda3",
     ["Smeagol"] = "8b8cf6",
 }
 IDsBase.CardCompanions = {}
 for guid, option in pairs(IDsBase.CompanionOptions) do
     local role = option:match("^[^:]+")
-    IDsBase.CardCompanions[guid] = role:match("^Meriadoc") or role:match("^Peregrin") or role
+    IDsBase.CardCompanions[guid] = role:match("^Meriadoc") or role:match("^Peregrin") or
+        (role == "Gandalf the Grey" and "GandalfTheGrey" or role)
 end
 
 IDsBase.CharacterModels.RingBearers = IDsBase.RingModels
 IDsBase.TemplateRoles = {}
 for role, models in pairs(IDsBase.CharacterModels) do
     for _, guid in pairs(models) do IDsBase.TemplateRoles[guid] = role end
+end
+
+local function figureRole(obj)
+    return IDsBase.TemplateRoles[obj.getGUID()] or obj.getDescription():match("Role:(%w+);")
 end
 
 local function isRingFigure(obj)
@@ -295,7 +300,7 @@ function UpdateIDs()
         local description = Obj.getDescription() or ""
 
         local guid = Obj.getGUID()
-        local role = IDs.TemplateRoles[guid] or description:match("Role:(%w+);")
+        local role = figureRole(Obj)
         if Obj.type == "Card" then
             -- ignore cards.
         elseif isRingFigure(Obj) then

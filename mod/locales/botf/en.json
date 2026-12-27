@@ -1,4 +1,9 @@
 [
+    ["botf.balrog", "The Balrog is Dead."],
+    ["botf.white", "Gandalf the White has returned to Lorien."],
+    ["botf.revealed", "The Fellowship starts Revealed at 0 on the Fellowship Track"],
+    ["botf.corruption", "The Corruption of the Ring-bearer starts at 3."],
+    ["botf.guide", "All Companions have left the Fellowship, and Gollum is the Guide."],
     ["botf.remove", "BotF: could not remove the event. Check the contents of the deck."],
     ["botf.play", "BotF: could not play the event. Check the contents of the deck."],
     ["botf.removed", "Removed Event Cards:\n{removed}"]

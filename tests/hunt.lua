@@ -47,7 +47,7 @@ return function(scenario, t)
         h.marker.setRotation({0, 180, 180})
         h.move()
         assert(not h.marker.position and not h.die.position and h.roller.getVar("CURRENT_PANEL") == "")
-        assert(game.messages[#game.messages]:find("cannot move while revealed"))
+        assert(game.messages[#game.messages]:find((t.ru and "не может двигаться" or "cannot move while revealed")))
     end)
 
     scenario("Hunt: previous moves only, thresholds 6 through 2", function(game, save)

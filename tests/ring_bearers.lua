@@ -97,7 +97,7 @@ return function(scenario, t)
         assert(not companion.getDescription():find("Fellowship;", 1, true))
         game.objects[card.getGUID()] = nil
         global.call("FellowshipMenu")
-        assert(game.messages[#game.messages] == "Missing Cards.RingBearers")
+        assert(game.messages[#game.messages] == (t.ru and "Карта Хранителей Кольца не найдена. Верните её на стол." or "Missing Cards.RingBearers"))
         game.objects[figure.getGUID()] = nil
         global.call("UpdateIDs")
         assert(not global.call("GetIDs").Companions.TheRingBearers)

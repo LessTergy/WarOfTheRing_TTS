@@ -1,0 +1,19 @@
+[
+    ["rulers.awakened", "Awakened"],
+    ["rulers.corrupted", "Corrupted"],
+    ["rulers.Brand", "Brand: King of Dale"],
+    ["rulers.BrandWhite", "Brand: King of Dale (Awakened)"],
+    ["rulers.BrandBlack", "Brand: Corrupted Ruler"],
+    ["rulers.Dain", "Dain: King Under the Mountain"],
+    ["rulers.DainWhite", "Dain: King Under the Mountain (Awakened)"],
+    ["rulers.DainBlack", "Dain: Corrupted Ruler"],
+    ["rulers.Denethor", "Denethor: Lord Steward of Gondor"],
+    ["rulers.DenethorWhite", "Denethor: Lord Steward of Gondor (Awakened)"],
+    ["rulers.DenethorBlack", "Denethor: Corrupted Ruler"],
+    ["rulers.Theoden", "Theoden: King of the Riddermark"],
+    ["rulers.TheodenWhite", "Theoden: King of the Riddermark (Awakened)"],
+    ["rulers.TheodenBlack", "Theoden: Corrupted Ruler"],
+    ["rulers.Thranduil", "Thranduil: King of the Woodland Realm"],
+    ["rulers.ThranduilWhite", "Thranduil: King of the Woodland Realm (Awakened)"],
+    ["rulers.ThranduilBlack", "Thranduil: Corrupted Ruler"]
+]
