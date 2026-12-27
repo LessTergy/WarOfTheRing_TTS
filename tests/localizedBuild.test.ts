@@ -4,6 +4,7 @@ import fs from "fs-extra";
 import os from "os";
 import path from "path";
 import { compileLocalized } from "../src/compileLocalized";
+import { readProfile, resolveProfile } from "../src/localization";
 
 const { test, mock } = require("node:test");
 
@@ -38,6 +39,16 @@ test("localized builds isolate sources, editions and failed writes", async () =>
         const en = read("en");
         await build("ru");
         const ru = read("ru");
+        for (const [language, data] of [["en", en], ["ru", ru]]) {
+            const profile = await readProfile(language, path.join(mod, "locales"));
+            const result = await resolveProfile(path.join(mod, "src", file), profile);
+            const save = JSON.parse(data);
+            const scripts = [save, ...save.ObjectStates].map((o) => (o.LuaScript || "").replace(/\r\n/g, "\n"));
+            for (const [name, source] of Array.from(result.scripts)) {
+                const expected = source.replace(/\r\n/g, "\n").trim();
+                assert.ok(scripts.some((script) => script.includes(expected)), language + " " + name);
+            }
+        }
         assert.ok(en !== ru);
         assert.ok(read("en") === en);
         await build("en");

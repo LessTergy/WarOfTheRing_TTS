@@ -68,7 +68,10 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
     ]], "Game Panel", "t", panel))()
     configure(fate, lords, warriors, kings, botf, hunt)
     panel.ShowInformationText, panel.SpawnCharactersLords, panel.SpawnFactions = noop, noop, noop
-    panel.SpawnCharactersKings, panel.SpawnTreebeard = noop, noop
+    panel.SpawnTreebeard = noop
+    local spawned = {}
+    panel.GetSettingType = function() return "3D" end
+    panel.SpawnCharacterInternal = function(_, config) spawned[config.Name] = true end
     -- Use each original card's GUID as a stand-in for its distinct table position.
     local gimli = {["78f279"] = "f86853", af7f13 = "de958e"}
     local moved = {}
@@ -82,6 +85,15 @@ local function run(globalScript, panelScript, fate, lords, warriors, kings, botf
             assert((objects[id] ~= nil) == hunt, "Unexpected HftR token state: " .. id)
         end
         panel.SetupExpansionsStep()
+        for _, name in ipairs({"Brand: King of Dale", "Dain: King Under the Mountain"}) do
+            assert((spawned[name] == true) == (kings and not fate), "Unexpected ruler: " .. name)
+        end
+        assert((spawned["Theoden: King of the Riddermark"] == true) == kings)
+        if fate and kings then
+            for _, id in ipairs({"43a6a7", "754777", "a90518", "d1aa1a", "55b8d8", "9bdfb0"}) do
+                assert(not objects[id], "Unexpected ruler card or token: " .. id)
+            end
+        end
         for original, replacement in pairs(gimli) do
             assert(moved[replacement] == (fate and original or nil), "Unexpected Gimli position: " .. replacement)
             if fate then assert(not objects[original], "Original Gimli still present: " .. original) end

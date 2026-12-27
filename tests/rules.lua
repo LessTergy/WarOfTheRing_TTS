@@ -428,5 +428,6 @@ return function(save, language)
     handLimits(scenario, helpers)
     hunt(scenario, helpers)
     dofile("tests/combat.lua")(scenario, helpers)
+    dofile("tests/expansion_setup.lua")(scenario, helpers)
     return failures
 end

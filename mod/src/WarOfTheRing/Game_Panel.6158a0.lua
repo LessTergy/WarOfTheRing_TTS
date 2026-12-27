@@ -1942,10 +1942,10 @@ function Phase2_FellowshipStep()
     if TheBreakingOfTheFellowship then
         Phase2Text =
         "Free Peoples may now:\n\nDeclare the position of the Fellowship.\n\n(The Fellowship is Broken, Gollum is the Guide)."
-    elseif Turn == 1 and LordsOfMiddleEarth and not TheBreakingOfTheFellowship then
-        Phase2Text =
-            Phase2Text ..
-            "\n\nThis turn only (Turn 1), Free Peoples may (if eligible):\n\nDeclare Meriadoc outside the Fellowship (The Shire).\n  Declare Peregrin outside the Fellowship (The Shire).\n  Declare Boromir outside the Fellowship (Minas Tirith).\n  Declare Gimli outside the Fellowship (Erebor).\n  Declare Legolas outside the Fellowship (Woodland Realm)."
+    elseif Turn == 1 and LordsOfMiddleEarth then
+        local gimliStart = TheFateOfErebor and "Iron Hills or Ered Luin" or "Erebor"
+        Phase2Text = Phase2Text ..
+            "\n\nThis turn only (Turn 1), Free Peoples may (if eligible):\n\nDeclare Meriadoc outside the Fellowship (The Shire).\n  Declare Peregrin outside the Fellowship (The Shire).\n  Declare Boromir outside the Fellowship (Minas Tirith).\n  Gimli: Dwarven Lord may start in " .. gimliStart .. ".\n  Declare Legolas outside the Fellowship (Woodland Realm)."
     end
 
     self.createButton(
@@ -4233,7 +4233,7 @@ function SetupKingsExpansion()
 
     ShowInformationText("Setting up\nKings of Middle-Earth\nExpansion Content")
 
-    SpawnCharactersKings()
+    SpawnCharactersKings(TheFateOfErebor)
     Global.call("UpdateIDs")
     local IDs = Global.call("GetIDs")
 

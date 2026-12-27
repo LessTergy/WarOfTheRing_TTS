@@ -34,6 +34,7 @@ return function(globalScript, panelScript, flat, record)
     env.startLuaCoroutine = function(_, name) run(env[name]) end
     env.SettlementsAreFlat = function() return flat end
     env.RemoveObjectFromGame, env.PositionUnit, env.SetTokenRotation = noop, noop, noop
+    env.InitRegions()
     env.SetupTheFateOfErebor()
     env.CorruptHelmsDeep()
 

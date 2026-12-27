@@ -198,7 +198,7 @@
 - Звук переключается на стартовом экране, в [Preferences Panel](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L905) и на Sound Cube. События движения, смены состояния Братства и победы могут вызывать эффекты. У попаданий на боевых панелях есть отдельный прямой вызов звука. Проверьте его при `Off`.
 - Маленькие кнопки `>` на девяти [планшетах резервов](../mod/src/WarOfTheRing/Reserves) проигрывают эффекты. У Рохана две кнопки, у Изенгарда три. Эти кнопки не нанимают войска.
 - В сохранении 11 PDF. Есть правила базы и трёх больших дополнений, материалы BotF, HftR и TFoE, FAQ, Annotated Play Guide, The Esoteric Order of Gamers Guide и памятка `Unit Sorting Hot Keys Guide`. Наличие PDF в файле не гарантирует доступность ссылки.
-- `Components Bag` содержит шаблоны для расстановки, смены моделей и кубиков. Скрипты [армий](../mod/src/includes/ArmySpawnController.ttslua#L1514) и [персонажей](../mod/src/includes/CharacterSpawnController.ttslua#L292) назначают созданным фигурам обработчики движения. `Removed from the Game` используется для выведенных компонентов. Не опустошайте эти мешки при уборке стола.
+- `Components Bag` содержит шаблоны для расстановки, смены моделей и кубиков. Скрипты [армий](../mod/src/includes/ArmySpawnController.ttslua#L1514) и [персонажей](../mod/src/includes/CharacterSpawnController.ttslua#L300) назначают созданным фигурам обработчики движения. `Removed from the Game` используется для выведенных компонентов. Не опустошайте эти мешки при уборке стола.
 
 ### Что переживает загрузку
 

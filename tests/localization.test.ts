@@ -2,6 +2,7 @@ import assert from "assert";
 import { createHash } from "crypto";
 import { readFileSync, readJsonSync } from "fs-extra";
 import { readProfile, resolveProfile } from "../src/localization";
+import { localizePositions } from "../src/localizedPositions";
 
 // Frozen before migration. Preserve every array order, including decks and nested objects.
 const baselines = {
@@ -54,7 +55,7 @@ function mapUrl(assets: Asset[]) {
     return maps[0].url;
 }
 
-async function checkEdition(edition: Edition, file: string) {
+async function checkEdition(edition: Edition, file: string, english?: Save) {
     const byGuid = new Map<string, unknown>();
     const save: Save = JSON.parse(readFileSync(file, "utf8"), (_, item) => {
         if (item?.GUID) byGuid.set(item.GUID, item);
@@ -119,7 +120,14 @@ async function checkEdition(edition: Edition, file: string) {
             .replace(/\n\n(?= +local ereborPosition = ereborStrongholdPosition)/, "\n")
             .trim();
     const scripts = [save, ...save.ObjectStates].map((item) => lua(item.LuaScript || ""));
-    for (const [name, source] of Array.from(result.scripts)) {
+    // Apply today's profile to the EN modules from the same frozen revision as the save.
+    const base = english || save;
+    const baseScripts = [base.LuaScript, base.ObjectStates.find((o) => o.GUID === "6158a0")!.LuaScript];
+    for (const name of Array.from(result.scripts.keys())) {
+        const marker = "----#include !/" + name.replace(/\.ttslua$/, "");
+        const parts = baseScripts.join("\n").split(marker);
+        assert.strictEqual(parts.length, 3, name);
+        const source = localizePositions(name, parts[1], (key) => profile.values.get(key) as number);
         assert.ok(
             scripts.some((script) => script.includes(lua(source))),
             edition + " " + name
@@ -137,14 +145,15 @@ async function checkEdition(edition: Edition, file: string) {
     assert.throws(verify, /Thranduil/);
     panel.LuaScript = script;
     console.info(`${edition}: baseline matches, map and Thranduil substitutions detected`);
+    return save;
 }
 
 const paths = process.argv.slice(2);
 if (paths.length !== 0 && paths.length !== 2) throw new Error("Provide both EN and RU save paths");
 const root = "docs/generated/localization-baseline";
 async function main() {
-    await checkEdition("EN", paths[0] || root + "/EN/WarOfTheRing.json");
-    await checkEdition("RU", paths[1] || root + "/RU/WarOfTheRing.json");
+    const english = await checkEdition("EN", paths[0] || root + "/EN/WarOfTheRing.json");
+    await checkEdition("RU", paths[1] || root + "/RU/WarOfTheRing.json", english);
 }
 
 main().catch((error) => {

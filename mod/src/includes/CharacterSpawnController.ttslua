@@ -184,6 +184,7 @@ local CharactersKingsConfig = {
     FreePeoples = {
         {
             Name = "Brand: King of Dale",
+            ExcludedByTFoE = true,
             Position = {
                 x = 15.93,
                 y = 0.96,
@@ -192,6 +193,7 @@ local CharactersKingsConfig = {
         },
         {
             Name = "Dain: King Under the Mountain",
+            ExcludedByTFoE = true,
             Position = {
                 x = 15.87,
                 y = 0.96,
@@ -264,8 +266,14 @@ function SpawnCharactersLords()
     SpawnCharactersInternal(CharactersLordsConfig)
 end
 
-function SpawnCharactersKings()
-    SpawnCharactersInternal(CharactersKingsConfig)
+function SpawnCharactersKings(fateOfErebor)
+    local rulers = {}
+    for _, ruler in ipairs(CharactersKingsConfig.FreePeoples) do
+        if not (fateOfErebor and ruler.ExcludedByTFoE) then
+            table.insert(rulers, ruler)
+        end
+    end
+    SpawnCharactersInternal({ FreePeoples = rulers, Shadow = CharactersKingsConfig.Shadow })
 end
 
 function SpawnTreebeard()

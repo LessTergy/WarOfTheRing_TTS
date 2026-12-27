@@ -63,6 +63,7 @@ function SetupTheFateOfErebor()
             if dwarvesPoliticalToken ~= nil then
                 printToAll("  Dwarves are Active on the Political Track")
                 SetTokenRotation(dwarvesPoliticalToken, true)
+                PoliticalTrack.Dwarves.Active = true
             end
             coroutine.yield(0)
 
@@ -236,16 +237,8 @@ function SetupTheFateOfErebor()
                 Detected = { X = 0, R = 0, E = 0, L = 0 },
                 Starting = { R = 0, E = 0, L = 0 }
             }
-            Regions["Ered Luin"] = {
-                Nation = "Dwarves",
-                Points = 0,
-                Side = "FreePeoples",
-                Control = "FreePeoples",
-                Settlement = "Town",
-                Type = "Region",
-                Detected = { X = 0, R = 0, E = 0, L = 0 },
-                Starting = { R = 2, E = 0, L = 0 }
-            }
+            -- New Cities may already have upgraded the town while this coroutine yielded.
+            Regions["Ered Luin"].Starting.R = 2
             Regions["Dwarven Reinforcements"] = {
                 Nation = "Dwarves",
                 Points = 0,

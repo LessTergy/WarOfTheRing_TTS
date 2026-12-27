@@ -11,3 +11,7 @@ read_globals = {
     "printToAll", "printToColor", "spawnObject", "startLuaCoroutine"
 }
 globals = { "self" }
+
+-- Each include is checked separately from the TTS script that loads it.
+files["mod/src/WarOfTheRing/Game_Panel.6158a0.lua"].read_globals = { "SpawnCharactersKings" }
+files["mod/src/includes/FateOfEreborExpansionController.ttslua"].globals = { "Regions", "PoliticalTrack" }

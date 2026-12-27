@@ -214,9 +214,9 @@ It is disabled by default.
 
 Run `npm test` for the small fixtures and failure cases. The Windows tests
 create temporary directory links. Run `npm run test:localized-build` for
-profile isolation and failed writes. After compiling both profiles, run
-`npm run test:localization -- dist/en/WarOfTheRing.json dist/ru/WarOfTheRing.json`.
-The no-argument form expects local baseline files outside Git. Run
+profile isolation, current localized Lua modules and failed writes. To verify
+the frozen migration saves, run `npm run test:localization` with the local
+baseline files outside Git or pass the two historical EN and RU paths. Run
 `npm run test:mod` for two full cycles on a temporary copy of each edition.
 Append `-- --lang ru` or `-- --lang en` for one edition.
 This checks the save data, the original source files byte for byte,
