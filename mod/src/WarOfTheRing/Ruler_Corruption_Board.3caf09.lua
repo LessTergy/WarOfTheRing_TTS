@@ -305,8 +305,8 @@ function DrawTileCorruption(Object, PlayerColor)
                     end
                 end
 
-                local HuntTile = HuntPool.takeObject()
-                HuntTile.setRotation({ 0, 180, 0 })
+                -- Start face down so the move never rotates through the numbered face.
+                local HuntTile = HuntPool.takeObject({ rotation = { 0, 180, 180 }, smooth = false })
                 HuntTile.setPositionSmooth({ NextSpot[1], NextSpot[2] + 0.5, NextSpot[3] }, false, true)
                 coroutine.yield(0)
             end

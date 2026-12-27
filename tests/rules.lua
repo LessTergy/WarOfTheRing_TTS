@@ -429,5 +429,6 @@ return function(save, language)
     hunt(scenario, helpers)
     dofile("tests/combat.lua")(scenario, helpers)
     dofile("tests/expansion_setup.lua")(scenario, helpers)
+    dofile("tests/expansion_rewards.lua")(scenario, helpers)
     return failures
 end
