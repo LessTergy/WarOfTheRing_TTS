@@ -11,7 +11,11 @@ return function(scenario, t)
 
     local function apply(game, prefs)
         t.click(prefs, "Apply", "ApplyButton")
-        game.wait(0.3)
+        -- A model change yields per template and the dice pass visits every object.
+        for _ = 1, 60 do
+            if not prefs.getVar("ApplySettingsFlag") then break end
+            game.tick()
+        end
         assert(not prefs.getVar("ApplySettingsFlag"))
     end
 
@@ -30,12 +34,12 @@ return function(scenario, t)
             assert(prefs.getVar("Sound") == sound)
             assert(prefs.getGMNotes():find("Sound:" .. sound .. ";", 1, true))
             assert(#cube.buttons == 0)
-            t.button(panel, "Sound Effects: " .. sound:upper())
+            t.button(panel, t.labels[sound])
         end
         check(false)
-        t.click(panel, "Sound Effects: ON", "ToggleMute")
+        t.click(panel, t.labels.On, "ToggleMute")
         check(true)
-        t.click(panel, "Sound Effects: OFF", "ToggleMute")
+        t.click(panel, t.labels.Off, "ToggleMute")
         check(false)
         prefs.call("SoundEffectsOff")
         t.click(prefs, "Cancel", "CancelButton")
@@ -146,10 +150,18 @@ return function(scenario, t)
         end
     end)
 
-    scenario("Preferences: English captions, layout and button bindings", function(game)
+    scenario("Preferences: localized captions, layout and button bindings", function(game)
         local panel = setup(game)
-        local headings = {"Preferences", "Armies", "Characters", "Factions", "Nazgûl",
+        local headings = t.ru and {"Настройки", "Армии", "Персонажи", "Фракции", "Назгулы",
+            "Роковая гора", "Поселения", "Кубики", "Звук", "Крик назгула", "Предупреждения"}
+            or {"Preferences", "Armies", "Characters", "Factions", "Nazgûl",
             "Mount Doom", "Settlements", "Dice", "Sound effects", "Nazgûl scream", "Rule warnings"}
+        local labels = t.ru and {"3D", "2D", "Круг", "3D", "2D", "Квадрат", "3D", "2D", "Круг",
+            "3D", "2D", "Круг", "Квадрат", "3D", "На карте", "3D", "На карте", "Обычные", "Юбилейные",
+            "Вкл.", "Выкл.", "Всегда", "Один раз", "Никогда", "Вкл.", "Выкл.", "Отмена", "Применить"}
+            or {"3D", "2D", "Round", "3D", "2D", "Square", "3D", "2D", "Round",
+            "3D", "2D", "Round", "Square", "3D", "Flat", "3D", "Flat", "Original", "Anniversary",
+            "On", "Off", "Always", "Once", "Never", "On", "Off", "Cancel", "Apply"}
         local function checkLayout(pending)
             local controls, captions = {}, 0
             for _, button in ipairs(panel.buttons) do
@@ -166,6 +178,7 @@ return function(scenario, t)
                     captions = captions + 1
                     assert(button.height == 0 and button.label == headings[captions], button.label)
                 else
+                    assert(button.label == labels[#controls + 1] and #button.tooltip > 0, button.label)
                     assert(x - w > -0.55 and x + w < 1.70)
                     for _, other in ipairs(controls) do
                         assert(math.abs(x - other.position[1]) >= w + other.width / 1920 + 0.03 or
@@ -189,6 +202,43 @@ return function(scenario, t)
             t.click(panel, "Cancel", "CancelButton")
         end
         checkLayout(false)
+    end)
+
+    scenario("Preferences: cancel, apply twice and reload all rows", function(game)
+        local panel = setup(game)
+        -- Check persistence independently of the models and physics on the live table.
+        game.load("0e5fd1").getObjects = function() return {} end
+        local doom = game.load("03e684")
+        local removed = 0
+        game.load("416864").putObject = function(obj)
+            assert(obj == doom)
+            removed = removed + 1
+        end
+        local function change()
+            for _, handler in ipairs({"ArmiesRound", "CharactersSquare", "FactionsRound", "NazgulSquare",
+                "MtDoomFlat", "Settlements3D", "DiceAnniversary", "SoundEffectsOff", "ScreamNever", "WarningsOff"}) do
+                panel.call(handler)
+            end
+        end
+        local initial = panel.getGMNotes()
+        change()
+        t.click(panel, "Cancel", "CancelButton")
+        assert(panel.getGMNotes() == initial and game.global.getVar("RulesWarnings") and removed == 0)
+        local expected = "Characters:Square;Nazgul:Square;Armies:Marble;Factions:Marble;MtDoom:Flat;"
+            .. "Settlements:3D;Sound:Off;Scream:Never;Warnings:Off;Dice:Anniversary;"
+        for i = 1, 2 do
+            change()
+            apply(game, panel)
+            assert(panel.getGMNotes() == expected and removed == 1, panel.getGMNotes())
+            assert(game.messages[#game.messages] == (t.ru and "Настройки применены." or "Changes to Preferences Completed."))
+        end
+        panel.call("onLoad")
+        assert(panel.getGMNotes() == expected and not game.global.getVar("RulesWarnings"))
+        assert(panel.getVar("Scream") == "Never" and game.global.getVar("Mute"))
+        local settings = panel.getTable("Settings")
+        assert(settings.DiceType == "Anniversary" and settings.MountDoomType == "Flat" and settings.SettlementsType == "3D")
+        assert(settings.CharactersType == "Square" and settings.NazgulType == "Square")
+        assert(settings.ArmiesType == "Marble" and settings.FactionsType == "Marble")
     end)
 
     scenario("Preferences: ignore legacy scale and preserve model settings", function(game)

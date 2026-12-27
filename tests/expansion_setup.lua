@@ -35,10 +35,11 @@ return function(scenario, t)
             local text = panel.buttons[2].label
             if case.location then
                 -- The public reminder must not reveal the secret companion choice.
-                assert(text:find("Gimli: Dwarven Lord", 1, true) and text:find(case.location, 1, true), text)
-                assert(not text:find("Son of Gloin", 1, true))
+                local place = t.ru and (case.location == "Erebor" and "Эребор" or "Железные холмы или Эред Луин") or case.location
+                assert(text:find(t.ru and "Гимли — владыка гномов" or "Gimli: Dwarven Lord", 1, true) and text:find(place, 1, true), text)
+                assert(not text:find(t.ru and "сын Глоина" or "Son of Gloin", 1, true))
             else
-                assert(not text:find("Gimli", 1, true))
+                assert(not text:find(t.ru and "Гимли" or "Gimli", 1, true))
             end
         end)
     end

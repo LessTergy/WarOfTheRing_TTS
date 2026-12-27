@@ -109,10 +109,15 @@ return function(scenario, t)
             game.wait(0.2)
             assert(game.global.getVar("Phase") == 6)
             local label = panel.buttons[1].label
-            assert(label:find("Shadow Victory Points: " .. case[1] .. " of 10", 1, true), label)
-            assert(label:find("Free Peoples Victory Points: " .. case[2] .. " of 4", 1, true), label)
-            assert(count(game, "Military Victory Detected") == (case[3] and 1 or 0))
-            if case[3] then assert(count(game, case[3] .. " Military Victory Detected") == 1) end
+            local shadow = t.ru and "Очки Тени — %d из 10" or "Shadow Victory Points: %d of 10"
+            local free = t.ru and "Очки Свободных народов — %d из 4" or "Free Peoples Victory Points: %d of 4"
+            assert(label:find(shadow:format(case[1]), 1, true), label)
+            assert(label:find(free:format(case[2]), 1, true), label)
+            assert(count(game, t.ru and "Военная победа" or "Military Victory Detected") == (case[3] and 1 or 0))
+            if case[3] then
+                local side = case[3] == "Shadow" and "Тени" or "Свободных народов"
+                assert(count(game, t.ru and "Военная победа " .. side or case[3] .. " Military Victory Detected") == 1)
+            end
             assert(#sounds == (case[4] and 1 or 0) and sounds[1] == case[4])
         end)
     end

@@ -245,9 +245,10 @@ return function(scenario, t)
             game.wait(0.1)
             local moved = case.moved == true
             local expected = moved and "Minimum: 1, Maximum: 1" or "Minimum: 0, Maximum: 1"
+            if t.ru then expected = "Минимум — " .. (moved and 1 or 0) .. ", максимум — 1" end
             local label = panel.buttons[2].label
             assert(label:find(expected, 1, true), label)
-            if moved then assert(label:find("recovered 1 ", 1, true), label) end
+            if moved then assert(label:find(t.ru and "вернули из ячейки Охоты 1 кубик" or "recovered 1 ", 1, true), label) end
             local shadow = game.objects[ids.ShadowActionDice[1]]
             assert((shadow.position == spots.ShadowHuntBoxDice[1]) == moved)
             assert(received == (case.receive == true), "Wrong Narya allocation")

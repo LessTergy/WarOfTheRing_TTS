@@ -4,6 +4,7 @@ import path from "path";
 import { compileSaveFile } from "./index";
 import { Profile, readProfile, resolveProfile } from "./localization";
 import { objectFolder } from "./objectTree";
+import { localizePanel } from "./panelText";
 
 export const defaultManifest = "mod/src/WarOfTheRing.json";
 
@@ -20,11 +21,21 @@ export async function withLocalizedSource<T>(
     use: (file: string, profile: Profile) => Promise<T>
 ) {
     const source = path.dirname(path.resolve(manifest));
-    const profile = await readProfile(language, path.join(source, "..", "locales"));
+    const locales = path.join(source, "..", "locales");
+    const profile = await readProfile(language, locales);
     const temporary = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-locale-"));
     try {
         const root = path.join(temporary, "src");
         await fs.copy(source, root, { dereference: true });
+        const objects = path.join(root, "WarOfTheRing");
+        await localizePanel(path.join(objects, "Game_Panel.6158a0.lua"), locales, language, [
+            "panel",
+            "setup",
+            "turn",
+        ]);
+        await localizePanel(path.join(objects, "Preferences_Panel.c35be9.lua"), locales, language, [
+            "preferences",
+        ]);
         const staged = path.join(root, path.basename(manifest));
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         const data = await fs.readJson(staged);
@@ -56,7 +67,12 @@ export async function withLocalizedSource<T>(
     }
 }
 
-export function compileLocalized(manifest: string, output: string, language: string, reload = false) {
+export function compileLocalized(
+    manifest: string,
+    output: string,
+    language: string,
+    reload = false
+) {
     return withLocalizedSource(manifest, language, (staged, profile) => {
         const target = path.join(path.dirname(output), profile.locale, path.basename(output));
         return compileSaveFile(staged, target, { reload });

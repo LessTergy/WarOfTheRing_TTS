@@ -153,93 +153,93 @@ end
 function UpdatePanel()
     self.clearButtons()
     -- Leave room for the leaf on the left of the title.
-    caption("Preferences", 535, 78, 132, colors.heading)
-    drawRow("Armies", 173, Settings.ArmiesType, {
+    caption(--[[ui:preferences.title]]"Preferences", 535, 78, 132, colors.heading)
+    drawRow(--[[ui:preferences.armies]]"Armies", 173, Settings.ArmiesType, {
         { value = "3D", label = "3D", click_function = "Armies3D", function_owner = self,
-          tooltip = "Use 3D Models for Armies." },
+          tooltip = --[[ui:preferences.armyModels]]"Use 3D Models for Armies." },
         { value = "2D", label = "2D", click_function = "Armies2D", function_owner = self,
-          tooltip = "Use 2D Stand-Up Models for Armies." },
-        { value = "Marble", label = "Round", click_function = "ArmiesRound", function_owner = self,
-          tooltip = "Use Round Marble Models for Armies." },
+          tooltip = --[[ui:preferences.armyStands]]"Use 2D Stand-Up Models for Armies." },
+        { value = "Marble", label = --[[ui:preferences.round]]"Round", click_function = "ArmiesRound", function_owner = self,
+          tooltip = --[[ui:preferences.armyRound]]"Use Round Marble Models for Armies." },
     })
-    drawRow("Characters", 239, Settings.CharactersType, {
+    drawRow(--[[ui:preferences.characters]]"Characters", 239, Settings.CharactersType, {
         { value = "3D", label = "3D", click_function = "Characters3D", function_owner = self,
-          tooltip = "Use 3D Models for Characters." },
+          tooltip = --[[ui:preferences.heroModels]]"Use 3D Models for Characters." },
         { value = "2D", label = "2D", click_function = "Characters2D", function_owner = self,
-          tooltip = "Use 2D Stand-Up Models for Characters." },
-        { value = "Square", label = "Square", click_function = "CharactersSquare", function_owner = self,
-          tooltip = "Use Square Marble Models for Characters." },
+          tooltip = --[[ui:preferences.heroStands]]"Use 2D Stand-Up Models for Characters." },
+        { value = "Square", label = --[[ui:preferences.square]]"Square", click_function = "CharactersSquare", function_owner = self,
+          tooltip = --[[ui:preferences.heroSquare]]"Use Square Marble Models for Characters." },
     })
-    drawRow("Factions", 305, Settings.FactionsType, {
+    drawRow(--[[ui:preferences.factions]]"Factions", 305, Settings.FactionsType, {
         { value = "3D", label = "3D", click_function = "Factions3D", function_owner = self,
-          tooltip = "Use 3D Models for Factions (Warriors of Middle-Earth)." },
+          tooltip = --[[ui:preferences.factionModels]]"Use 3D Models for Factions (Warriors of Middle-Earth)." },
         { value = "2D", label = "2D", click_function = "Factions2D", function_owner = self,
-          tooltip = "Use 2D Stand-Up Models for Factions (Warriors of Middle-Earth)." },
-        { value = "Marble", label = "Round", click_function = "FactionsRound", function_owner = self,
-          tooltip = "Use Round Marble Models for Factions (Warriors of Middle-Earth)." },
+          tooltip = --[[ui:preferences.factionStands]]"Use 2D Stand-Up Models for Factions (Warriors of Middle-Earth)." },
+        { value = "Marble", label = --[[ui:preferences.round]]"Round", click_function = "FactionsRound", function_owner = self,
+          tooltip = --[[ui:preferences.factionRound]]"Use Round Marble Models for Factions (Warriors of Middle-Earth)." },
     })
-    drawRow("Nazgûl", 371, Settings.NazgulType, {
+    drawRow(--[[ui:preferences.nazgul]]"Nazgûl", 371, Settings.NazgulType, {
         { value = "3D", label = "3D", click_function = "Nazgul3D", function_owner = self,
-          tooltip = "Use 3D Models for Nazgul." },
+          tooltip = --[[ui:preferences.nazgulModels]]"Use 3D Models for Nazgul." },
         { value = "2D", label = "2D", click_function = "Nazgul2D", function_owner = self,
-          tooltip = "Use 2D Stand-Up Models for Nazgul." },
-        { value = "Marble", label = "Round", click_function = "NazgulRound", function_owner = self,
-          tooltip = "Use Round Marble Models for Nazgul." },
-        { value = "Square", label = "Square", click_function = "NazgulSquare", function_owner = self,
-          tooltip = "Use Square Marble Models for Nazgul." },
+          tooltip = --[[ui:preferences.nazgulStands]]"Use 2D Stand-Up Models for Nazgul." },
+        { value = "Marble", label = --[[ui:preferences.round]]"Round", click_function = "NazgulRound", function_owner = self,
+          tooltip = --[[ui:preferences.nazgulRound]]"Use Round Marble Models for Nazgul." },
+        { value = "Square", label = --[[ui:preferences.square]]"Square", click_function = "NazgulSquare", function_owner = self,
+          tooltip = --[[ui:preferences.nazgulSquare]]"Use Square Marble Models for Nazgul." },
     })
-    drawRow("Mount Doom", 456, Settings.MountDoomType, {
+    drawRow(--[[ui:preferences.doom]]"Mount Doom", 456, Settings.MountDoomType, {
         { value = "3D", label = "3D", click_function = "MtDoom3D", function_owner = self,
-          tooltip = "Use 3D Mount Doom Track." },
-        { value = "Flat", label = "Flat", click_function = "MtDoomFlat", function_owner = self,
-          tooltip = "Do not use 3D Mount Doom Track." },
+          tooltip = --[[ui:preferences.doomModel]]"Use 3D Mount Doom Track." },
+        { value = "Flat", label = --[[ui:preferences.flat]]"Flat", click_function = "MtDoomFlat", function_owner = self,
+          tooltip = --[[ui:preferences.doomFlat]]"Do not use 3D Mount Doom Track." },
     })
-    drawRow("Settlements", 522, Settings.SettlementsType, {
+    drawRow(--[[ui:preferences.settlements]]"Settlements", 522, Settings.SettlementsType, {
         { value = "3D", label = "3D", click_function = "Settlements3D", function_owner = self,
-          tooltip = "Use 3D Settlements." },
-        { value = "Flat", label = "Flat", click_function = "SettlementsFlat", function_owner = self,
-          tooltip = "Do not use 3D Settlements." },
+          tooltip = --[[ui:preferences.townModels]]"Use 3D Settlements." },
+        { value = "Flat", label = --[[ui:preferences.flat]]"Flat", click_function = "SettlementsFlat", function_owner = self,
+          tooltip = --[[ui:preferences.townFlat]]"Do not use 3D Settlements." },
     })
-    drawRow("Dice", 588, Settings.DiceType, {
-        { value = "Original", label = "Original", click_function = "DiceOriginal", function_owner = self,
-          tooltip = "Original Dice Pack: Play with dice that match the original game." },
-        { value = "Anniversary", label = "Anniversary", click_function = "DiceAnniversary", function_owner = self,
-          tooltip = "Anniversary Dice Pack: Play with dice that match the Anniversary Edition." },
+    drawRow(--[[ui:preferences.dice]]"Dice", 588, Settings.DiceType, {
+        { value = "Original", label = --[[ui:preferences.original]]"Original", click_function = "DiceOriginal", function_owner = self,
+          tooltip = --[[ui:preferences.originalHint]]"Original Dice Pack: Play with dice that match the original game." },
+        { value = "Anniversary", label = --[[ui:preferences.anniversary]]"Anniversary", click_function = "DiceAnniversary", function_owner = self,
+          tooltip = --[[ui:preferences.anniversaryHint]]"Anniversary Dice Pack: Play with dice that match the Anniversary Edition." },
     })
-    drawRow("Sound effects", 673, Sound, {
-        { value = "On", label = "On", click_function = "SoundEffectsOn", function_owner = self,
-          tooltip = "Play Sound Effects." },
-        { value = "Off", label = "Off", click_function = "SoundEffectsOff", function_owner = self,
-          tooltip = "Mute Sound Effects." },
+    drawRow(--[[ui:preferences.sound]]"Sound effects", 673, Sound, {
+        { value = "On", label = --[[ui:preferences.on]]"On", click_function = "SoundEffectsOn", function_owner = self,
+          tooltip = --[[ui:preferences.soundOn]]"Play Sound Effects." },
+        { value = "Off", label = --[[ui:preferences.off]]"Off", click_function = "SoundEffectsOff", function_owner = self,
+          tooltip = --[[ui:preferences.soundOff]]"Mute Sound Effects." },
     })
-    drawRow("Nazgûl scream", 739, ScreamSettingType, {
-        { value = "Always", label = "Always", click_function = "ScreamAlways", function_owner = self,
-          tooltip = "Play the scream on each region change and Hunt tile draw." },
-        { value = "Once", label = "Once", click_function = "ScreamOnce", function_owner = self,
-          tooltip = "Play the scream when a Nazgûl leaves the reserves." },
-        { value = "Never", label = "Never", click_function = "ScreamNever", function_owner = self,
-          tooltip = "Disable automatic Nazgûl screams." },
+    drawRow(--[[ui:preferences.scream]]"Nazgûl scream", 739, ScreamSettingType, {
+        { value = "Always", label = --[[ui:preferences.always]]"Always", click_function = "ScreamAlways", function_owner = self,
+          tooltip = --[[ui:preferences.alwaysHint]]"Play the scream on each region change and Hunt tile draw." },
+        { value = "Once", label = --[[ui:preferences.once]]"Once", click_function = "ScreamOnce", function_owner = self,
+          tooltip = --[[ui:preferences.onceHint]]"Play the scream when a Nazgûl leaves the reserves." },
+        { value = "Never", label = --[[ui:preferences.never]]"Never", click_function = "ScreamNever", function_owner = self,
+          tooltip = --[[ui:preferences.neverHint]]"Disable automatic Nazgûl screams." },
     }, Sound == "Off")
-    drawRow("Rule warnings", 805, WarningsSettingType, {
-        { value = "On", label = "On", click_function = "WarningsOn", function_owner = self,
-          tooltip = "Rule Warnings On: Notifies players when certain rules appear to have been broken." },
-        { value = "Off", label = "Off", click_function = "WarningsOff", function_owner = self,
-          tooltip = "Rule Warnings Off: Will not detect rules violations." },
+    drawRow(--[[ui:preferences.warnings]]"Rule warnings", 805, WarningsSettingType, {
+        { value = "On", label = --[[ui:preferences.on]]"On", click_function = "WarningsOn", function_owner = self,
+          tooltip = --[[ui:preferences.warnOn]]"Rule Warnings On: Notifies players when certain rules appear to have been broken." },
+        { value = "Off", label = --[[ui:preferences.off]]"Off", click_function = "WarningsOff", function_owner = self,
+          tooltip = --[[ui:preferences.warnOff]]"Rule Warnings Off: Will not detect rules violations." },
     })
 
     if ApplySettingsFlag then
         drawButtons(912, {
-            { label = "Cancel", click_function = "CancelButton", function_owner = self,
-              tooltip = "Cancel any changes." },
-            { value = "apply", label = "Apply", click_function = "ApplyButton", function_owner = self,
-              tooltip = "Apply the selected preferences." },
+            { label = --[[ui:preferences.cancel]]"Cancel", click_function = "CancelButton", function_owner = self,
+              tooltip = --[[ui:preferences.cancelHint]]"Cancel any changes." },
+            { value = "apply", label = --[[ui:preferences.apply]]"Apply", click_function = "ApplyButton", function_owner = self,
+              tooltip = --[[ui:preferences.applyHint]]"Apply the selected preferences." },
         }, "apply")
     end
 end
 
 local function showApplying()
     self.clearButtons()
-    caption("Please Wait\nApplying Preferences", 500, 500, 120, colors.text)
+    caption(--[[ui:preferences.wait]]"Please Wait\nApplying Preferences", 500, 500, 120, colors.text)
 end
 
 function NewCharacters3D()
@@ -448,7 +448,7 @@ function ApplyButton()
         coroutine.yield(0)
 
         ApplySettingsFlag = false
-        printToAll("Changes to Preferences Completed.")
+        printToAll(--[[ui:preferences.done]]"Changes to Preferences Completed.")
 
         UpdateSettingsCache()
         UpdatePanel()
@@ -466,7 +466,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
 
     for _, guid in pairs(TemplateGuidList) do
         local Template = getObjectFromGUID(guid)
-        printToAll("Updating " .. Template.getName() .. "")
+        printToAll(--[[text:preferences.updating]]"Updating " .. Template.getName()--[[/text]])
 
         -- go through all objects and look for those to replace
         for _, Obj in pairs(AllObjects) do
@@ -576,7 +576,7 @@ function UpdateArmies(ComponentBag, AllObjects)
         return
     end
 
-    printToAll("Updating Armies")
+    printToAll(--[[ui:preferences.updateArmies]]"Updating Armies")
     ReplaceObjects(ComponentBag, AllObjects, ArmiesSearchConfig, Settings.ArmiesType)
 end
 
@@ -585,7 +585,7 @@ function UpdateCharacters(ComponentBag, AllObjects)
         return
     end
 
-    printToAll("Updating Characters")
+    printToAll(--[[ui:preferences.updateCharacters]]"Updating Characters")
     ReplaceObjects(ComponentBag, AllObjects, CharactersSearchConfig, Settings.CharactersType)
 end
 
@@ -594,7 +594,7 @@ function UpdateFactions(ComponentBag, AllObjects)
         return
     end
 
-    printToAll("Updating Factions")
+    printToAll(--[[ui:preferences.updateFactions]]"Updating Factions")
     ReplaceObjects(ComponentBag, AllObjects, FactionsSearchConfig, Settings.FactionsType)
 end
 
@@ -603,7 +603,7 @@ function UpdateNazgul(ComponentBag, AllObjects)
         return
     end
 
-    printToAll("Updating Nazgul")
+    printToAll(--[[ui:preferences.updateNazgul]]"Updating Nazgul")
     ReplaceObjects(ComponentBag, AllObjects, NazgulSearchConfig, Settings.NazgulType)
 end
 
@@ -612,7 +612,7 @@ function UpdateSettlements(AllObjects)
         return
     end
 
-    printToAll("Updating Settlements")
+    printToAll(--[[ui:preferences.updateSettlements]]"Updating Settlements")
 
     for _, Obj in pairs(AllObjects) do
         local result = TryUpdateSettlementObject(Obj)
@@ -628,7 +628,7 @@ function UpdateDices(AllObjects)
         return
     end
 
-    printToAll("Updating Dices")
+    printToAll(--[[ui:preferences.updateDice]]"Updating Dices")
 
     for _, Obj in pairs(AllObjects) do
         local result = TryUpdateDiceObject(Obj)

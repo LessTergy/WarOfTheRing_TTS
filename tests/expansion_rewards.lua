@@ -10,6 +10,10 @@ local free = {
 
 return function(scenario, t)
     local function prologue(game, award, compact)
+        local names = {
+            SPT1 = "Тень — политика", SPT2 = "Тень — назгулы и приспешники",
+            FPT1 = "Свободные народы — политика", FPT2 = "Свободные народы — карта события",
+        }
         local panel = t.restore(game, "Panel;Round:1;Turn:1;Phase:0;Step:HuntForTheRingMenu;Versus:1v1;HftR;LoME;"
             .. (compact and "Compact;" or ""))
         local tokens = {}
@@ -20,14 +24,15 @@ return function(scenario, t)
         local function select(group, choices, color)
             for _, index in ipairs(choices) do
                 local key, label = group[index][1], group[index][2]
-                t.click(panel, "Excluded: " .. label, "ToggleHftR" .. key, color)
+                t.click(panel, t.ru and "Выкл. " .. names[key] or "Excluded: " .. label, "ToggleHftR" .. key, color)
                 game.wait(0.1)
-                t.button(panel, "Included: " .. label)
+                t.button(panel, t.ru and "Вкл. " .. names[key] or "Included: " .. label)
             end
         end
         select(shadow, award.sa, "Red")
         select(free, award.fp, "Blue")
-        t.button(panel, ("Shadow has %d tokens. Free Peoples has %d tokens."):format(#award.sa, #award.fp))
+        local summary = t.ru and "Жетоны Тени — %d, Свободных народов — %d" or "Shadow has %d tokens. Free Peoples has %d tokens."
+        t.button(panel, summary:format(#award.sa, #award.fp))
         t.click(panel, "Continue", "Continue")
         assert(panel.getVar("NextStep") == "TheFateOfEreborMenu")
         local function check(group, choices, x, z)

@@ -1,9 +1,9 @@
 local zones = { Blue = "63b83a", Red = "822861", Green = "588435", Yellow = "71d77a" }
 local modes = {
-    { "1v1", "2-Player (1 vs 1)", { Blue = 6, Red = 6 } },
-    { "1v1Compact", "2-Player (Compact Mode)", { Blue = 6, Red = 6 } },
-    { "1v2", "3-Player (1 vs 2)", { Blue = 6, Red = 4, Yellow = 4 } },
-    { "2v2", "4-Player (2 vs 2)", { Blue = 4, Red = 4, Green = 4, Yellow = 4 } },
+    { "1v1", { Blue = 6, Red = 6 } },
+    { "1v1Compact", { Blue = 6, Red = 6 } },
+    { "1v2", { Blue = 6, Red = 4, Yellow = 4 } },
+    { "2v2", { Blue = 4, Red = 4, Green = 4, Yellow = 4 } },
 }
 
 local function hand(game, color)
@@ -35,8 +35,8 @@ return function(scenario, t)
         scenario("Hand limits " .. mode[1], function(game, save)
             local panel = game.load(t.panelId)
             panel.call("CreatePlayersMenu")
-            t.click(panel, mode[2], "Choose" .. mode[1])
-            for color, events in pairs(mode[3]) do
+            t.click(panel, t.labels[mode[1]], "Choose" .. mode[1])
+            for color, events in pairs(mode[2]) do
                 local h = hand(game, color)
                 local shadow = color == "Red" or color == "Yellow"
                 local function check(deck, kind, limit)

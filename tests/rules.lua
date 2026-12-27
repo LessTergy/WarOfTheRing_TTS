@@ -130,14 +130,37 @@ local function newTable(save)
     }
 end
 
-local function advance(panel)
+local function advance(panel, previous)
     local thread = coroutine.create(panel.getVar("ProcessNextStep"))
     assert(resume(thread), "ProcessNextStep did not yield")
-    assert(#panel.buttons == 0, "Menu appeared before the first yield")
+    if previous then
+        assert(panel.buttons == previous, "Menu replaced before the first yield")
+    else
+        assert(#panel.buttons == 0, "Menu appeared before the first yield")
+    end
     assert(not resume(thread), "ProcessNextStep did not finish")
 end
 
+local russian
+local captions = {
+    Apply = "Применить", Cancel = "Отмена", Always = "Всегда", Once = "Один раз", Never = "Никогда",
+    ["Phase 2) Fellowship Phase"] = "Фаза 2. Братство",
+    ["Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards."] = "Выполнить фазу 1\nСобрать кубики\nи раздать карты",
+    ["Perform Phase 4:\nRoll Action Dice."] = "Выполнить фазу 4\nБросить кубики",
+    ["Draw\nCharacter\nEvent\nCard"] = "Взять\nкарту\nперсонажа",
+    ["Draw\nStrategy\nEvent\nCard"] = "Взять\nкарту\nстратегии",
+    ["Move Nazgul and Minions (Shadow Token)"] = "Передвинуть назгулов и приспешников",
+    ["Advance a Shadow Nation on the\nPolitical Track (Shadow Token)"] = "Продвинуть народ Тени\nпо политическому треку",
+    ["Basic Scripts:"] = "Базовый режим", ["Gather Action Dice"] = "Собрать кубики",
+    ["Roll Action Dice"] = "Бросить кубики", ["Gathering Action Dice"] = "Сбор кубиков",
+    ["Rolling Action Dice"] = "Бросок кубиков",
+    ["Full Scripted Turns"] = "Полный режим", ["Basic Scripts Only"] = "Базовый режим",
+    ["Continue"] = "Далее", ["Included: New Cities"] = "Вкл. Новые города",
+    ["Gimli: Son of Gloin"] = "Гимли — сын Глоина", ["Gimli: Dwarven Lord*"] = "Гимли — владыка гномов*",
+}
+
 local function button(panel, label)
+    if russian then label = captions[label] or label:gsub("^Start Turn ", "Ход "):gsub("^Round: ", "Раунд ") end
     local match
     for _, entry in ipairs(panel.buttons) do
         if entry.label == label then
@@ -148,19 +171,34 @@ local function button(panel, label)
     return assert(match, "Missing button " .. label)
 end
 
-local function beginMenu(game)
+local function beginMenu(game, labels)
     local panel = game.load(panelId)
     panel.setVar("Phase", 0)
     panel.setVar("Turn", 0)
     panel.setVar("NextStep", "BeginMenu")
     advance(panel)
-    local start = button(panel, "Begin the Journey")
+    local players = panel.getVar("Player")
+    players.Blue.steam_name = nil
+    panel.call("CreateBeginMenu")
+    button(panel, labels.empty)
+    players.Blue.steam_name = 'Игрок "Б" %1'
+    panel.call("CreateBeginMenu")
+    button(panel, labels.blue .. players.Blue.steam_name)
+    local start = button(panel, labels.begin)
+    assert(start.tooltip == labels.hint)
     assert(start.function_owner == panel, "Wrong button owner")
     assert(start.click_function == "ClickBegin", "Unexpected handler " .. tostring(start.click_function))
     assert(game.global.getVar("ClickBegin") == nil, "Panel handler leaked into Global")
     start.function_owner.getVar(start.click_function)(panel, "Blue", false)
     advance(panel)
-    assert(button(panel, "2-Player (1 vs 1)").click_function == "Choose1v1")
+    button(panel, labels.title)
+    local duel = button(panel, labels["1v1"])
+    assert(duel.function_owner == panel and duel.click_function == "Choose1v1")
+    local previous = panel.buttons
+    duel.function_owner.getVar(duel.click_function)()
+    advance(panel, previous)
+    assert(panel.buttons ~= previous)
+    assert(button(panel, labels.next).click_function == "Continue")
 end
 
 local function click(panel, label, handler, color)
@@ -227,6 +265,16 @@ local function fullScripts(game)
     expectSteps(game, "SetupCompleteMenu,StartTurn,Phase1,Phase2")
     assert(game.global.getVar("Phase") == 2)
     button(panel, "Phase 2) Fellowship Phase")
+    for phase = 2, 6 do
+        assert(panel.getVar("Step") == "Phase" .. phase)
+        assert(panel.getDescription():find("Step:Phase" .. phase .. ";Versus:1v1;", 1, true))
+        click(panel, "Continue", "Continue")
+        local expected = phase == 6 and "EndTurn" or "Phase" .. (phase + 1)
+        assert(panel.getVar("NextStep") == expected and panel.getVar("Step") == "")
+        game.wait(0.1)
+    end
+    expectSteps(game, "SetupCompleteMenu,StartTurn,Phase1,Phase2,Phase3,Phase4,Phase5,Phase6,EndTurn,StartTurn")
+    expectTurn(game, panel, 2, 2)
 end
 
 local function endTurn(game)
@@ -341,7 +389,7 @@ local function drawCard(game, save)
         deckid = characterDeck, player = "Red", count = 1, deckname = "Character Event",
     })
     assert(#hand == 1 and hand[1] == cruelWeather)
-    assert(game.messages[1] == "Red player draws 1 Character Event card.")
+    assert(game.messages[1] == (russian and "Игрок (красный) берёт 1 карту персонажа." or "Red player draws 1 Character Event card."))
 end
 
 local function playDie(game)
@@ -403,6 +451,7 @@ local handLimits = dofile("tests/hand_limits.lua")
 local hunt = dofile("tests/hunt.lua")
 
 return function(save, language)
+    russian = language == "ru"
     local failures = 0
     local function scenario(name, run)
         local title = "[" .. language .. "] " .. name
@@ -414,18 +463,73 @@ return function(save, language)
             print("FAIL " .. title .. "\n" .. err)
         end
     end
-    scenario("Begin the Journey", beginMenu)
+    local labels = language == "ru" and {
+        begin = "В путь!", hint = "Начать подготовку к игре с помощью скриптов.",
+        empty = "Свободные народы (игрок 2) — займите синее место", blue = "Свободные народы (игрок 2) — ",
+        title = "Сколько игроков?", next = "Далее (1v1)", On = "Звук вкл.", Off = "Звук выкл.",
+        ["1v1"] = "2 игрока (1 на 1)", ["1v1Compact"] = "2 игрока (компактно)",
+        ["1v2"] = "3 игрока (1 на 2)", ["2v2"] = "4 игрока (2 на 2)",
+    } or {
+        begin = "Begin the Journey", hint = "Start setting up the game with Scripted assistance.",
+        empty = "Free Peoples (Player 2): Choose blue seat", blue = "Free Peoples (Player 2): ",
+        title = "How Many Players?", next = "Continue (1v1)", On = "Sound Effects: ON", Off = "Sound Effects: OFF",
+        ["1v1"] = "2-Player (1 vs 1)", ["1v1Compact"] = "2-Player (Compact Mode)",
+        ["1v2"] = "3-Player (1 vs 2)", ["2v2"] = "4-Player (2 vs 2)",
+    }
+    scenario("Begin the Journey", function(game) beginMenu(game, labels) end)
     scenario("Gather companions together and place the guide last", gatherCompanions)
     scenario("Full Scripts and manual Continue", fullScripts)
     scenario("Restore victory check and end turn once", endTurn)
     scenario("Draw one Shadow character card", drawCard)
+    scenario("Draw announcements: card forms and recipient", function(game)
+        local panel = game.load(panelId)
+        local tint = panel.getVar("Player").Red.color
+        local dealt, message = 0
+        game.objects[characterDeck] = {deal = function(count, player)
+            assert(player == "Red")
+            dealt = dealt + count
+        end}
+        panel.setVar("printToAll", function(text, color)
+            assert(color == tint)
+            message = text
+        end)
+        for _, case in ipairs({{0, "карт"}, {1, "карту"}, {2, "карты"}, {5, "карт"}, {11, "карт"}, {21, "карту"}}) do
+            local count = case[1]
+            dealt, message = 0, nil
+            panel.call("DrawFromDeck", {deckid = characterDeck, player = "Red", count = count, deckname = "Strategy Event"})
+            local expected = russian and ("Игрок (красный) берёт " .. count .. " " .. case[2] .. " стратегии.")
+                or ("Red player draws " .. count .. " Strategy Event " .. (count == 1 and "card." or "cards."))
+            assert(dealt == count and message == expected, message)
+        end
+    end)
     scenario("Report the Eye once", playDie)
     scenario("Basic Scripts Only opens BasicMenu", basicScripts)
     scenario("Basic round controls stop at one", basicRound)
     scenario("Gather returns to BasicMenu", function(game, data) basicDice(game, data, true) end)
+    scenario("Missing base dice: report both indices and finish gathering", function(game, data)
+        loadDice(game, data)
+        game.physics.cast = function() return {} end
+        local panel = basicPanel(game)
+        local ids = game.global.call("GetIDs")
+        for _, id in ipairs({ids.FreePeoplesActionDice[2], ids.ShadowActionDice[4]}) do
+            assert(game.objects[id])
+            game.objects[id] = nil
+        end
+        local warnings = {}
+        panel.setVar("print", function(message) table.insert(warnings, message) end)
+        click(panel, "Gather Action Dice", "BasicGatherActionDice")
+        game.wait(3)
+        expectBasicMenu(panel, 2)
+        assert(#warnings == 2, table.concat(warnings, " "))
+        assert(warnings[1]:find(russian and "Свободных народов №2" or "Free Peoples Action Dice #2", 1, true))
+        assert(warnings[2]:find(russian and "Тени №4" or "Shadow Action Dice #4", 1, true))
+    end)
     scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
     local helpers = { newTable = newTable, panelId = panelId, find = find, button = button, click = click, restore = restore,
         loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag }
+    helpers.labels = labels
+    helpers.ru = russian
+    dofile("tests/panel_setup.lua")(scenario, helpers)
     botf(scenario, helpers)
     handLimits(scenario, helpers)
     hunt(scenario, helpers)

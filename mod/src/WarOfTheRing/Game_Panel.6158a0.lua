@@ -308,7 +308,7 @@ end
 local function askForMode()
     -- Keep NextStep and the original description intact. Setup would delete hands.
     self.clearButtons()
-    self.createButton(CreateTextData("Select the original player mode to resume", 90, -1))
+    self.createButton(CreateTextData(--[[ui:setup.resume]]"Select the original player mode to resume", 90, -1))
     local duel = CreateButton(VersusType.OneVersusOne, 100, 1600, 200, -0.4)
     local three = CreateButton(VersusType.OneVersusTwo, 100, 1600, 200, 0.1)
     local four = CreateButton(VersusType.TwoVersusTwo, 100, 1600, 200, 0.6)
@@ -355,7 +355,7 @@ function onLoad()
 
     -- update compactmode data
     if CompactMode and NextStep ~= StepType.PlayersMenu then
-        print("Compact Mode: ON")
+        print(--[[ui:setup.compactOn]]"Compact Mode: ON")
         local GlobalSpots = Global.getTable("Spots")
         GlobalSpots.CompanionCards.Separated = GlobalSpots.Compact.CompanionCards.Separated
         GlobalSpots.CompanionCards.Searched = GlobalSpots.Compact.CompanionCards.Searched
@@ -472,7 +472,7 @@ function ProcessNextStep()
         CreateBasicMenu()
     elseif Step == StepType.KillGamePanel then
         Global.setVar("Scripting", false)
-        printToAll("The Game Panel is deleted.  Scripting is disabled.")
+        printToAll(--[[ui:panel.disabled]]"The Game Panel is deleted.  Scripting is disabled.")
         self.destruct()
     end
 
@@ -520,7 +520,7 @@ function CreateToggleButtons(buttons)
 end
 
 function UnitsSetupStep()
-    ShowInformationText("Units Setup:\nPlease Wait\nSpawn Armies and Characters")
+    ShowInformationText(--[[ui:setup.units]]"Units Setup:\nPlease Wait\nSpawn Armies and Characters")
 
     SpawnCharactersBase()
     SpawnArmies()
@@ -533,17 +533,17 @@ end
 function CreateSetupCompleteMenu()
     self.clearButtons()
 
-    local scriptingLevelText = CreateTextData("Choose Scripting Level:", 100, -1.3)
+    local scriptingLevelText = CreateTextData(--[[ui:setup.scripts]]"Choose Scripting Level:", 100, -1.3)
     self.createButton(scriptingLevelText)
 
-    local fullScriptsButtonData = CreateButton("Full Scripted Turns", 150, 1500, 350, -0.5)
+    local fullScriptsButtonData = CreateButton(--[[ui:setup.full]]"Full Scripted Turns", 150, 1500, 350, -0.5)
     fullScriptsButtonData.click_function = "FullScripts"
-    fullScriptsButtonData.tooltip = "Click to play game with full scripting assistance."
+    fullScriptsButtonData.tooltip = --[[ui:setup.fullHint]]"Click to play game with full scripting assistance."
     self.createButton(fullScriptsButtonData)
 
-    local basicScriptsButtonData = CreateButton("Basic Scripts Only", 150, 1500, 350, 0.5)
+    local basicScriptsButtonData = CreateButton(--[[ui:setup.basic]]"Basic Scripts Only", 150, 1500, 350, 0.5)
     basicScriptsButtonData.click_function = "BasicScripts"
-    basicScriptsButtonData.tooltip = "Click to play game with minimal scripting assistance."
+    basicScriptsButtonData.tooltip = --[[ui:setup.basicHint]]"Click to play game with minimal scripting assistance."
     self.createButton(basicScriptsButtonData)
 
     function FullScripts()
@@ -573,7 +573,7 @@ function CreateSetupCompleteMenu()
     end
 
     coroutine.yield(0)
-    broadcastToAll("Setup Complete!")
+    broadcastToAll(--[[ui:setup.ready]]"Setup Complete!")
 
     Turn = 0
 
@@ -611,6 +611,15 @@ function UpdateFlags()
     Global.setVar("CompactMode", CompactMode)
 end
 
+local seatCaptions = {
+    Blue = --[[ui:turn.blue]]"Blue", Green = --[[ui:turn.green]]"Green",
+    Red = --[[ui:turn.red]]"Red", Yellow = --[[ui:turn.yellow]]"Yellow"
+}
+
+local function seatCaption(color)
+    return seatCaptions[color] or color
+end
+
 function StartTurnStep()
     local IDs = Global.call("GetIDs")
 
@@ -628,9 +637,9 @@ function StartTurnStep()
     savePanelState()
 
     self.clearButtons()
-    local startTurnButtonData = CreateButton("Start Turn " .. Turn, 250, 1600, 400, 0)
+    local startTurnButtonData = CreateButton(--[[text:turn.start]]"Start Turn " .. Turn--[[/text]], 250, 1600, 400, 0)
     startTurnButtonData.click_function = "StartTurn"
-    startTurnButtonData.tooltip = "Click to Start Turn " .. Turn
+    startTurnButtonData.tooltip = --[[text:turn.startHint]]"Click to Start Turn " .. Turn--[[/text]]
     self.createButton(startTurnButtonData)
 
     FellowshipTrack = math.floor((getObjectFromGUID("6b62ef").getPosition().x - 5.0) / 1.58)
@@ -663,28 +672,28 @@ function StartTurnStep()
 
     local statInformationText = CreateTextData("", 75, -0.9)
     statInformationText.label =
-        "Fellowship Track: " .. FellowshipTrack ..
+        --[[text:turn.stats]]"Fellowship Track: " .. FellowshipTrack ..
         "\nCorruption Track: " .. CorruptionTrack ..
         "\n\nShadow Victory Points: " .. ShadowVP .. " of 10" ..
-        "\nFree Peoples Victory Points: " .. FreePeoplesVP .. " of 4"
+        "\nFree Peoples Victory Points: " .. FreePeoplesVP .. " of 4"--[[/text]]
     statInformationText.font_color = { 0.9, 0.9, 0.9 }
 
     self.createButton(statInformationText)
 
     function StartTurn()
-        printToAll("Turn " .. Turn .. " has started.")
+        printToAll(--[[text:turn.started]]"Turn " .. Turn .. " has started."--[[/text]])
         local fp, shadow = leadingPlayers()
         if VersusMode == VersusType.TwoVersusTwo then
             local spot = fp == "Blue" and Spots.LeadingPlayerGondor or Spots.LeadingPlayerRohan
-            local name = fp == "Blue" and "Gondor" or "Rohan"
+            local name = fp == "Blue" and --[[ui:turn.gondor]]"Gondor" or --[[ui:turn.rohan]]"Rohan"
             getObjectFromGUID(IDs.FreePeoplesLeaderToken).setPositionSmooth(spot, false, false)
-            printToAll(name .. " Player (" .. fp .. ") has the Free Peoples Leading Player Token.", Player[fp].color)
+            printToAll(--[[text:turn.leaderFree]]name .. " Player (" .. seatCaption(fp) .. ") has the Free Peoples Leading Player Token."--[[/text]], Player[fp].color)
         end
         if VersusMode ~= VersusType.OneVersusOne then
             local spot = shadow == "Red" and Spots.LeadingPlayerWitchKing or Spots.LeadingPlayerSaruman
-            local name = shadow == "Red" and "The Witch-king" or "Saruman"
+            local name = shadow == "Red" and --[[ui:turn.witchKing]]"The Witch-king" or --[[ui:turn.saruman]]"Saruman"
             getObjectFromGUID(IDs.ShadowLeaderToken).setPositionSmooth(spot, false, false)
-            printToAll(name .. " Player (" .. shadow .. ") has the Shadow Leading Player Token.", Player[shadow].color)
+            printToAll(--[[text:turn.leaderShadow]]name .. " Player (" .. seatCaption(shadow) .. ") has the Shadow Leading Player Token."--[[/text]], Player[shadow].color)
         end
 
         --look for missing decks
@@ -779,7 +788,7 @@ function Phase1_Step()
 
     Phase = 1
     Global.setVar("Phase", Phase)
-    printToAll("Phase 1) Recover Action Dice and Draw Event Cards.")
+    printToAll(--[[ui:turn.phaseOneChat]]"Phase 1) Recover Action Dice and Draw Event Cards.")
 
     --display info on panel
     self.clearButtons()
@@ -787,7 +796,7 @@ function Phase1_Step()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 1) Recover Action Dice\nand Draw Event Cards",
+            label = --[[ui:turn.phaseOne]]"Phase 1) Recover Action Dice\nand Draw Event Cards",
             position = { 0, 0.1, -1.3 },
             width = 0,
             height = 0,
@@ -799,26 +808,26 @@ function Phase1_Step()
         {
             click_function = "PerformPhase1",
             function_owner = self,
-            label = "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.",
+            label = --[[ui:turn.performOne]]"Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 400,
             color = Colors.White,
             font_size = 100,
-            tooltip = "Have the script perform all Phase 1 steps for you."
+            tooltip = --[[ui:turn.performOneHint]]"Have the script perform all Phase 1 steps for you."
         }
     )
     self.createButton(
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1 },
             width = 1600,
             height = 200,
             color = { 1, 1, 1.2 },
             font_size = 100,
-            tooltip = "Click Continue after all Phase 1 steps are completed."
+            tooltip = --[[ui:turn.finishOne]]"Click Continue after all Phase 1 steps are completed."
         }
     )
 
@@ -900,7 +909,7 @@ function Phase1_BotF_FP_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.freeDraw]]"Free Peoples Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -912,7 +921,7 @@ function Phase1_BotF_FP_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.freeWait]]"Free Peoples Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -925,39 +934,39 @@ function Phase1_BotF_FP_DrawMenu()
         {
             click_function = "DrawC1S3",
             function_owner = self,
-            label = "Draw: 1 Character + 3 Strategy",
+            label = --[[ui:turn.draw13]]"Draw: 1 Character + 3 Strategy",
             position = { 0, 0.1, -0.6 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 3 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw13Hint]]"Draw 1 Character Event Card and 3 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC2S2",
             function_owner = self,
-            label = "Draw: 2 Character + 2 Strategy",
+            label = --[[ui:turn.draw22]]"Draw: 2 Character + 2 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 2 Character Event Cards and 2 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw22Hint]]"Draw 2 Character Event Cards and 2 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC3S1",
             function_owner = self,
-            label = "Draw: 3 Character + 1 Strategy",
+            label = --[[ui:turn.draw31]]"Draw: 3 Character + 1 Strategy",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 3 Character Event Cards and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw31Hint]]"Draw 3 Character Event Cards and 1 Strategy Event Card."
         }
     )
     self.createButton(
@@ -965,7 +974,7 @@ function Phase1_BotF_FP_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples player draws four Event Cards.\nAll cards must be drawn before looking at them.\nAt least 1 card from each deck must be drawn.",
+            --[[ui:turn.freeSolo]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples player draws four Event Cards.\nAll cards must be drawn before looking at them.\nAt least 1 card from each deck must be drawn.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1002,7 +1011,7 @@ function Phase1_BotF_SH_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.shadowDraw]]"Shadow Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1014,7 +1023,7 @@ function Phase1_BotF_SH_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.shadowWait]]"Shadow Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, 0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1027,65 +1036,65 @@ function Phase1_BotF_SH_DrawMenu()
         {
             click_function = "DrawC1S5",
             function_owner = self,
-            label = "Draw: 1 Character + 5 Strategy",
+            label = --[[ui:turn.draw15]]"Draw: 1 Character + 5 Strategy",
             position = { 0, 0.1, -0.6 },
             width = 1600,
             height = 150,
             color = { 1, 0.5, 0.5 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 5 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw15Hint]]"Draw 1 Character Event Card and 5 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC2S4",
             function_owner = self,
-            label = "Draw: 2 Character + 4 Strategy",
+            label = --[[ui:turn.draw24]]"Draw: 2 Character + 4 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 1, 0.5, 0.5 },
             font_size = 75,
-            tooltip = "Draw 2 Character Event Cards and 4 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw24Hint]]"Draw 2 Character Event Cards and 4 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC3S3",
             function_owner = self,
-            label = "Draw: 3 Character + 3 Strategy",
+            label = --[[ui:turn.draw33]]"Draw: 3 Character + 3 Strategy",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 150,
             color = { 1, 0.5, 0.5 },
             font_size = 75,
-            tooltip = "Draw 3 Character Event Cards and 3 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw33Hint]]"Draw 3 Character Event Cards and 3 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC4S2",
             function_owner = self,
-            label = "Draw: 4 Character + 2 Strategy",
+            label = --[[ui:turn.draw42]]"Draw: 4 Character + 2 Strategy",
             position = { 0, 0.1, 0.3 },
             width = 1600,
             height = 150,
             color = { 1, 0.5, 0.5 },
             font_size = 75,
-            tooltip = "Draw 4 Character Event Cards and 2 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw42Hint]]"Draw 4 Character Event Cards and 2 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC5S1",
             function_owner = self,
-            label = "Draw: 5 Character + 1 Strategy",
+            label = --[[ui:turn.draw51]]"Draw: 5 Character + 1 Strategy",
             position = { 0, 0.1, 0.6 },
             width = 1600,
             height = 150,
             color = { 1, 0.5, 0.5 },
             font_size = 75,
-            tooltip = "Draw 5 Character Event Cards and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw51Hint]]"Draw 5 Character Event Cards and 1 Strategy Event Card."
         }
     )
     self.createButton(
@@ -1093,7 +1102,7 @@ function Phase1_BotF_SH_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow player draws six Event Cards.\nAll cards must be drawn before looking at them.\nAt least 1 card from each deck must be drawn.",
+            --[[ui:turn.shadowSolo]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow player draws six Event Cards.\nAll cards must be drawn before looking at them.\nAt least 1 card from each deck must be drawn.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1134,7 +1143,7 @@ function Phase1_BotF_GondorPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples: Gondor (Blue) Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.blueDraw]]"Free Peoples: Gondor (Blue) Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1146,7 +1155,7 @@ function Phase1_BotF_GondorPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples\nGondor (Blue) Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.blueWait]]"Free Peoples\nGondor (Blue) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1159,39 +1168,39 @@ function Phase1_BotF_GondorPlayer_DrawMenu()
         {
             click_function = "DrawC2S0",
             function_owner = self,
-            label = "Draw: 2 Character",
+            label = --[[ui:turn.draw20]]"Draw: 2 Character",
             position = { 0, 0.1, -0.6 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 2 Character Event Cards and 0 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw20Hint]]"Draw 2 Character Event Cards and 0 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC1S1",
             function_owner = self,
-            label = "Draw: 1 Character + 1 Strategy",
+            label = --[[ui:turn.draw11]]"Draw: 1 Character + 1 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw11Hint]]"Draw 1 Character Event Card and 1 Strategy Event Card."
         }
     )
     self.createButton(
         {
             click_function = "DrawC0S2",
             function_owner = self,
-            label = "Draw: 2 Strategy",
+            label = --[[ui:turn.draw02]]"Draw: 2 Strategy",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 2 Strategy Event Cards and 0 Character Event Cards."
+            tooltip = --[[ui:turn.draw02Hint]]"Draw 2 Strategy Event Cards and 0 Character Event Cards."
         }
     )
     self.createButton(
@@ -1199,7 +1208,7 @@ function Phase1_BotF_GondorPlayer_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples players draw two Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 4 total from each deck.",
+            --[[ui:turn.freePair]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples players draw two Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 4 total from each deck.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1231,7 +1240,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples: Rohan (Green) Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.greenDraw]]"Free Peoples: Rohan (Green) Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1243,7 +1252,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples\nRohan (Green) Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.greenWait]]"Free Peoples\nRohan (Green) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1257,13 +1266,13 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
             {
                 click_function = "DrawC2S0",
                 function_owner = self,
-                label = "Draw: 2 Character",
+                label = --[[ui:turn.draw20]]"Draw: 2 Character",
                 position = { 0, 0.1, -0.6 },
                 width = 1600,
                 height = 150,
                 color = { 0.7, 0.7, 1 },
                 font_size = 75,
-                tooltip = "Draw 2 Character Event Card and 0 Strategy Event Cards."
+                tooltip = --[[ui:turn.draw20HintRohan]]"Draw 2 Character Event Card and 0 Strategy Event Cards."
             }
         )
     end
@@ -1272,13 +1281,13 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
         {
             click_function = "DrawC1S1",
             function_owner = self,
-            label = "Draw: 1 Character + 1 Strategy",
+            label = --[[ui:turn.draw11]]"Draw: 1 Character + 1 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw11Hint]]"Draw 1 Character Event Card and 1 Strategy Event Card."
         }
     )
     if pendingBotFCharacters and pendingBotFCharacters > 0 then
@@ -1286,13 +1295,13 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
             {
                 click_function = "DrawC0S2",
                 function_owner = self,
-                label = "Draw: 2 Strategy",
+                label = --[[ui:turn.draw02]]"Draw: 2 Strategy",
                 position = { 0, 0.1, 0 },
                 width = 1600,
                 height = 150,
                 color = { 0.7, 0.7, 1 },
                 font_size = 75,
-                tooltip = "Draw 2 Strategy Event Cards and 0 Character Event Cards."
+                tooltip = --[[ui:turn.draw02Hint]]"Draw 2 Strategy Event Cards and 0 Character Event Cards."
             }
         )
     end
@@ -1302,7 +1311,7 @@ function Phase1_BotF_RohanPlayer_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples players draw two Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 4 total from each deck.",
+            --[[ui:turn.freePair]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Free Peoples players draw two Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 4 total from each deck.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1334,7 +1343,7 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow: The Witch-King (Red) Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.redDraw]]"Shadow: The Witch-King (Red) Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1346,7 +1355,7 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow\nThe Witch-King (Red) Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.redWait]]"Shadow\nThe Witch-King (Red) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1359,52 +1368,52 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "DrawC3S0",
             function_owner = self,
-            label = "Draw: 3 Character",
+            label = --[[ui:turn.draw30]]"Draw: 3 Character",
             position = { 0, 0.1, -0.6 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 3 Character Event Cards and 0 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw30Hint]]"Draw 3 Character Event Cards and 0 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC2S1",
             function_owner = self,
-            label = "Draw: 2 Character + 1 Strategy",
+            label = --[[ui:turn.draw21]]"Draw: 2 Character + 1 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 2 Character Event Cards and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw21Hint]]"Draw 2 Character Event Cards and 1 Strategy Event Card."
         }
     )
     self.createButton(
         {
             click_function = "DrawC1S2",
             function_owner = self,
-            label = "Draw: 1 Character + 2 Strategy",
+            label = --[[ui:turn.draw12]]"Draw: 1 Character + 2 Strategy",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 2 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw12Hint]]"Draw 1 Character Event Card and 2 Strategy Event Cards."
         }
     )
     self.createButton(
         {
             click_function = "DrawC0S3",
             function_owner = self,
-            label = "Draw: 3 Strategy",
+            label = --[[ui:turn.draw03]]"Draw: 3 Strategy",
             position = { 0, 0.1, 0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 3 Strategy Event Cards and 0 Character Event Cards."
+            tooltip = --[[ui:turn.draw03Hint]]"Draw 3 Strategy Event Cards and 0 Character Event Cards."
         }
     )
     self.createButton(
@@ -1412,7 +1421,7 @@ function Phase1_BotF_TheWitchKingPlayer_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow players draw three Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 6 total from each deck.",
+            --[[ui:turn.shadowPair]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow players draw three Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 6 total from each deck.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1447,7 +1456,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow: Saruman (Yellow) Player\nDraw Starting Event Cards:",
+            label = --[[ui:turn.yellowDraw]]"Shadow: Saruman (Yellow) Player\nDraw Starting Event Cards:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1459,7 +1468,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow\nSaruman (Yellow) Player\nis choosing which\nEvent Cards to Draw",
+            label = --[[ui:turn.yellowWait]]"Shadow\nSaruman (Yellow) Player\nis choosing which\nEvent Cards to Draw",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1473,13 +1482,13 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
             {
                 click_function = "DrawC3S0",
                 function_owner = self,
-                label = "Draw: 3 Character",
+                label = --[[ui:turn.draw30]]"Draw: 3 Character",
                 position = { 0, 0.1, -0.6 },
                 width = 1600,
                 height = 150,
                 color = { 0.7, 0.7, 1 },
                 font_size = 75,
-                tooltip = "Draw 3 Character Event Cards and 0 Strategy Event Cards."
+                tooltip = --[[ui:turn.draw30Hint]]"Draw 3 Character Event Cards and 0 Strategy Event Cards."
             }
         )
     end
@@ -1488,26 +1497,26 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
         {
             click_function = "DrawC2S1",
             function_owner = self,
-            label = "Draw: 2 Character + 1 Strategy",
+            label = --[[ui:turn.draw21]]"Draw: 2 Character + 1 Strategy",
             position = { 0, 0.1, -0.3 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 2 Character Event Cards and 1 Strategy Event Card."
+            tooltip = --[[ui:turn.draw21Hint]]"Draw 2 Character Event Cards and 1 Strategy Event Card."
         }
     )
     self.createButton(
         {
             click_function = "DrawC1S2",
             function_owner = self,
-            label = "Draw: 1 Character + 2 Strategy",
+            label = --[[ui:turn.draw12]]"Draw: 1 Character + 2 Strategy",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 150,
             color = { 0.7, 0.7, 1 },
             font_size = 75,
-            tooltip = "Draw 1 Character Event Card and 2 Strategy Event Cards."
+            tooltip = --[[ui:turn.draw12Hint]]"Draw 1 Character Event Card and 2 Strategy Event Cards."
         }
     )
     if pendingBotFCharacters and pendingBotFCharacters > 0 then
@@ -1515,13 +1524,13 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
             {
                 click_function = "DrawC0S3",
                 function_owner = self,
-                label = "Draw: 3 Strategy",
+                label = --[[ui:turn.draw03]]"Draw: 3 Strategy",
                 position = { 0, 0.1, 0.3 },
                 width = 1600,
                 height = 150,
                 color = { 0.7, 0.7, 1 },
                 font_size = 75,
-                tooltip = "Draw 3 Strategy Event Cards and 0 Character Event Cards."
+                tooltip = --[[ui:turn.draw03Hint]]"Draw 3 Strategy Event Cards and 0 Character Event Cards."
             }
         )
     end
@@ -1531,7 +1540,7 @@ function Phase1_BotF_SarumanPlayer_DrawMenu()
             click_function = "Nothing",
             function_owner = self,
             label =
-            "The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow players draw three Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 6 total from each deck.",
+            --[[ui:turn.shadowPair]]"The Breaking of the Fellowship (Turn 1 Only)\nThe Shadow players draw three Event Cards each.\nAll cards must be drawn before looking at them.\nAt least 1 card out of the 6 total from each deck.",
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -1566,7 +1575,7 @@ function Phase1_GondorPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples: Gondor (Blue) Player\nChoose which type of Event Card to draw:",
+            label = --[[ui:turn.gondorDraw]]"Free Peoples: Gondor (Blue) Player\nChoose which type of Event Card to draw:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1578,7 +1587,7 @@ function Phase1_GondorPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "The Free Peoples\nGondor (Blue) Player\nis deciding which type\nof event card to draw",
+            label = --[[ui:turn.gondorWait]]"The Free Peoples\nGondor (Blue) Player\nis deciding which type\nof event card to draw",
             position = { 0, -0.1, 0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1591,7 +1600,7 @@ function Phase1_GondorPlayer_DrawMenu()
         {
             click_function = "DrawCharacter",
             function_owner = self,
-            label = "Draw\nCharacter\nEvent\nCard",
+            label = --[[ui:turn.character]]"Draw\nCharacter\nEvent\nCard",
             position = { -0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1605,7 +1614,7 @@ function Phase1_GondorPlayer_DrawMenu()
         {
             click_function = "DrawStrategy",
             function_owner = self,
-            label = "Draw\nStrategy\nEvent\nCard",
+            label = --[[ui:turn.strategy]]"Draw\nStrategy\nEvent\nCard",
             position = { 0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1655,7 +1664,7 @@ function Phase1_RohanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples: Rohan (Green) Player\nChoose which type of Event Card to draw:",
+            label = --[[ui:turn.rohanDraw]]"Free Peoples: Rohan (Green) Player\nChoose which type of Event Card to draw:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1667,7 +1676,7 @@ function Phase1_RohanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "The Free Peoples\nRohan (Green) Player\nis deciding which type\nof event card to draw",
+            label = --[[ui:turn.rohanWait]]"The Free Peoples\nRohan (Green) Player\nis deciding which type\nof event card to draw",
             position = { 0, -0.1, 0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1680,7 +1689,7 @@ function Phase1_RohanPlayer_DrawMenu()
         {
             click_function = "DrawCharacter",
             function_owner = self,
-            label = "Draw\nCharacter\nEvent\nCard",
+            label = --[[ui:turn.character]]"Draw\nCharacter\nEvent\nCard",
             position = { -0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1694,7 +1703,7 @@ function Phase1_RohanPlayer_DrawMenu()
         {
             click_function = "DrawStrategy",
             function_owner = self,
-            label = "Draw\nStrategy\nEvent\nCard",
+            label = --[[ui:turn.strategy]]"Draw\nStrategy\nEvent\nCard",
             position = { 0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1744,7 +1753,7 @@ function Phase1_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow: The Witch-king (Red) Player\nChoose which type of Event Card to draw:",
+            label = --[[ui:turn.witchDraw]]"Shadow: The Witch-king (Red) Player\nChoose which type of Event Card to draw:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1756,7 +1765,7 @@ function Phase1_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow\nThe Witch-king (Red) Player\nis deciding which type\nof event card to draw",
+            label = --[[ui:turn.witchWait]]"Shadow\nThe Witch-king (Red) Player\nis deciding which type\nof event card to draw",
             position = { 0, -0.1, 0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1769,7 +1778,7 @@ function Phase1_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "DrawCharacter",
             function_owner = self,
-            label = "Draw\nCharacter\nEvent\nCard",
+            label = --[[ui:turn.character]]"Draw\nCharacter\nEvent\nCard",
             position = { -0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1783,7 +1792,7 @@ function Phase1_TheWitchKingPlayer_DrawMenu()
         {
             click_function = "DrawStrategy",
             function_owner = self,
-            label = "Draw\nStrategy\nEvent\nCard",
+            label = --[[ui:turn.strategy]]"Draw\nStrategy\nEvent\nCard",
             position = { 0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1833,7 +1842,7 @@ function Phase1_SarumanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow: Saruman (Yellow) Player\nChoose which type of Event Card to draw:",
+            label = --[[ui:turn.wizardDraw]]"Shadow: Saruman (Yellow) Player\nChoose which type of Event Card to draw:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -1845,7 +1854,7 @@ function Phase1_SarumanPlayer_DrawMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow\nSaruman (Yellow) Player\nis deciding which type\nof event card to draw",
+            label = --[[ui:turn.wizardWait]]"Shadow\nSaruman (Yellow) Player\nis deciding which type\nof event card to draw",
             position = { 0, -0.1, 0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -1858,7 +1867,7 @@ function Phase1_SarumanPlayer_DrawMenu()
         {
             click_function = "DrawCharacter",
             function_owner = self,
-            label = "Draw\nCharacter\nEvent\nCard",
+            label = --[[ui:turn.character]]"Draw\nCharacter\nEvent\nCard",
             position = { -0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1872,7 +1881,7 @@ function Phase1_SarumanPlayer_DrawMenu()
         {
             click_function = "DrawStrategy",
             function_owner = self,
-            label = "Draw\nStrategy\nEvent\nCard",
+            label = --[[ui:turn.strategy]]"Draw\nStrategy\nEvent\nCard",
             position = { 0.75, 0.1, 0 },
             rotation = { 0, 0, 0 },
             width = 500,
@@ -1918,7 +1927,7 @@ function Phase2_FellowshipStep()
     Phase = 2
     Global.setVar("Phase", Phase)
     Global.call("RefreshHandLimits")
-    printToAll("Phase 2) Fellowship Phase.")
+    printToAll(--[[ui:turn.phaseTwoChat]]"Phase 2) Fellowship Phase.")
     Global.call("FellowshipMenu")
 
     MoveGamePanel("All")
@@ -1929,7 +1938,7 @@ function Phase2_FellowshipStep()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 2) Fellowship Phase",
+            label = --[[ui:turn.phaseTwo]]"Phase 2) Fellowship Phase",
             position = { 0, 0.1, -1.4 },
             width = 0,
             height = 0,
@@ -1938,14 +1947,14 @@ function Phase2_FellowshipStep()
         }
     )
     local Phase2Text =
-    "Free Peoples may now:\n\nDeclare the position of the Fellowship.\nChange the Guide of the Fellowship."
+    --[[ui:turn.fellowship]]"Free Peoples may now:\n\nDeclare the position of the Fellowship.\nChange the Guide of the Fellowship."
     if TheBreakingOfTheFellowship then
         Phase2Text =
-        "Free Peoples may now:\n\nDeclare the position of the Fellowship.\n\n(The Fellowship is Broken, Gollum is the Guide)."
+        --[[ui:turn.broken]]"Free Peoples may now:\n\nDeclare the position of the Fellowship.\n\n(The Fellowship is Broken, Gollum is the Guide)."
     elseif Turn == 1 and LordsOfMiddleEarth then
-        local gimliStart = TheFateOfErebor and "Iron Hills or Ered Luin" or "Erebor"
+        local gimliStart = TheFateOfErebor and --[[ui:turn.hills]]"Iron Hills or Ered Luin" or --[[ui:turn.erebor]]"Erebor"
         Phase2Text = Phase2Text ..
-            "\n\nThis turn only (Turn 1), Free Peoples may (if eligible):\n\nDeclare Meriadoc outside the Fellowship (The Shire).\n  Declare Peregrin outside the Fellowship (The Shire).\n  Declare Boromir outside the Fellowship (Minas Tirith).\n  Gimli: Dwarven Lord may start in " .. gimliStart .. ".\n  Declare Legolas outside the Fellowship (Woodland Realm)."
+            --[[text:turn.council]]"\n\nThis turn only (Turn 1), Free Peoples may (if eligible):\n\nDeclare Meriadoc outside the Fellowship (The Shire).\n  Declare Peregrin outside the Fellowship (The Shire).\n  Declare Boromir outside the Fellowship (Minas Tirith).\n  Gimli: Dwarven Lord may start in " .. gimliStart .. ".\n  Declare Legolas outside the Fellowship (Woodland Realm)."--[[/text]]
     end
 
     self.createButton(
@@ -1964,13 +1973,13 @@ function Phase2_FellowshipStep()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1600,
             height = 200,
             color = { 1, 1, 1.2 },
             font_size = 100,
-            tooltip = "Click Continue when Phase 2 steps are complete."
+            tooltip = --[[ui:turn.finishTwo]]"Click Continue when Phase 2 steps are complete."
         }
     )
     function Continue()
@@ -1978,11 +1987,11 @@ function Phase2_FellowshipStep()
         --Turn 1 with LoME?
         if Turn == 1 and LordsOfMiddleEarth then
             if getObjectFromGUID(IDs.LoME.ShadowToken1) == nil or getObjectFromGUID(IDs.LoME.ShadowToken2) == nil then
-                printToAll("UHOH! Couldn't find the Shadow Tokens!\nNo Shadow Tokens could be assigned.")
+                printToAll(--[[ui:turn.missingTokens]]"UHOH! Couldn't find the Shadow Tokens!\nNo Shadow Tokens could be assigned.")
                 Step = StepType.Empty
             elseif TheBreakingOfTheFellowship then
                 printToAll(
-                    "Shadow Tokens from Lords of Middle-Earth are not used in the Breaking of the Fellowship scenario."
+                    --[[ui:turn.skipTokens]]"Shadow Tokens from Lords of Middle-Earth are not used in the Breaking of the Fellowship scenario."
                 )
                 Step = StepType.Empty
             else --look for seperated companions
@@ -2013,17 +2022,17 @@ function Phase2_FellowshipStep()
                     FellowshipCount = FellowshipCount - 1
                 end
 
-                printToAll(TokenCount .. " Companions were found outside the Fellowship Box.")
+                printToAll(--[[text:turn.outside]]TokenCount .. " Companions were found outside the Fellowship Box."--[[/text]])
                 if TokenCount == 0 then
                     printToAll(
-                        "The Shadow receive no Shadow Tokens. (There were no Companions declared outside the Fellowship)."
+                        --[[ui:turn.noTokens]]"The Shadow receive no Shadow Tokens. (There were no Companions declared outside the Fellowship)."
                     )
                     getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.LoME.ShadowToken1))
                     getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.LoME.ShadowToken2))
                     Step = StepType.Empty
                 elseif TokenCount == 1 then
                     printToAll(
-                        "The Shadow chooses 1 Shadow Token. (There was 1 Companion declared outside the Fellowship)."
+                        --[[ui:turn.oneToken]]"The Shadow chooses 1 Shadow Token. (There was 1 Companion declared outside the Fellowship)."
                     )
                     MoveGamePanel("Shadow")
                     self.clearButtons()
@@ -2031,7 +2040,7 @@ function Phase2_FellowshipStep()
                         {
                             click_function = "Nothing",
                             function_owner = self,
-                            label = "Shadow Player: Choose 1 Shadow Token:",
+                            label = --[[ui:turn.chooseToken]]"Shadow Player: Choose 1 Shadow Token:",
                             position = { 0, 0.1, -1.3 },
                             width = 0,
                             height = 0,
@@ -2043,7 +2052,7 @@ function Phase2_FellowshipStep()
                         {
                             click_function = "Nothing",
                             function_owner = self,
-                            label = "Shadow is choosing\na Shadow Token",
+                            label = --[[ui:turn.tokenWait]]"Shadow is choosing\na Shadow Token",
                             position = { 0, -0.1, 0 },
                             rotation = { 180, 180, 0 },
                             width = 0,
@@ -2056,21 +2065,21 @@ function Phase2_FellowshipStep()
                         {
                             click_function = "ChooseShadowToken1",
                             function_owner = self,
-                            label = "Move Nazgul and Minions (Shadow Token)",
+                            label = --[[ui:turn.move]]"Move Nazgul and Minions (Shadow Token)",
                             position = { 0, 0.1, -0.3 },
                             width = 1500,
                             height = 250,
                             font_size = 75,
                             color = { 1, 0, 0 },
                             font_color = Colors.ButtonSelected,
-                            tooltip = "Choose the Shadow Token that can Move Nazgul and Minions."
+                            tooltip = --[[ui:turn.moveHint]]"Choose the Shadow Token that can Move Nazgul and Minions."
                         }
                     )
                     self.createButton(
                         {
                             click_function = "ChooseShadowToken2",
                             function_owner = self,
-                            label = "Advance a Shadow Nation on the\nPolitical Track (Shadow Token)",
+                            label = --[[ui:turn.politics]]"Advance a Shadow Nation on the\nPolitical Track (Shadow Token)",
                             position = { 0, 0.1, 0.3 },
                             width = 1500,
                             height = 250,
@@ -2078,7 +2087,7 @@ function Phase2_FellowshipStep()
                             color = { 1, 0, 0 },
                             font_color = Colors.ButtonSelected,
                             tooltip =
-                            "Choose the Shadow Token that can Advance a Shadow Nation on the\nPolitical Track."
+                            --[[ui:turn.politicsHint]]"Choose the Shadow Token that can Advance a Shadow Nation on the\nPolitical Track."
                         }
                     )
                     function ChooseShadowToken1()
@@ -2098,7 +2107,7 @@ function Phase2_FellowshipStep()
                     end
                 else --shadow gets both tokens
                     printToAll(
-                        "The Shadow receive both Shadow Tokens. (There were 2 or more Companions declared outside the Fellowship)."
+                        --[[ui:turn.bothTokens]]"The Shadow receive both Shadow Tokens. (There were 2 or more Companions declared outside the Fellowship)."
                     )
                     getObjectFromGUID(IDs.LoME.ShadowToken1).setPositionSmooth({ 12.5, 1.02, -29 }, false, true)
                     getObjectFromGUID(IDs.LoME.ShadowToken2).setPositionSmooth({ 12.5, 1.02, -31 }, false, true)
@@ -2111,12 +2120,23 @@ function Phase2_FellowshipStep()
     end
 end
 
+-- The last two digits distinguish 11–14 from 1–4, including counts above 100.
+local function countedText(count, one, few, many)
+    if count == 1 then return one end
+    if --[[locale]]"en" == "en" then return many end
+    local last, pair = count % 10, count % 100
+    if pair >= 11 and pair <= 14 then return many end
+    if last == 1 then return one end
+    if last >= 2 and last <= 4 then return few end
+    return many
+end
+
 function Phase3_HuntAllocationStep()
     local IDs = Global.call("GetIDs")
     Phase = 3
 
     Global.setVar("Phase", Phase)
-    printToAll("Phase 3) Hunt Allocation.")
+    printToAll(--[[ui:turn.phaseThree]]"Phase 3) Hunt Allocation.")
 
     MoveGamePanel("All")
 
@@ -2126,7 +2146,7 @@ function Phase3_HuntAllocationStep()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 3) Hunt Allocation.",
+            label = --[[ui:turn.phaseThree]]"Phase 3) Hunt Allocation.",
             position = { 0, 0.1, -1.4 },
             width = 0,
             height = 0,
@@ -2140,20 +2160,21 @@ function Phase3_HuntAllocationStep()
     local MaximumAllocation = math.max(1, FellowshipCount)
 
     local Phase3Text =
-        "The Shadow may allocate Action Dice to the Hunt Box.\n(Minimum: " ..
-        MinimumAllocation .. ", Maximum: " .. MaximumAllocation .. ")\n"
+        --[[text:turn.allocate]]"The Shadow may allocate Action Dice to the Hunt Box.\n(Minimum: " ..
+        MinimumAllocation .. ", Maximum: " .. MaximumAllocation .. ")\n"--[[/text]]
     if mustAllocate then
-        Phase3Text = Phase3Text .. "The Free Peoples recovered " .. recoveredMovementDice ..
-            (recoveredMovementDice == 1 and " movement die" or " movement dice") .. " from the Hunt Box.\n"
-        Phase3Text = Phase3Text .. "The Shadow must allocate at least one die.\n"
+        local movementDice = countedText(recoveredMovementDice, --[[ui:turn.oneDie]]"movement die",
+            --[[ui:turn.fewDice]]"movement dice", --[[ui:turn.manyDice]]"movement dice")
+        Phase3Text = Phase3Text .. --[[text:turn.recovered]]"The Free Peoples recovered " .. recoveredMovementDice .. " " .. movementDice .. " from the Hunt Box.\n"--[[/text]]
+        Phase3Text = Phase3Text .. --[[ui:turn.mustAllocate]]"The Shadow must allocate at least one die.\n"
     end
 
-    Phase3Text = Phase3Text .. "\nThere are " .. FellowshipCount .. " Companions in the Fellowship.\n"
+    Phase3Text = Phase3Text .. --[[text:turn.companions]]"\nThere are " .. FellowshipCount .. " Companions in the Fellowship.\n"--[[/text]]
     if FellowshipCount < 1 then
-        Phase3Text = Phase3Text .. "The Shadow can always place at least 1 die in the Hunt Box."
+        Phase3Text = Phase3Text .. --[[ui:turn.empty]]"The Shadow can always place at least 1 die in the Hunt Box."
     else
         Phase3Text =
-            Phase3Text .. "The Shadow cannot allocate more than " .. FellowshipCount .. " in the Hunt Box."
+            Phase3Text .. --[[text:turn.limit]]"The Shadow cannot allocate more than " .. FellowshipCount .. " in the Hunt Box."--[[/text]]
     end
 
     self.createButton(
@@ -2172,13 +2193,13 @@ function Phase3_HuntAllocationStep()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1600,
             height = 200,
             color = { 1, 1, 1.2 },
             font_size = 100,
-            tooltip = "Click Continue when Phase 3 steps are complete."
+            tooltip = --[[ui:turn.finishThree]]"Click Continue when Phase 3 steps are complete."
         }
     )
     HuntBoxShadowDiceArray = {}
@@ -2203,7 +2224,7 @@ end
 function Phase4_ActionRollStep()
     Phase = 4
     Global.setVar("Phase", Phase)
-    printToAll("Phase 4) Action Roll.")
+    printToAll(--[[ui:turn.phaseFour]]"Phase 4) Action Roll.")
     MoveGamePanel("All")
     --display info on panel
     self.clearButtons()
@@ -2211,7 +2232,7 @@ function Phase4_ActionRollStep()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 4) Action Roll.",
+            label = --[[ui:turn.phaseFour]]"Phase 4) Action Roll.",
             position = { 0, 0.1, -1.4 },
             width = 0,
             height = 0,
@@ -2223,20 +2244,20 @@ function Phase4_ActionRollStep()
         {
             click_function = "PerformPhase4",
             function_owner = self,
-            label = "Perform Phase 4:\nRoll Action Dice.",
+            label = --[[ui:turn.performFour]]"Perform Phase 4:\nRoll Action Dice.",
             position = { 0, 0.1, 0 },
             width = 1600,
             height = 400,
             color = Colors.White,
             font_size = 100,
-            tooltip = "Click to roll all Action Dice in the Dice Boxes."
+            tooltip = --[[ui:turn.performFourHint]]"Click to roll all Action Dice in the Dice Boxes."
         }
     )
     self.createButton(
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1600,
             height = 200,
@@ -2266,7 +2287,7 @@ end
 function Phase5_ActionResolutionStep()
     Phase = 5
     Global.setVar("Phase", Phase)
-    printToAll("Phase 5) Action Resolution.")
+    printToAll(--[[ui:turn.phaseFive]]"Phase 5) Action Resolution.")
     MoveGamePanel("All")
     --display info on panel
     self.clearButtons()
@@ -2274,7 +2295,7 @@ function Phase5_ActionResolutionStep()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 5) Action Resolution.",
+            label = --[[ui:turn.phaseFive]]"Phase 5) Action Resolution.",
             position = { 0, 0.1, 0 },
             width = 0,
             height = 0,
@@ -2286,7 +2307,7 @@ function Phase5_ActionResolutionStep()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1600,
             height = 200,
@@ -2303,7 +2324,7 @@ end
 function Phase6_VictoryCheckStep()
     Phase = 6
     Global.setVar("Phase", Phase)
-    printToAll("Phase 6) Victory Check.")
+    printToAll(--[[ui:turn.phaseSix]]"Phase 6) Victory Check.")
     MoveGamePanel("All")
     --display info on panel
     self.clearButtons()
@@ -2339,12 +2360,12 @@ function Phase6_VictoryCheckStep()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Phase 6) Victory Check.\n\nFellowship Track: " ..
+            label = --[[text:turn.victory]]"Phase 6) Victory Check.\n\nFellowship Track: " ..
                 FellowshipTrack ..
                 " of 12\nCorruption Track: " ..
                 CorruptionTrack ..
                 " of 12\n\nShadow Victory Points: " ..
-                ShadowVP .. " of 10\nFree Peoples Victory Points: " .. FreePeoplesVP .. " of 4",
+                ShadowVP .. " of 10\nFree Peoples Victory Points: " .. FreePeoplesVP .. " of 4"--[[/text]],
             position = { 0, 0.1, 0 },
             width = 0,
             height = 0,
@@ -2356,7 +2377,7 @@ function Phase6_VictoryCheckStep()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1600,
             height = 200,
@@ -2373,10 +2394,10 @@ function Phase6_VictoryCheckStep()
     local bearers = bearerId and getObjectFromGUID(bearerId)
     if CorruptionTrack == 12 or (bearers and bearers.getGMNotes():find("Region:Crack of Doom;", 1, true)) then return end
     if ShadowVP >= 10 then
-        broadcastToAll("Shadow Military Victory Detected!", { 1, 1, 0 })
+        broadcastToAll(--[[ui:turn.shadowVictory]]"Shadow Military Victory Detected!", { 1, 1, 0 })
         Global.call("PlaySound", { ID = 5 })
     elseif FreePeoplesVP >= 4 then
-        broadcastToAll("Free Peoples Military Victory Detected!", { 1, 1, 0 })
+        broadcastToAll(--[[ui:turn.freeVictory]]"Free Peoples Military Victory Detected!", { 1, 1, 0 })
         Global.call("PlaySound", { ID = 3 })
     end
 end
@@ -2387,7 +2408,7 @@ function CreateBasicMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Basic Scripts:",
+            label = --[[ui:turn.basic]]"Basic Scripts:",
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -2399,26 +2420,26 @@ function CreateBasicMenu()
         {
             click_function = "BasicGatherActionDice",
             function_owner = self,
-            label = "Gather Action Dice",
+            label = --[[ui:turn.gather]]"Gather Action Dice",
             position = { 0, 0.1, -0.9 },
             width = 1600,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Gather Action Dice for all players and increment the round count by 1."
+            tooltip = --[[ui:turn.gatherHint]]"Gather Action Dice for all players and increment the round count by 1."
         }
     )
     self.createButton(
         {
             click_function = "BasicRollActionDice",
             function_owner = self,
-            label = "Roll Action Dice",
+            label = --[[ui:turn.roll]]"Roll Action Dice",
             position = { 0, 0.1, -0.6 },
             width = 1600,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Roll Action Dice."
+            tooltip = --[[ui:turn.rollHint]]"Roll Action Dice."
         }
     )
     if CompactMode then
@@ -2426,7 +2447,7 @@ function CreateBasicMenu()
             {
                 click_function = "BasicGatherActionDice",
                 function_owner = self,
-                label = "Gather Action Dice",
+                label = --[[ui:turn.gather]]"Gather Action Dice",
                 position = { 5.45, 54.5, 1.72 },
                 rotation = { 90, 270, 0 },
                 scale = { 2, 0.5, 0.5 },
@@ -2434,14 +2455,14 @@ function CreateBasicMenu()
                 height = 100,
                 color = Colors.White,
                 font_size = 100,
-                tooltip = "Gather Action Dice for all players and increment the round count by 1."
+                tooltip = --[[ui:turn.gatherHint]]"Gather Action Dice for all players and increment the round count by 1."
             }
         )
         self.createButton(
             {
                 click_function = "BasicRollActionDice",
                 function_owner = self,
-                label = "Roll Action Dice",
+                label = --[[ui:turn.roll]]"Roll Action Dice",
                 position = { 5.65, 54.5, 1.72 },
                 rotation = { 90, 270, 0 },
                 scale = { 2, 0.5, 0.5 },
@@ -2449,7 +2470,7 @@ function CreateBasicMenu()
                 height = 100,
                 color = Colors.White,
                 font_size = 100,
-                tooltip = "Roll Action Dice for all players."
+                tooltip = --[[ui:turn.rollAll]]"Roll Action Dice for all players."
             }
         )
     end
@@ -2458,7 +2479,7 @@ function CreateBasicMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Round: " .. Round,
+            label = --[[text:turn.round]]"Round: " .. Round--[[/text]],
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -2478,7 +2499,7 @@ function CreateBasicMenu()
             font_size = 100,
             font_color = { 0, 0, 0 },
             tooltip =
-            "Increment round count by 1.\n(Clicking Gather Action Dice automatically increments the round count)."
+            --[[ui:turn.increase]]"Increment round count by 1.\n(Clicking Gather Action Dice automatically increments the round count)."
         }
     )
     self.createButton(
@@ -2492,7 +2513,7 @@ function CreateBasicMenu()
             height = 100,
             font_size = 100,
             font_color = { 0, 0, 0 },
-            tooltip = "Decrement round count by 1."
+            tooltip = --[[ui:turn.decrease]]"Decrement round count by 1."
         }
     )
     function BasicGatherActionDice()
@@ -2501,7 +2522,7 @@ function CreateBasicMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Gathering Action Dice",
+                label = --[[ui:turn.gathering]]"Gathering Action Dice",
                 position = { 0, 0.1, -0.5 },
                 width = 0,
                 height = 0,
@@ -2526,7 +2547,7 @@ function CreateBasicMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Rolling Action Dice",
+                label = --[[ui:turn.rolling]]"Rolling Action Dice",
                 position = { 0, 0.1, -0.5 },
                 width = 0,
                 height = 0,
@@ -2570,7 +2591,7 @@ function CreateBeginMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Blue Seat\nFree Peoples Player 1 (Gondor)",
+            label = --[[ui:panel.seatBlue]]"Blue Seat\nFree Peoples Player 1 (Gondor)",
             position = { -7.6, 79, 1.7 },
             rotation = { 90, 90, 0 },
             scale = { 4, 1, 1 },
@@ -2584,7 +2605,7 @@ function CreateBeginMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Red Seat\nShadow Player 1 (Witch-King)",
+            label = --[[ui:panel.seatRed]]"Red Seat\nShadow Player 1 (Witch-King)",
             position = { 7.6, 28, 1.7 },
             rotation = { 90, 270, 0 },
             scale = { 4, 1, 1 },
@@ -2598,7 +2619,7 @@ function CreateBeginMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Yellow Seat\nShadow Player 2 (Saruman)",
+            label = --[[ui:panel.seatYellow]]"Yellow Seat\nShadow Player 2 (Saruman)",
             position = { 7.6, 79, 1.7 },
             rotation = { 90, 270, 0 },
             scale = { 4, 1, 1 },
@@ -2612,7 +2633,7 @@ function CreateBeginMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Green Seat\nFree Peoples Player 2 (Rohan)",
+            label = --[[ui:panel.seatGreen]]"Green Seat\nFree Peoples Player 2 (Rohan)",
             position = { -7.6, 28, 1.7 },
             rotation = { 90, 90, 0 },
             scale = { 4, 1, 1 },
@@ -2626,7 +2647,7 @@ function CreateBeginMenu()
     local playerRed_buttonData = {
         click_function = "Nothing",
         function_owner = self,
-        label = "Shadow (Player 1): ",
+        label = --[[ui:panel.red]]"Shadow (Player 1): ",
         position = { 0, 0.1, -0.6 },
         width = 0,
         height = 0,
@@ -2637,7 +2658,7 @@ function CreateBeginMenu()
     if Player.Red.steam_name ~= nil then
         playerRed_buttonData.label = playerRed_buttonData.label .. Player.Red.steam_name
     else
-        playerRed_buttonData.label = playerRed_buttonData.label .. "Choose red seat"
+        playerRed_buttonData.label = playerRed_buttonData.label .. --[[ui:panel.redEmpty]]"Choose red seat"
     end
 
     if Player.Blue.steam_name ~= nil then
@@ -2645,7 +2666,7 @@ function CreateBeginMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Free Peoples (Player 2): " .. Player.Blue.steam_name,
+                label = --[[ui:panel.blue]]"Free Peoples (Player 2): " .. Player.Blue.steam_name,
                 position = { 0, 0.1, 0 },
                 width = 0,
                 height = 0,
@@ -2658,7 +2679,7 @@ function CreateBeginMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Free Peoples (Player 2): Choose blue seat",
+                label = --[[ui:panel.blueEmpty]]"Free Peoples (Player 2): Choose blue seat",
                 position = { 0, 0.1, 0 },
                 width = 0,
                 height = 0,
@@ -2673,7 +2694,7 @@ function CreateBeginMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Shadow (Player 3): " .. Player.Yellow.steam_name,
+                label = --[[ui:panel.yellow]]"Shadow (Player 3): " .. Player.Yellow.steam_name,
                 position = { 0, 0.1, -0.4 },
                 width = 0,
                 height = 0,
@@ -2688,7 +2709,7 @@ function CreateBeginMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Free Peoples (Player 4): " .. Player.Green.steam_name,
+                label = --[[ui:panel.green]]"Free Peoples (Player 4): " .. Player.Green.steam_name,
                 position = { 0, 0.1, 0.2 },
                 width = 0,
                 height = 0,
@@ -2702,13 +2723,13 @@ function CreateBeginMenu()
         {
             click_function = "ClickBegin",
             function_owner = self,
-            label = "Begin the Journey",
+            label = --[[ui:panel.begin]]"Begin the Journey",
             position = { 0, 0.1, 0.75 },
             width = 1500,
             height = 300,
             font_size = 175,
             color = Colors.White,
-            tooltip = "Start setting up the game with Scripted assistance."
+            tooltip = --[[ui:panel.beginHint]]"Start setting up the game with Scripted assistance."
         }
     )
 
@@ -2716,13 +2737,13 @@ function CreateBeginMenu()
         {
             click_function = "ClickNoScripting",
             function_owner = self,
-            label = "No Scripting Please",
+            label = --[[ui:panel.manual]]"No Scripting Please",
             position = { -0.8, 0.1, 1.4 },
             width = 600,
             height = 100,
             font_size = 50,
             color = Colors.White,
-            tooltip = "Turn off scripting."
+            tooltip = --[[ui:panel.manualHint]]"Turn off scripting."
         }
     )
 
@@ -2731,13 +2752,13 @@ function CreateBeginMenu()
             {
                 click_function = "ToggleMute",
                 function_owner = self,
-                label = "Sound Effects: OFF",
+                label = --[[ui:panel.soundOff]]"Sound Effects: OFF",
                 position = { 0.8, 0.1, 1.4 },
                 width = 600,
                 height = 100,
                 font_size = 50,
                 color = Colors.White,
-                tooltip = "Click to toggle Sound Effects ON."
+                tooltip = --[[ui:panel.enableSound]]"Click to toggle Sound Effects ON."
             }
         )
     else
@@ -2745,13 +2766,13 @@ function CreateBeginMenu()
             {
                 click_function = "ToggleMute",
                 function_owner = self,
-                label = "Sound Effects: ON",
+                label = --[[ui:panel.soundOn]]"Sound Effects: ON",
                 position = { 0.8, 0.1, 1.4 },
                 width = 600,
                 height = 100,
                 font_size = 50,
                 color = Colors.ButtonSelected,
-                tooltip = "Click to toggle Sound Effects OFF."
+                tooltip = --[[ui:panel.disableSound]]"Click to toggle Sound Effects OFF."
             }
         )
     end
@@ -2778,31 +2799,31 @@ end
 function CreatePlayersMenu()
     self.clearButtons()
 
-    local title = CreateTextData("How Many Players?", 150, -1.2)
+    local title = CreateTextData(--[[ui:panel.count]]"How Many Players?", 150, -1.2)
     self.createButton(title)
 
-    local button_1vs1 = CreateButton("2-Player (1 vs 1)", 75, 1600, 150, -0.6)
+    local button_1vs1 = CreateButton(--[[ui:panel.duel]]"2-Player (1 vs 1)", 75, 1600, 150, -0.6)
     button_1vs1.click_function = "Choose1v1"
-    button_1vs1.tooltip = "Player 1 (Blue): The Free Peoples\n    vs.\nPlayer 2 (Red): The Shadow"
+    button_1vs1.tooltip = --[[ui:panel.duelHint]]"Player 1 (Blue): The Free Peoples\n    vs.\nPlayer 2 (Red): The Shadow"
 
-    local button_1vs2 = CreateButton("3-Player (1 vs 2)", 75, 1600, 150, -0.3)
+    local button_1vs2 = CreateButton(--[[ui:panel.three]]"3-Player (1 vs 2)", 75, 1600, 150, -0.3)
     button_1vs2.click_function = "Choose1v2"
     button_1vs2.tooltip =
-        "Player 1 (Blue): The Free Peoples\n  " ..
+        --[[ui:panel.threeHint]]"Player 1 (Blue): The Free Peoples\n  " ..
         "  vs.\nPlayer 2 (Red): The Witch-king (the Sauron Nation)\n" ..
         "Player 3 (Yellow): Saruman & Allies (Isengard and Southron & Easterling Nations)"
 
-    local button_2vs2 = CreateButton("4-Player (2 vs 2)", 75, 1600, 150, 0)
+    local button_2vs2 = CreateButton(--[[ui:panel.four]]"4-Player (2 vs 2)", 75, 1600, 150, 0)
     button_2vs2.click_function = "Choose2v2"
     button_2vs2.tooltip =
-        "Player 1 (Blue): Gondor (Gondor,Elves)\n" ..
+        --[[ui:panel.fourHint]]"Player 1 (Blue): Gondor (Gondor,Elves)\n" ..
         "Player 2 (Green): Rohan (Rohan,North,Dwarves)\n  " ..
         "  vs.\nPlayer 3 (Red): The Witch-king (Sauron)\n" ..
         "Player 4 (Yellow): Saruman & Allies (Isengard,Southrons & Easterlings)"
 
-    local button_1vs1_compact = CreateButton("2-Player (Compact Mode)", 75, 1600, 150, 0.5)
+    local button_1vs1_compact = CreateButton(--[[ui:panel.compact]]"2-Player (Compact Mode)", 75, 1600, 150, 0.5)
     button_1vs1_compact.click_function = "Choose1v1Compact"
-    button_1vs1_compact.tooltip = "Player 1 (Blue): The Free Peoples\n  " ..
+    button_1vs1_compact.tooltip = --[[ui:panel.compactHint]]"Player 1 (Blue): The Free Peoples\n  " ..
         "  vs.\nPlayer 2 (Red): The Shadow\n" ..
         "\nCompact Mode: Rearrange the layout the way Mr. Thorpe prefers\n" ..
         "(Players sit next to each other)."
@@ -2828,7 +2849,7 @@ function CreatePlayersMenu()
 
     CreateToggleButtons(buttons)
 
-    local continueButton = CreateButton("Continue (" .. VersusMode .. ")", 100, 1600, 200, 1)
+    local continueButton = CreateButton(--[[ui:panel.continue]]"Continue (" .. VersusMode .. ")", 100, 1600, 200, 1)
     continueButton.click_function = "Continue"
     self.createButton(continueButton)
 
@@ -2916,7 +2937,7 @@ function CreateExpansionMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Expansion Content?",
+            label = --[[ui:setup.expansions]]"Expansion Content?",
             position = { 0, 0.1, -1.3 },
             width = 0,
             height = 0,
@@ -2930,13 +2951,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleLoME",
                 function_owner = self,
-                label = "Included: Lords of Middle-Earth",
+                label = --[[ui:setup.LoMEOn]]"Included: Lords of Middle-Earth",
                 position = { 0, 0.1, -0.9 },
                 width = 1800,
                 height = 150,
                 color = Colors.ButtonSelected,
                 font_size = 80,
-                tooltip = "Click to exclude."
+                tooltip = --[[ui:setup.disable]]"Click to exclude."
             }
         )
     else
@@ -2944,13 +2965,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleLoME",
                 function_owner = self,
-                label = "Excluded: Lords of Middle-Earth",
+                label = --[[ui:setup.LoMEOff]]"Excluded: Lords of Middle-Earth",
                 position = { 0, 0.1, -0.9 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 80,
-                tooltip = "Click to include."
+                tooltip = --[[ui:setup.enable]]"Click to include."
             }
         )
     end
@@ -2960,13 +2981,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleWoME",
                 function_owner = self,
-                label = "Included: Warriors of Middle-Earth",
+                label = --[[ui:setup.WoMEOn]]"Included: Warriors of Middle-Earth",
                 position = { 0, 0.1, -0.6 },
                 width = 1800,
                 height = 150,
                 color = Colors.ButtonSelected,
                 font_size = 80,
-                tooltip = "Click to exclude."
+                tooltip = --[[ui:setup.disable]]"Click to exclude."
             }
         )
     else
@@ -2974,13 +2995,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleWoME",
                 function_owner = self,
-                label = "Excluded: Warriors of Middle-Earth",
+                label = --[[ui:setup.WoMEOff]]"Excluded: Warriors of Middle-Earth",
                 position = { 0, 0.1, -0.6 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 80,
-                tooltip = "Click to include."
+                tooltip = --[[ui:setup.enable]]"Click to include."
             }
         )
     end
@@ -2990,13 +3011,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleKoME",
                 function_owner = self,
-                label = "Included: Kings of Middle-Earth",
+                label = --[[ui:setup.KoMEOn]]"Included: Kings of Middle-Earth",
                 position = { 0, 0.1, -0.3 },
                 width = 1800,
                 height = 150,
                 color = Colors.ButtonSelected,
                 font_size = 80,
-                tooltip = "Click to exclude."
+                tooltip = --[[ui:setup.disable]]"Click to exclude."
             }
         )
     else
@@ -3004,13 +3025,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleKoME",
                 function_owner = self,
-                label = "Excluded: Kings of Middle-Earth",
+                label = --[[ui:setup.KoMEOff]]"Excluded: Kings of Middle-Earth",
                 position = { 0, 0.1, -0.3 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 80,
-                tooltip = "Click to include."
+                tooltip = --[[ui:setup.enable]]"Click to include."
             }
         )
     end
@@ -3020,13 +3041,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleBotF",
                 function_owner = self,
-                label = "Included: The Breaking of the Fellowship",
+                label = --[[ui:setup.BotFOn]]"Included: The Breaking of the Fellowship",
                 position = { 0, 0.1, 0.05 },
                 width = 1400,
                 height = 100,
                 color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude: The Breaking of the Fellowship (a mini-expansion)."
+                tooltip = --[[ui:setup.disableBotF]]"Click to exclude: The Breaking of the Fellowship (a mini-expansion)."
             }
         )
     else
@@ -3034,13 +3055,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleBotF",
                 function_owner = self,
-                label = "Excluded: The Breaking of the Fellowship",
+                label = --[[ui:setup.BotFOff]]"Excluded: The Breaking of the Fellowship",
                 position = { 0, 0.1, 0.05 },
                 width = 1400,
                 height = 100,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include: The Breaking of the Fellowship (a mini-expansion)."
+                tooltip = --[[ui:setup.enableBotF]]"Click to include: The Breaking of the Fellowship (a mini-expansion)."
             }
         )
     end
@@ -3050,13 +3071,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleHftR",
                 function_owner = self,
-                label = "Included: The Hunt for the Ring",
+                label = --[[ui:setup.HftROn]]"Included: The Hunt for the Ring",
                 position = { 0, 0.1, 0.35 },
                 width = 1400,
                 height = 100,
                 color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude.\nTThis is a mini-expansion from The Hunt for the Ring."
+                tooltip = --[[ui:setup.disableHftR]]"Click to exclude.\nTThis is a mini-expansion from The Hunt for the Ring."
             }
         )
     else
@@ -3064,13 +3085,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleHftR",
                 function_owner = self,
-                label = "Excluded: The Hunt for the Ring",
+                label = --[[ui:setup.HftROff]]"Excluded: The Hunt for the Ring",
                 position = { 0, 0.1, 0.35 },
                 width = 1400,
                 height = 100,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include.\nThis is a mini-expansion from The Hunt for the Ring."
+                tooltip = --[[ui:setup.enableHftR]]"Click to include.\nThis is a mini-expansion from The Hunt for the Ring."
             }
         )
     end
@@ -3080,13 +3101,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleTFoE",
                 function_owner = self,
-                label = "Included: The Fate of Erebor",
+                label = --[[ui:setup.TFoEOn]]"Included: The Fate of Erebor",
                 position = { 0, 0.1, 0.65 },
                 width = 1400,
                 height = 100,
                 color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude.\nThe Fate of Erebor is a mini-expansion from the Battle of the Five Armies."
+                tooltip = --[[ui:setup.disableTFoE]]"Click to exclude.\nThe Fate of Erebor is a mini-expansion from the Battle of the Five Armies."
             }
         )
     else
@@ -3094,13 +3115,13 @@ function CreateExpansionMenu()
             {
                 click_function = "ToggleTFoE",
                 function_owner = self,
-                label = "Excluded: The Fate of Erebor",
+                label = --[[ui:setup.TFoEOff]]"Excluded: The Fate of Erebor",
                 position = { 0, 0.1, 0.65 },
                 width = 1400,
                 height = 100,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include.\nThe Fate of Erebor is a mini-expansion from the Battle of the Five Armies."
+                tooltip = --[[ui:setup.enableTFoE]]"Click to include.\nThe Fate of Erebor is a mini-expansion from the Battle of the Five Armies."
             }
         )
     end
@@ -3109,7 +3130,7 @@ function CreateExpansionMenu()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.3 },
             width = 1800,
             height = 200,
@@ -3179,7 +3200,7 @@ function CreateHuntForTheRingMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Hunt for the Ring",
+            label = --[[ui:setup.hunt]]"Hunt for the Ring",
             position = { 0, 0.1, -1.3 },
             width = 0,
             height = 0,
@@ -3193,14 +3214,14 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRSPT1",
                 function_owner = self,
-                label = "Included: Shadow Token (Advance political track)",
+                label = --[[ui:setup.shadowPoliticsOn]]"Included: Shadow Token (Advance political track)",
                 position = { 0, 0.1, -0.8 },
                 width = 1800,
                 height = 150,
                 color = { 1, 0.4, 0.4 },
                 font_color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude this token."
+                tooltip = --[[ui:setup.disableToken]]"Click to exclude this token."
             }
         )
     else
@@ -3208,13 +3229,13 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRSPT1",
                 function_owner = self,
-                label = "Excluded: Shadow Token (Advance political track)",
+                label = --[[ui:setup.shadowPoliticsOff]]"Excluded: Shadow Token (Advance political track)",
                 position = { 0, 0.1, -0.8 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include this token."
+                tooltip = --[[ui:setup.enableToken]]"Click to include this token."
             }
         )
     end
@@ -3225,14 +3246,14 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRSPT2",
                 function_owner = self,
-                label = "Included: Shadow Token (Move Nazgul and minions)",
+                label = --[[ui:setup.shadowMoveOn]]"Included: Shadow Token (Move Nazgul and minions)",
                 position = { 0, 0.1, -0.5 },
                 width = 1800,
                 height = 150,
                 color = { 1, 0.4, 0.4 },
                 font_color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude this token."
+                tooltip = --[[ui:setup.disableToken]]"Click to exclude this token."
             }
         )
     else
@@ -3240,13 +3261,13 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRSPT2",
                 function_owner = self,
-                label = "Excluded: Shadow Token (Move Nazgul and minions)",
+                label = --[[ui:setup.shadowMoveOff]]"Excluded: Shadow Token (Move Nazgul and minions)",
                 position = { 0, 0.1, -0.5 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include this token."
+                tooltip = --[[ui:setup.enableToken]]"Click to include this token."
             }
         )
     end
@@ -3257,14 +3278,14 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRFPT1",
                 function_owner = self,
-                label = "Included: Free Peoples Token (Advance political track)",
+                label = --[[ui:setup.freePoliticsOn]]"Included: Free Peoples Token (Advance political track)",
                 position = { 0, 0.1, 0 },
                 width = 1800,
                 height = 150,
                 color = { 0.4, 0.4, 1 },
                 font_color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude this token."
+                tooltip = --[[ui:setup.disableToken]]"Click to exclude this token."
             }
         )
     else
@@ -3272,13 +3293,13 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRFPT1",
                 function_owner = self,
-                label = "Excluded: Free Peoples Token (Advance political track)",
+                label = --[[ui:setup.freePoliticsOff]]"Excluded: Free Peoples Token (Advance political track)",
                 position = { 0, 0.1, 0 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include this token."
+                tooltip = --[[ui:setup.enableToken]]"Click to include this token."
             }
         )
     end
@@ -3289,14 +3310,14 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRFPT2",
                 function_owner = self,
-                label = "Included: Free Peoples Token (Draw event card)",
+                label = --[[ui:setup.freeDrawOn]]"Included: Free Peoples Token (Draw event card)",
                 position = { 0, 0.1, 0.3 },
                 width = 1800,
                 height = 150,
                 color = { 0.4, 0.4, 1 },
                 font_color = Colors.ButtonSelected,
                 font_size = 70,
-                tooltip = "Click to exclude this token."
+                tooltip = --[[ui:setup.disableToken]]"Click to exclude this token."
             }
         )
     else
@@ -3304,13 +3325,13 @@ function CreateHuntForTheRingMenu()
             {
                 click_function = "ToggleHftRFPT2",
                 function_owner = self,
-                label = "Excluded: Free Peoples Token (Draw event card)",
+                label = --[[ui:setup.freeDrawOff]]"Excluded: Free Peoples Token (Draw event card)",
                 position = { 0, 0.1, 0.3 },
                 width = 1800,
                 height = 150,
                 color = Colors.White,
                 font_size = 70,
-                tooltip = "Click to include this token."
+                tooltip = --[[ui:setup.enableToken]]"Click to include this token."
             }
         )
     end
@@ -3319,7 +3340,7 @@ function CreateHuntForTheRingMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Shadow has " .. SPTCount .. " tokens. Free Peoples has " .. FPTCount .. " tokens.",
+            label = --[[text:setup.tokens]]"Shadow has " .. SPTCount .. " tokens. Free Peoples has " .. FPTCount .. " tokens."--[[/text]],
             position = { 0, 0.1, 1 },
             width = 0,
             height = 0,
@@ -3331,7 +3352,7 @@ function CreateHuntForTheRingMenu()
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.3 },
             width = 1800,
             height = 200,
@@ -3365,7 +3386,7 @@ function CreateHuntForTheRingMenu()
 
     function Continue()
         self.clearButtons()
-        printToAll("The Shadow received " .. SPTCount .. " Action Tokens from The Hunt for the Ring.")
+        printToAll(--[[text:setup.shadowAward]]"The Shadow received " .. SPTCount .. " Action Tokens from The Hunt for the Ring."--[[/text]])
         if HftRSPT1 then
             getObjectFromGUID(IDs.HftR.ShadowToken1).setPositionSmooth({ 12.5, 1.02, -33 }, false, true)
         end
@@ -3374,7 +3395,7 @@ function CreateHuntForTheRingMenu()
             getObjectFromGUID(IDs.HftR.ShadowToken2).setPositionSmooth({ 12.5, 1.02, -35 }, false, true)
         end
 
-        printToAll("The Free Peoples received " .. FPTCount .. " Action Tokens from The Hunt for the Ring.")
+        printToAll(--[[text:setup.freeAward]]"The Free Peoples received " .. FPTCount .. " Action Tokens from The Hunt for the Ring."--[[/text]])
         if CompactMode then
             if HftRFPT1 then
                 getObjectFromGUID(IDs.HftR.FreePeoplesToken1).setPositionSmooth({ -13, 1.02, -33 }, false,
@@ -3410,7 +3431,7 @@ function CreateTFoEMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "The Fate of Erebor",
+                label = --[[ui:setup.erebor]]"The Fate of Erebor",
                 position = { 0, 0.1, -1.3 },
                 width = 0,
                 height = 0,
@@ -3423,14 +3444,14 @@ function CreateTFoEMenu()
                 {
                     click_function = "ToggleNewCities",
                     function_owner = self,
-                    label = "Included: New Cities",
+                    label = --[[ui:setup.citiesOn]]"Included: New Cities",
                     position = { 0, 0.1, 0 },
                     width = 1400,
                     height = 100,
                     color = Colors.ButtonSelected,
                     font_size = 100,
                     tooltip =
-                    "Click to exclude.\nNew Cities is an optional setup in The Fate of Erebor, that changes the Towns of Ered Luin and South Rhun to Cities."
+                    --[[ui:setup.disableCities]]"Click to exclude.\nNew Cities is an optional setup in The Fate of Erebor, that changes the Towns of Ered Luin and South Rhun to Cities."
                 }
             )
         else
@@ -3438,14 +3459,14 @@ function CreateTFoEMenu()
                 {
                     click_function = "ToggleNewCities",
                     function_owner = self,
-                    label = "Excluded: New Cities",
+                    label = --[[ui:setup.citiesOff]]"Excluded: New Cities",
                     position = { 0, 0.1, 0 },
                     width = 1400,
                     height = 100,
                     color = Colors.White,
                     font_size = 100,
                     tooltip =
-                    "Click to include.\nNew Cities is an optional setup in The Fate of Erebor, that changes the Towns of Ered Luin and South Rhun to Cities."
+                    --[[ui:setup.enableCities]]"Click to include.\nNew Cities is an optional setup in The Fate of Erebor, that changes the Towns of Ered Luin and South Rhun to Cities."
                 }
             )
         end
@@ -3454,7 +3475,7 @@ function CreateTFoEMenu()
             {
                 click_function = "Continue",
                 function_owner = self,
-                label = "Continue",
+                label = --[[ui:setup.next]]"Continue",
                 position = { 0, 0.1, 1.3 },
                 width = 1800,
                 height = 200,
@@ -3502,16 +3523,16 @@ function CreateTreebeardPromoMenu()
         return
     end
 
-    ShowTitleText("Select Treebeard Content")
+    ShowTitleText(--[[ui:setup.tree]]"Select Treebeard Content")
 
-    local noTreebeardButtonData = CreateButton("No Treebeard", 80, 1800, 150, -0.6)
+    local noTreebeardButtonData = CreateButton(--[[ui:setup.noTree]]"No Treebeard", 80, 1800, 150, -0.6)
     noTreebeardButtonData.click_function = "SelectNoTreebeard"
-    noTreebeardButtonData.tooltip = "Do not include Treebeard Promotional Character Card."
+    noTreebeardButtonData.tooltip = --[[ui:setup.noTreeHint]]"Do not include Treebeard Promotional Character Card."
 
-    local addTreebeardButtonData = CreateButton("Revised Treebeard", 80, 1800, 150, -0.3)
+    local addTreebeardButtonData = CreateButton(--[[ui:setup.newTree]]"Revised Treebeard", 80, 1800, 150, -0.3)
     addTreebeardButtonData.click_function = "SelectAddTreebeard"
     addTreebeardButtonData.tooltip =
-    "Select the Revised Promotional Treebeard Character Card.\n(adds Root and Branch! ability)."
+    --[[ui:setup.newTreeHint]]"Select the Revised Promotional Treebeard Character Card.\n(adds Root and Branch! ability)."
 
     local selectedButton = {}
 
@@ -3521,15 +3542,15 @@ function CreateTreebeardPromoMenu()
         selectedButton = noTreebeardButtonData
     end
 
-    selectedButton.label = "Selected: " .. selectedButton.label
+    selectedButton.label = --[[text:setup.selected]]"Selected: " .. selectedButton.label--[[/text]]
     selectedButton.color = Colors.ButtonSelected
 
     self.createButton(noTreebeardButtonData)
     self.createButton(addTreebeardButtonData)
 
-    local continueButtonData = CreateButton("Continue", 100, 1800, 200, 1.3)
+    local continueButtonData = CreateButton(--[[ui:setup.next]]"Continue", 100, 1800, 200, 1.3)
     continueButtonData.click_function = "TreebeardMenuNext"
-    continueButtonData.tooltip = "Continue Setup with the currently selected Treebeard option."
+    continueButtonData.tooltip = --[[ui:setup.treeHint]]"Continue Setup with the currently selected Treebeard option."
     self.createButton(continueButtonData)
 
     function SelectNoTreebeard()
@@ -3550,7 +3571,7 @@ function CreateStartingGuideMenu()
     if TheBreakingOfTheFellowship then
         if LordsOfMiddleEarth then
             printToAll(
-                "\nThe Breaking of the Fellowship skips the Council of Rivendell step from Lords of Middle-Earth.\n"
+                --[[ui:setup.council]]"\nThe Breaking of the Fellowship skips the Council of Rivendell step from Lords of Middle-Earth.\n"
             )
         end
 
@@ -3566,7 +3587,7 @@ function CreateStartingGuideMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Free Peoples\nChoose Fellowship Guide:",
+                label = --[[ui:setup.guide]]"Free Peoples\nChoose Fellowship Guide:",
                 position = { 0, 0.1, -1.2 },
                 width = 0,
                 height = 0,
@@ -3578,7 +3599,7 @@ function CreateStartingGuideMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "Free Peoples\nare choosing the\nFellowship Guide",
+                label = --[[ui:setup.guideWait]]"Free Peoples\nare choosing the\nFellowship Guide",
                 position = { 0, -0.1, -0 },
                 rotation = { 180, 180, 0 },
                 width = 0,
@@ -3592,52 +3613,52 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseTheGreyWanderer",
                     function_owner = self,
-                    label = "Gandalf the Grey: The Grey Wanderer",
+                    label = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
                     position = { 0, 0.1, -0.6 },
                     width = 1600,
                     height = 150,
                     color = Colors.ButtonSelected,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseKeeperOfNarya",
                     function_owner = self,
-                    label = "Gandalf the Grey: Keeper of Narya*",
+                    label = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
                     position = { 0, 0.1, -0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseRangerOfTheNorth",
                     function_owner = self,
-                    label = "Strider: Ranger of the North",
+                    label = --[[ui:setup.strider]]"Strider: Ranger of the North",
                     position = { 0, 0.1, 0 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = "Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
         elseif CompanionNames[1] == "Gandalf the Grey: Keeper of Narya*" then
@@ -3645,52 +3666,52 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseTheGreyWanderer",
                     function_owner = self,
-                    label = "Gandalf the Grey: The Grey Wanderer",
+                    label = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
                     position = { 0, 0.1, -0.6 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseKeeperOfNarya",
                     function_owner = self,
-                    label = "Gandalf the Grey: Keeper of Narya*",
+                    label = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
                     position = { 0, 0.1, -0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.ButtonSelected,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseRangerOfTheNorth",
                     function_owner = self,
-                    label = "Strider: Ranger of the North",
+                    label = --[[ui:setup.strider]]"Strider: Ranger of the North",
                     position = { 0, 0.1, 0 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = "Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
         elseif CompanionNames[1] == "Strider: Ranger of the North" then
@@ -3698,52 +3719,52 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseTheGreyWanderer",
                     function_owner = self,
-                    label = "Gandalf the Grey: The Grey Wanderer",
+                    label = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
                     position = { 0, 0.1, -0.6 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseKeeperOfNarya",
                     function_owner = self,
-                    label = "Gandalf the Grey: Keeper of Narya*",
+                    label = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
                     position = { 0, 0.1, -0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseRangerOfTheNorth",
                     function_owner = self,
-                    label = "Strider: Ranger of the North",
+                    label = --[[ui:setup.strider]]"Strider: Ranger of the North",
                     position = { 0, 0.1, 0 },
                     width = 1600,
                     height = 150,
                     color = Colors.ButtonSelected,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = "Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
         elseif CompanionNames[1] == "Strider: Dunadan*" then
@@ -3751,52 +3772,52 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseTheGreyWanderer",
                     function_owner = self,
-                    label = "Gandalf the Grey: The Grey Wanderer",
+                    label = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
                     position = { 0, 0.1, -0.6 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseKeeperOfNarya",
                     function_owner = self,
-                    label = "Gandalf the Grey: Keeper of Narya*",
+                    label = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
                     position = { 0, 0.1, -0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseRangerOfTheNorth",
                     function_owner = self,
-                    label = "Strider: Ranger of the North",
+                    label = --[[ui:setup.strider]]"Strider: Ranger of the North",
                     position = { 0, 0.1, 0 },
                     width = 1600,
                     height = 150,
                     color = Colors.White,
                     font_size = 75,
-                    tooltip = "(Original Character)"
+                    tooltip = --[[ui:setup.original]]"(Original Character)"
                 }
             )
             self.createButton(
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = "Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
                     color = Colors.ButtonSelected,
                     font_size = 75,
-                    tooltip = "(Lords of Middle-Earth Character)"
+                    tooltip = --[[ui:setup.alternate]]"(Lords of Middle-Earth Character)"
                 }
             )
         end
@@ -3805,7 +3826,7 @@ function CreateStartingGuideMenu()
             {
                 click_function = "Nothing",
                 function_owner = self,
-                label = "* Lords of Middle Earth Expansion Character.",
+                label = --[[ui:setup.legend]]"* Lords of Middle Earth Expansion Character.",
                 position = { 0, 0.1, 0.9 },
                 width = 0,
                 height = 0,
@@ -3817,7 +3838,7 @@ function CreateStartingGuideMenu()
             {
                 click_function = "Continue",
                 function_owner = self,
-                label = "Continue",
+                label = --[[ui:setup.next]]"Continue",
                 position = { 0, 0.1, 1.2 },
                 width = 1600,
                 height = 200,
@@ -3963,12 +3984,12 @@ end
 
 function SetupFateOfEreborExpansion()
     if not TheFateOfErebor then
-        ShowInformationText("Putting away\nThe Fate of Erebor\nMini-Expansion Content")
+        ShowInformationText(--[[ui:setup.removeTFoE]]"Putting away\nThe Fate of Erebor\nMini-Expansion Content")
         ClearExpansionContent("TFoE;")
         return
     end
 
-    ShowInformationText("Setting up\nThe Fate of Erebor\nMini-Expansion Content")
+    ShowInformationText(--[[ui:setup.prepareTFoE]]"Setting up\nThe Fate of Erebor\nMini-Expansion Content")
     local IDs = Global.call("GetIDs")
     Global.call("SetupTheFateOfErebor")
 
@@ -4052,7 +4073,7 @@ function SetupFateOfEreborExpansion()
 
     -- If KoME+TFoE then remove Dain and Brand from the game
     if KingsOfMiddleEarth then
-        printToAll("The Fate of Erebor removes King Brand and King Dain Ironfoot from the game.", { 1, 1, 0 })
+        printToAll(--[[ui:setup.kingsRemoved]]"The Fate of Erebor removes King Brand and King Dain Ironfoot from the game.", { 1, 1, 0 })
 
         if getObjectFromGUID(IDs.Companions.Brand) ~= nil then
             getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.Companions.Brand))
@@ -4090,12 +4111,12 @@ end
 
 function SetupLordsExpansion()
     if not LordsOfMiddleEarth then
-        ShowInformationText("Putting away\nLords of Middle-Earth\nExpansion Content")
+        ShowInformationText(--[[ui:setup.removeLoME]]"Putting away\nLords of Middle-Earth\nExpansion Content")
         ClearExpansionContent("LoME;")
         return
     end
 
-    ShowInformationText("Setting up\nLords of Middle-Earth\nExpansion Content")
+    ShowInformationText(--[[ui:setup.prepareLoME]]"Setting up\nLords of Middle-Earth\nExpansion Content")
 
     SpawnCharactersLords()
     Global.call("UpdateIDs")
@@ -4146,7 +4167,7 @@ end
 
 function SetupWarriorsExpansion()
     if not WarriorsOfMiddleEarth then
-        ShowInformationText("Putting away\nWarriors of Middle-Earth\nExpansion Content")
+        ShowInformationText(--[[ui:setup.removeWoME]]"Putting away\nWarriors of Middle-Earth\nExpansion Content")
 
         --Move Event Discard Spots..
         getObjectFromGUID("61c02b").setPosition({ 40.25, 0.92, -20.00 })
@@ -4156,7 +4177,7 @@ function SetupWarriorsExpansion()
         return
     end
 
-    ShowInformationText("Setting up\nWarriors of Middle-Earth\nExpansion Content")
+    ShowInformationText(--[[ui:setup.prepareWoME]]"Setting up\nWarriors of Middle-Earth\nExpansion Content")
 
     SpawnFactions()
     local IDs = Global.call("GetIDs")
@@ -4210,12 +4231,12 @@ end
 
 function SetupKingsExpansion()
     if not KingsOfMiddleEarth then
-        ShowInformationText("Putting away\nKings of Middle-Earth\nExpansion Content")
+        ShowInformationText(--[[ui:setup.removeKoME]]"Putting away\nKings of Middle-Earth\nExpansion Content")
         ClearExpansionContent("KoME;")
         return
     end
 
-    ShowInformationText("Setting up\nKings of Middle-Earth\nExpansion Content")
+    ShowInformationText(--[[ui:setup.prepareKoME]]"Setting up\nKings of Middle-Earth\nExpansion Content")
 
     SpawnCharactersKings(TheFateOfErebor)
     Global.call("UpdateIDs")
@@ -4330,6 +4351,28 @@ function SetupTreebeardVersion()
     SpawnTreebeard()
 end
 
+-- Display only. CompanionNames must still match the cards in the bag.
+local companionCaptions = {
+    ["Gandalf the Grey: The Grey Wanderer"] = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
+    ["Gandalf the Grey: Keeper of Narya*"] = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
+    ["Strider: Ranger of the North"] = --[[ui:setup.strider]]"Strider: Ranger of the North",
+    ["Strider: Dunadan*"] = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+    ["Legolas: Son of Thranduil"] = --[[ui:setup.legolas]]"Legolas: Son of Thranduil",
+    ["Legolas: Elven Prince*"] = --[[ui:setup.prince]]"Legolas: Elven Prince*",
+    ["Gimli: Son of Gloin"] = --[[ui:setup.gimli]]"Gimli: Son of Gloin",
+    ["Gimli: Dwarven Lord*"] = --[[ui:setup.lord]]"Gimli: Dwarven Lord*",
+    ["Boromir: Son of Denethor"] = --[[ui:setup.boromir]]"Boromir: Son of Denethor",
+    ["Boromir: Captain General of Gondor*"] = --[[ui:setup.captain]]"Boromir: Captain General of Gondor*",
+    ["Peregrin Took: Hobbit Companion"] = --[[ui:setup.peregrin]]"Peregrin Took: Hobbit Companion",
+    ["Peregrin: Hobbit of the Shire*"] = --[[ui:setup.peregrinShire]]"Peregrin: Hobbit of the Shire*",
+    ["Meriadoc Brandybuck: Hobbit Companion"] = --[[ui:setup.meriadoc]]"Meriadoc Brandybuck: Hobbit Companion",
+    ["Meriadoc: Hobbit of the Shire*"] = --[[ui:setup.meriadocShire]]"Meriadoc: Hobbit of the Shire*",
+}
+
+local function companionCaption(name)
+    return companionCaptions[name] or name
+end
+
 function CreateAlternateCompanionMenu()
     self.clearButtons()
 
@@ -4344,7 +4387,7 @@ function CreateAlternateCompanionMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Choose Alternate Companions:",
+            label = --[[ui:setup.companions]]"Choose Alternate Companions:",
             position = { 0, 0.1, -1.45 },
             width = 0,
             height = 0,
@@ -4356,7 +4399,7 @@ function CreateAlternateCompanionMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Free Peoples Player\nis secretly choosing\nAlternate Companions",
+            label = --[[ui:setup.companionsWait]]"Free Peoples Player\nis secretly choosing\nAlternate Companions",
             position = { 0, -0.1, -0 },
             rotation = { 180, 180, 0 },
             width = 0,
@@ -4369,7 +4412,7 @@ function CreateAlternateCompanionMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Fellowship Guide: " .. CompanionNames[1],
+            label = --[[text:setup.currentGuide]]"Fellowship Guide: " .. companionCaption(CompanionNames[1])--[[/text]],
             position = { 0, 0.1, -1.2 },
             width = 0,
             height = 0,
@@ -4381,85 +4424,85 @@ function CreateAlternateCompanionMenu()
         {
             click_function = "ToggleGandalfStrider",
             function_owner = self,
-            label = CompanionNames[2],
+            label = companionCaption(CompanionNames[2]),
             position = { 0, 0.1, -0.9 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "ToggleLegolas",
             function_owner = self,
-            label = CompanionNames[3],
+            label = companionCaption(CompanionNames[3]),
             position = { 0, 0.1, -0.6 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "ToggleGimli",
             function_owner = self,
-            label = CompanionNames[4],
+            label = companionCaption(CompanionNames[4]),
             position = { 0, 0.1, -0.3 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "ToggleBoromir",
             function_owner = self,
-            label = CompanionNames[5],
+            label = companionCaption(CompanionNames[5]),
             position = { 0, 0.1, 0 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "TogglePeregrin",
             function_owner = self,
-            label = CompanionNames[6],
+            label = companionCaption(CompanionNames[6]),
             position = { 0, 0.1, 0.3 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "ToggleMeriadoc",
             function_owner = self,
-            label = CompanionNames[7],
+            label = companionCaption(CompanionNames[7]),
             position = { 0, 0.1, 0.6 },
             width = 1800,
             height = 150,
             color = Colors.White,
             font_size = 75,
-            tooltip = "Click to change."
+            tooltip = --[[ui:setup.change]]"Click to change."
         }
     )
     self.createButton(
         {
             click_function = "Continue",
             function_owner = self,
-            label = "Continue",
+            label = --[[ui:setup.next]]"Continue",
             position = { 0, 0.1, 1.2 },
             width = 1800,
             height = 200,
@@ -4471,7 +4514,7 @@ function CreateAlternateCompanionMenu()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "* Lords of Middle Earth Expansion Character.",
+            label = --[[ui:setup.legend]]"* Lords of Middle Earth Expansion Character.",
             position = { 0, 0.1, 0.9 },
             width = 0,
             height = 0,
@@ -4565,7 +4608,7 @@ function CreateAlternateCompanionMenu()
 end
 
 function SetupCompanionsStep()
-    ShowInformationText("Setting up the Fellowship")
+    ShowInformationText(--[[ui:setup.forming]]"Setting up the Fellowship")
     local IDs = Global.call("GetIDs")
     local graveBag = getObjectFromGUID(GraveBagId)
     local cards = {}
@@ -4597,7 +4640,7 @@ function SetupCompanionsStep()
         if not next(pending) then break end
     end
     if next(pending) then
-        ShowInformationText("Missing Fellowship card: " .. next(pending))
+        ShowInformationText(--[[text:setup.missing]]"Missing Fellowship card: " .. next(pending)--[[/text]])
         return
     end
 
@@ -4658,7 +4701,7 @@ function SetupCompanionsStep()
     NextStep = StepType.SetupCompleteMenu
 
     if CompactMode then
-        broadcastToAll("Compact Mode 1v1:\nPlacing Players next to each other")
+        broadcastToAll(--[[ui:setup.compact]]"Compact Mode 1v1:\nPlacing Players next to each other")
         VersusMode = VersusType.OneVersusOne
         --update stored locations
         Spots.ShadowDiceBox = Spots.CompactShadowUsedDice
@@ -4930,9 +4973,9 @@ function GatherActionDiceCoroutine()
             then
                 --then eliminate the die
                 printToAll(
-                    "Removing " ..
+                    --[[text:turn.removeKing]]"Removing " ..
                     Obj.hit_object.getName() ..
-                    " from the game. (The Witch-King is in play, and a [Remove](*) was rolled and chosen."
+                    " from the game. (The Witch-King is in play, and a [Remove](*) was rolled and chosen."--[[/text]]
                 )
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             elseif
@@ -4941,7 +4984,7 @@ function GatherActionDiceCoroutine()
             then
                 getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.GothmogDice))
                 broadcastToAll(
-                    "The Witch-King: The Black Captain has entered play.  Gothmog's die has been eliminated."
+                    --[[ui:turn.gothmog]]"The Witch-King: The Black Captain has entered play.  Gothmog's die has been eliminated."
                 )
             else
                 --stage the dice to the outer area
@@ -4978,9 +5021,9 @@ function GatherActionDiceCoroutine()
             then
                 --then eliminate the die
                 printToAll(
-                    "Removing " ..
+                    --[[text:turn.removeKing]]"Removing " ..
                     Obj.hit_object.getName() ..
-                    " from the game. (The Witch-King is in play, and a [Remove](*) was rolled and chosen."
+                    " from the game. (The Witch-King is in play, and a [Remove](*) was rolled and chosen."--[[/text]]
                 )
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             elseif
@@ -4989,7 +5032,7 @@ function GatherActionDiceCoroutine()
             then
                 getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.GothmogDice))
                 broadcastToAll(
-                    "The Witch-King: The Black Captain has entered play.  Gothmog's die has been eliminated."
+                    --[[ui:turn.gothmog]]"The Witch-King: The Black Captain has entered play.  Gothmog's die has been eliminated."
                 )
             end
 
@@ -5122,9 +5165,9 @@ function GatherActionDiceCoroutine()
             then
                 --then eliminate the die
                 printToAll(
-                    "Removing " ..
+                    --[[text:turn.removeGandalf]]"Removing " ..
                     Obj.hit_object.getName() ..
-                    " from the game. (Gandalf the White is in play, and a [Remove](*) was rolled and chosen."
+                    " from the game. (Gandalf the White is in play, and a [Remove](*) was rolled and chosen."--[[/text]]
                 )
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             else
@@ -5186,7 +5229,7 @@ function GatherActionDiceCoroutine()
             if face:find("Remove", 1, true) and
                 InPlay({ Name = "Gandalf the White: Emissary from the West", Description = "Character;" })
             then
-                printToAll("Removing " .. Obj.hit_object.getName() .. " from the game. (Gandalf the White is in play.)")
+                printToAll(--[[text:turn.white]]"Removing " .. Obj.hit_object.getName() .. " from the game. (Gandalf the White is in play.)"--[[/text]])
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             else
                 DiceIndex = DiceIndex + 1
@@ -5262,7 +5305,7 @@ function GatherActionDiceCoroutine()
                 true
             )
         else
-            print("Uhoh! Can't find Free Peoples Action Dice #" .. D .. "!")
+            print(--[[ui:turn.missingFree]]"Uhoh! Can't find Free Peoples Action Dice #" .. I .. "!")
         end
     end
 
@@ -5277,7 +5320,7 @@ function GatherActionDiceCoroutine()
                 true
             )
         else
-            print("Uhoh! Can't find Free Peoples Action Dice #5 (Gandalf the White)!")
+            print(--[[ui:turn.missingGandalf]]"Uhoh! Can't find Free Peoples Action Dice #5 (Gandalf the White)!")
         end
     end
     coroutine.yield(0)
@@ -5291,7 +5334,7 @@ function GatherActionDiceCoroutine()
                 true
             )
         else
-            print("Uhoh! Can't find Free Peoples Action Dice #6 (Aragorn)!")
+            print(--[[ui:turn.missingAragorn]]"Uhoh! Can't find Free Peoples Action Dice #6 (Aragorn)!")
         end
     end
     coroutine.yield(0)
@@ -5334,7 +5377,7 @@ function GatherActionDiceCoroutine()
                 true
             )
         else
-            print("Uhoh! Can't find Free Peoples Faction Dice!")
+            print(--[[ui:turn.missingFreeFaction]]"Uhoh! Can't find Free Peoples Faction Dice!")
         end
     end
 
@@ -5355,7 +5398,7 @@ function GatherActionDiceCoroutine()
             getObjectFromGUID(IDs.ShadowActionDice[I]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex])
             getObjectFromGUID(IDs.ShadowActionDice[I]).setRotation({ 0, SR, 0 })
         else
-            print("Uhoh! Can't find Shadow Action Dice #" .. D .. "!")
+            print(--[[ui:turn.missingShadow]]"Uhoh! Can't find Shadow Action Dice #" .. I .. "!")
         end
     end
 
@@ -5367,7 +5410,7 @@ function GatherActionDiceCoroutine()
             getObjectFromGUID(IDs.ShadowActionDice[8]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
                 true)
         else
-            print("Uhoh! Can't find Shadow Action Dice #8 (Saruman)!")
+            print(--[[ui:turn.missingSaruman]]"Uhoh! Can't find Shadow Action Dice #8 (Saruman)!")
         end
     end
     coroutine.yield(0)
@@ -5378,7 +5421,7 @@ function GatherActionDiceCoroutine()
             getObjectFromGUID(IDs.ShadowActionDice[9]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
                 true)
         else
-            print("Uhoh! Can't find Shadow Action Dice #9 (The Witch-King)!")
+            print(--[[ui:turn.missingWitchKing]]"Uhoh! Can't find Shadow Action Dice #9 (The Witch-King)!")
         end
     end
     coroutine.yield(0)
@@ -5389,7 +5432,7 @@ function GatherActionDiceCoroutine()
             getObjectFromGUID(IDs.ShadowActionDice[10]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
                 true)
         else
-            print("Uhoh! Can't find Shadow Action Dice #10 (The Mouth of Sauron)!")
+            print(--[[ui:turn.missingMouth]]"Uhoh! Can't find Shadow Action Dice #10 (The Mouth of Sauron)!")
         end
     end
     coroutine.yield(0)
@@ -5430,7 +5473,7 @@ function GatherActionDiceCoroutine()
             getObjectFromGUID(IDs.ShadowFactionDice).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
                 true)
         else
-            print("Uhoh! Can't find Shadow Faction Dice!")
+            print(--[[ui:turn.missingShadowFaction]]"Uhoh! Can't find Shadow Faction Dice!")
         end
     end
 
@@ -5571,7 +5614,7 @@ function RollActionDiceCoroutine()
         end
     end
 
-    local ResultText = "\nThe Shadow Rolled: "
+    local ResultText = --[[ui:turn.shadowRoll]]"\nThe Shadow Rolled: "
     --organize shadow action dice
     for I = 1, #ShadowDicePool do
         getObjectFromGUID(ShadowDicePool[I]).setPosition(Spots.ShadowDiceBox[I])
@@ -5583,7 +5626,7 @@ function RollActionDiceCoroutine()
     end
 
     printToAll(ResultText, { 1, 0.3, 0.3 })
-    ResultText = "\nThe Free Peoples Rolled: "
+    ResultText = --[[ui:turn.freeRoll]]"\nThe Free Peoples Rolled: "
     --organize FP action dice
     for I = 1, #FreePeoplesDicePool do
         ResultText = ResultText .. " [" .. getObjectFromGUID(FreePeoplesDicePool[I]).getRotationValue() .. "]"
@@ -5836,6 +5879,24 @@ function CheckDeck(Params)
     return ""
 end
 
+local drawCaptions = {
+    ["Character Event"] = {
+        --[[ui:turn.characterOne]]"Character Event card",
+        --[[ui:turn.characterFew]]"Character Event cards",
+        --[[ui:turn.characterMany]]"Character Event cards"
+    },
+    ["Strategy Event"] = {
+        --[[ui:turn.strategyOne]]"Strategy Event card",
+        --[[ui:turn.strategyFew]]"Strategy Event cards",
+        --[[ui:turn.strategyMany]]"Strategy Event cards"
+    },
+    ["Faction"] = {
+        --[[ui:turn.factionOne]]"Faction card",
+        --[[ui:turn.factionFew]]"Faction cards",
+        --[[ui:turn.factionMany]]"Faction cards"
+    },
+}
+
 -- Params: deckid="", count=1, player="", deckname="", deckspot={x,y,z}
 function DrawFromDeck(Params)
     if Params.deckname == nil then
@@ -5900,14 +5961,16 @@ function DrawFromDeck(Params)
         Params.deckname = ""
     end
 
+    local forms = drawCaptions[Params.deckname]
     if DrawCount == 1 then
         Params.deckname = Params.deckname .. " card"
     else
         Params.deckname = Params.deckname .. " cards"
     end
 
+    local cards = forms and countedText(DrawCount, forms[1], forms[2], forms[3]) or Params.deckname
     printToAll(
-        Params.player .. " player draws " .. DrawCount .. " " .. Params.deckname .. ".",
+        --[[text:turn.draw]]seatCaption(Params.player) .. " player draws " .. DrawCount .. " " .. cards .. "."--[[/text]],
         Player[Params.player].color
     )
 end

@@ -7,6 +7,16 @@ local fpCharacter, fpStrategy = "ba06c3", "240819"
 local shCharacter, shStrategy = "8c377e", "6508fd"
 
 return function(scenario, t)
+    local colors = {Blue = "синий", Green = "зелёный", Red = "красный", Yellow = "жёлтый"}
+    local leaderNames = {Blue = "Гондор (синий)", Green = "Рохан (зелёный)",
+        Red = "Король-чародей (красный)", Yellow = "Саруман (жёлтый)"}
+    local function drawMessage(color, kind)
+        if t.ru then
+            local cards = {Character = "персонажа", Strategy = "стратегии", Faction = "фракции"}
+            return "Игрок (" .. colors[color] .. ") берёт 1 карту " .. cards[kind] .. "."
+        end
+        return color .. " player draws 1 " .. kind .. (kind == "Faction" and " card." or " Event card.")
+    end
     local function leaders(game, save)
         local units = t.find(save.ObjectStates, components).ContainedObjects
         local wizard = game.spawn(t.find(units, whiteWizard))
@@ -71,10 +81,6 @@ return function(scenario, t)
         return hands
     end
 
-    local modes = {
-        ["1v1"] = "2-Player (1 vs 1)", ["1v2"] = "3-Player (1 vs 2)", ["2v2"] = "4-Player (2 vs 2)",
-    }
-
     -- Skip setup and phases unrelated to the draw, keeping the same panel and decks.
     local function performDraw(game, panel, mode, turn)
         t.click(panel, "Start Turn " .. turn, "StartTurn")
@@ -126,7 +132,7 @@ return function(scenario, t)
             turn - 1, turn - 1, enabled and "BotF;" or "")
         local panel = t.restore(game, description .. (wome and "WoME;" or ""))
         game.wait(0.1)
-        t.click(panel, modes[mode], "Choose" .. mode)
+        t.click(panel, t.labels[mode], "Choose" .. mode)
         game.wait(0.1)
         startDraw(game, panel, mode, turn)
         return panel, hands, factions
@@ -226,7 +232,7 @@ return function(scenario, t)
             once(game, "Phase1_BotF_TheWitchKingDrawMenu")
             once(game, "Phase1_BotF_SarumanDrawMenu")
             local title = panel.buttons[1].label
-            assert(title:find("Saruman (Yellow)", 1, true), "Expected Saruman, got " .. title)
+            assert(title:find(t.ru and "Саруман (жёлтый)" or "Saruman (Yellow)", 1, true), "Expected Saruman, got " .. title)
             choices(panel, 3, 0, 2)
             choose(game, panel, "Yellow", 0, 3)
             expectHand(hands.Blue, 2, mode == "2v2" and 0 or 2)
@@ -321,10 +327,10 @@ return function(scenario, t)
                             local kind = turn == 2 and "Strategy" or "Character"
                             t.click(panel, "Draw\n" .. kind .. "\nEvent\nCard", "Draw" .. kind, color)
                             game.wait(0.1)
-                            table.insert(expectedMessages, color .. " player draws 1 " .. kind .. " Event card.")
+                            table.insert(expectedMessages, drawMessage(color, kind))
                         else
-                            table.insert(expectedMessages, color .. " player draws 1 Character Event card.")
-                            table.insert(expectedMessages, color .. " player draws 1 Strategy Event card.")
+                            table.insert(expectedMessages, drawMessage(color, "Character"))
+                            table.insert(expectedMessages, drawMessage(color, "Strategy"))
                         end
                         if paired then
                             expectHand(hands[color], turn == 3 and 2 or 1, turn == 1 and 1 or 2)
@@ -346,14 +352,14 @@ return function(scenario, t)
                     if mode == "2v2" then
                         local marker = game.objects[fpLeader].getPosition()
                         assert(marker.x == (turn == 2 and 31.5 or -18) and marker.z == 65.6, "Wrong FP leader")
-                        announced("(" .. fp .. ") has the Free Peoples Leading Player Token.")
+                        announced(t.ru and "Ведущий игрок Свободных народов — " .. leaderNames[fp] or "(" .. fp .. ") has the Free Peoples Leading Player Token.")
                     end
-                    if mode ~= "1v1" then announced("(" .. sh .. ") has the Shadow Leading Player Token.") end
+                    if mode ~= "1v1" then announced(t.ru and "Ведущий игрок Тени — " .. leaderNames[sh] or "(" .. sh .. ") has the Shadow Leading Player Token.") end
                     assert(#factions == (wome and turn * 2 or 0))
                     if wome then
                         assert(factions[turn * 2 - 1] == "FP" .. fp and factions[turn * 2] == "SH" .. sh)
-                        announced(fp .. " player draws 1 Faction card.")
-                        announced(sh .. " player draws 1 Faction card.")
+                        announced(drawMessage(fp, "Faction"))
+                        announced(drawMessage(sh, "Faction"))
                     end
                 end
             end)

@@ -104,6 +104,8 @@ async function checkEdition(edition: Edition, file: string, english?: Save) {
 
     verify();
     const profile = await readProfile(edition.toLowerCase());
+    // Both P2L tables predate the translated 3D seat labels.
+    const seats = (await readProfile("en")).values;
     const result = await resolveProfile("mod/src/WarOfTheRing.json", profile);
     for (const [key, guid, field] of profile.bindings) {
         if (field === "reference") continue; // Only present in the source manifest.
@@ -114,7 +116,7 @@ async function checkEdition(edition: Edition, file: string, english?: Save) {
         // The frozen EN save predates the Game Name correction. Its full hash is checked above.
         const expectedValue = edition === "EN" && key === "save.GameMode"
             ? "Р’РѕР№РЅР° РљРѕР»СЊС†Р° (War of the Ring)"
-            : profile.values.get(key);
+            : key.startsWith("seat.") ? seats.get(key) : profile.values.get(key);
         assert.strictEqual(actual, expectedValue, `${edition} ${key} ${guid}.${field}`);
     }
     // The old RU Erebor controller omits one blank line after setRotation.

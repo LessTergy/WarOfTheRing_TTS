@@ -72,8 +72,17 @@ for (const locale of ["en", "ru"]) {
         const result = await resolveProfile(manifest, profile);
         const { tree, references, scripts, deckPattern } = result;
         const ru = locale === "ru";
-        assert.strictEqual(profile.bindings.length, 322);
-        assert.strictEqual(profile.values.size, 80);
+        assert.strictEqual(profile.bindings.length, 326);
+        assert.strictEqual(profile.values.size, 84);
+        for (const [id, english, russian] of [
+            ["c6a821", "Free Peoples (Gondor)", "Свободные народы (Гондор)"],
+            ["a3fdbb", "Free Peoples (Rohan)", "Свободные народы (Рохан)"],
+            ["c2de22", "Shadow (The Witch-King)", "Тень (Король-чародей)"],
+            ["039537", "Shadow (Saruman)", "Тень (Саруман)"],
+        ]) {
+            const label = tree.byGuid.get(id)![0].object.Text as { Text: string };
+            assert.strictEqual(label.Text, ru ? russian : english, id);
+        }
         assert.strictEqual(tree.objects.length, 724);
         assert.strictEqual(references.size, 2);
         assert.strictEqual(scripts.size, 4);
