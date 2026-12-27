@@ -33,7 +33,7 @@
 - После выбора дополнений скрипт создаёт армии и персонажей, корректирует состав стола, собирает Братство и перемешивает колоды. `Full Scripted Turns` запускает первый ход с подсказками и автоматическими действиями.
 - `Basic Scripts Only` открывает [меню сбора и броска кубиков](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2384) с корректировкой номера раунда кнопками `+` и `-`. Сбор увеличивает раунд, бросок сохраняет его.
 
-См. [стартовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2562), [места](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2794) и [перестановку в Compact Mode](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4674).
+См. [стартовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2562), [места](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2778) и [перестановку в Compact Mode](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4658).
 
 <a id="expansions"></a>
 ## Дополнения и варианты подготовки
@@ -51,7 +51,7 @@
 
 Без WoME появляется ещё один выбор — `No Treebeard` или `Revised Treebeard`. С WoME отдельное меню промокарты пропускается.
 
-Исходники — [переключатели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2929), [настройка дополнений](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3879), [альтернативные спутники](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4349), [BotF](../mod/src/includes/BreakingOfTheFellowshipController.ttslua) и [TFoE](../mod/src/includes/FateOfEreborExpansionController.ttslua).
+Исходники — [переключатели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2913), [настройка дополнений](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3863), [альтернативные спутники](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4333), [BotF](../mod/src/includes/BreakingOfTheFellowshipController.ttslua) и [TFoE](../mod/src/includes/FateOfEreborExpansionController.ttslua).
 
 <a id="turn"></a>
 ## Ход, карты и кубики действий
@@ -73,12 +73,12 @@
 
 **BotF втроём и вчетвером.** Втроём Blue начинает с [общего меню Свободных народов](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L975). Вчетвером Blue и Green выбирают по очереди. Затем Red передаёт выбор Yellow. Карты команды выдаются после выбора обоих напарников.
 
-См. [начало хода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L614), [раздачу](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L777), [фазы 2–6](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1916), [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4910) и [бросок](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5454).
+См. [начало хода](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L614), [раздачу](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L777), [фазы 2–6](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1916), [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4894) и [бросок](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5438).
 
 ### Действия вне Game Panel
 
 - **Карта в руке или на столе.** На картах из известных колод событий и фракций появляется маленький `x` с подсказкой `Discard`. Он отправляет карту на сброс нужного типа и стороны. Ориентация при сбросе зависит от того, была ли карта за краем игровой области. На местах сброса есть подписи.
-- **Лимит руки.** При входе и выходе карт из руки скрипт отдельно считает события и фракции. При включённых предупреждениях показывает `HAND LIMIT EXCEEDED!` и величину превышения. Сброс выбирает игрок. Заданы лимиты 6 и 4, для игроков разделённой стороны — 4 и 3. Во время добора в фазе 1 предупреждения скрыты. В начале фазы Братства [проверка лимита](../mod/src/WarOfTheRing.lua#L438) выполняется для всех рук с учётом [режима панели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5953).
+- **Лимит руки.** При входе и выходе карт из руки скрипт отдельно считает события и фракции. При включённых предупреждениях показывает `HAND LIMIT EXCEEDED!` и величину превышения. Сброс выбирает игрок. Заданы лимиты 6 и 4, для игроков разделённой стороны — 4 и 3. Во время добора в фазе 1 предупреждения скрыты. В начале фазы Братства [проверка лимита](../mod/src/WarOfTheRing.lua#L438) выполняется для всех рук с учётом [режима панели](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5937).
 - **WoME, Call to Battle.** На подставке своей стороны нажмите `Add to Hand`, чтобы взять все шесть карт. [Допустимые пары](rules-context.md#пары-call-to-battle) определяют игроки. `Return Cards` возвращает из руки только карты Call to Battle своей стороны. Команды доступны цветам своей стороны. [ShuffleHand](../mod/src/WarOfTheRing.lua#L691) завершает работу сразу, поэтому автоматического перемешивания руки нет.
 - **Кубики.** При ручном броске скрипт отслеживает остановку кубиков и группирует результаты по сторонам. В фазе 5 зона `Used Action Dice` объявляет сыгранную грань распознанного кубика и ставит отметку, чтобы не повторить сообщение. Возврат в лоток очищает отметку. Зоны Охоты сообщают о добавлении и изъятии кубиков. При входе на половину Тени скрипт пытается выставить грань `Eye`.
 
@@ -186,15 +186,15 @@
 | Mount Doom | Объёмный или плоский трек | 3D |
 | Settlements | Объёмные или плоские поселения и укрепления | Flat |
 | Sound Effects | Включить или заглушить эффекты | On |
-| Nazgul Scream | При каждом движении, при выходе из резерва или никогда | Once |
+| Nazgul Scream | `Always` при смене региона и вытяжке из Hunt Pool, `Once` при выходе из резерва, `Never` без автоматического крика | Once |
 | Rule Warnings | Предупреждения о движении, проводнике и лимите руки | On |
 | Dice Pack | Набор оформления кубиков `Original` или `Anniversary`. При замене скрипт пытается сохранить текущую грань. | Original |
 
-**Крик назгулов требует проверки.** Для [крика назгулов](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L801) панель меняет `ScreamSettingType`, а [движение](../mod/src/WarOfTheRing.lua#L814) и [мешок](../mod/src/WarOfTheRing/Hunt_Pool.002387.lua#L45) читают переменную `Scream`. Варианты `Always` и `Never` могут вести себя как `Once`.
+В [Preferences Panel](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L804) подтвердите изменения кнопкой `Apply`. До подтверждения [движение](../mod/src/WarOfTheRing.lua#L813) и [Hunt Pool](../mod/src/WarOfTheRing/Hunt_Pool.002387.lua#L45) используют прежний режим. `Cancel` возвращает сохранённые значения.
 
 ### Звук и предметы на столе
 
-- Звук переключается на стартовом экране, в [Preferences Panel](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L906) и на Sound Cube. События движения, смены состояния Братства и победы могут вызывать эффекты. У попаданий на боевых панелях есть отдельный прямой вызов звука. Проверьте его при `Off`.
+- Звук можно переключить на стартовом экране, в Preferences Panel или на Sound Cube. Общий `Off` отключает и звуки попаданий на обеих боевых панелях, и эффекты порчи правителей. `On` возвращает звук с выбранным режимом крика.
 - Маленькие кнопки `>` на девяти [планшетах резервов](../mod/src/WarOfTheRing/Reserves) проигрывают эффекты. У Рохана две кнопки, у Изенгарда три. Эти кнопки не нанимают войска.
 - В сохранении 11 PDF. Есть правила базы и трёх больших дополнений, материалы BotF, HftR и TFoE, FAQ, Annotated Play Guide, The Esoteric Order of Gamers Guide и памятка `Unit Sorting Hot Keys Guide`. Наличие PDF в файле не гарантирует доступность ссылки.
 - `Components Bag` содержит шаблоны для расстановки, смены моделей и кубиков. Скрипты [армий](../mod/src/includes/ArmySpawnController.ttslua#L1514) и [персонажей](../mod/src/includes/CharacterSpawnController.ttslua#L300) назначают созданным фигурам обработчики движения. `Removed from the Game` используется для выведенных компонентов. Не опустошайте эти мешки при уборке стола.

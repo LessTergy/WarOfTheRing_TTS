@@ -62,18 +62,21 @@ function InitPreferences()
     UpdateSettingsCache()
 
     ModelLockSetting = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "ModelLock", Default = "0" }) == "1"
-    if Global.getVar("Mute") then
-        Sound = "Off"
-    else
-        Sound = "On"
-    end
+    Global.call("RestoreMute")
 
     ScreamSettingType = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Scream", Default = "Once" })
-    --Always,Once,Never
+    Scream = ScreamSettingType -- Movement and the Hunt Pool read only the applied setting.
     WarningsSettingType = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Warnings", Default = "On" })
     --On,Off
     Global.setVar("RulesWarnings", WarningsSettingType == "On")
     ApplySettingsFlag = false
+    SyncSound()
+end
+
+function SyncSound()
+    Sound = Global.getVar("Mute") and "Off" or "On"
+    local notes = Global.call("UpdateTag", { Text = self.getGMNotes(), Tag = "Sound", Value = Sound })
+    if notes ~= self.getGMNotes() then self.setGMNotes(notes) end
     UpdatePanel()
 end
 
@@ -860,22 +863,6 @@ function ApplyButton()
     )
 
     function ApplyPreferencesCoroutine()
-        local SoundCube = getObjectFromGUID("74cc15")
-        --Sound
-        if SoundCube == nil then
-            printToAll("Sound Cube is missing so sounds are Muted.")
-            Global.setVar("Mute", true)
-            Sound = "Off"
-        elseif Sound == "On" then
-            Global.setVar("Mute", false)
-            SoundCube.setDescription("SoundCube;")
-            SoundCube.call("Menu")
-        else
-            Sound = "Off"
-            Global.setVar("Mute", true)
-            SoundCube.setDescription("SoundCube;Muted;")
-        end
-
         coroutine.yield(0)
         --get out new figurine templates
         local ComponentBag = getObjectFromGUID("0e5fd1")
@@ -1238,12 +1225,10 @@ function RecordPreferences()
     -- if models locked.
     Notes = Notes .. "MtDoom:" .. Settings.MountDoomType .. ";"
     Notes = Notes .. "Settlements:" .. Settings.SettlementsType .. ";"
-    if Sound then
-        Notes = Notes .. "Sound:On;"
-    else
-        Notes = Notes .. "Sound:Off;"
-    end
-
+    local muted = Global.call("SetMute", { muted = Sound == "Off", fromPreferences = true })
+    Sound = muted and "Off" or "On"
+    Notes = Notes .. "Sound:" .. Sound .. ";"
+    Scream = ScreamSettingType
     Notes = Notes .. "Scream:" .. ScreamSettingType .. ";"
     Notes = Notes .. "Warnings:" .. WarningsSettingType .. ";"
     Notes = Notes .. "Dice:" .. Settings.DiceType .. ";"

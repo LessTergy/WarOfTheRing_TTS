@@ -1,4 +1,5 @@
 function onLoad()
+    Global.call("RestoreMute")
     Menu()
 end
 
@@ -24,16 +25,5 @@ function Menu()
 end
 
 function ToggleMute()
-    if Global.getVar("Mute") then
-        Global.setVar("Mute", false)
-    else
-        --Global.call("PlaySound",{ID=})    --silence.
-        Global.setVar("Mute", true)
-    end
-    Menu()
-    --update main board also?
-    if string.find(getObjectFromGUID(Global.getVar("GamePanelID")).getDescription(), "Step:BeginMenu;") ~= nil then
-        getObjectFromGUID(Global.getVar("GamePanelID")).setVar("NextStep", "BeginMenu")
-        getObjectFromGUID(Global.getVar("GamePanelID")).setVar("Step", "")
-    end
+    Global.call("SetMute", { muted = not Global.getVar("Mute") })
 end

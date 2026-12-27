@@ -858,7 +858,9 @@ function addHit(die_idx, die, hit_result, roll_info, on_roll_step)
                 cube_idx = cube_idx + 5
                 sound_idx = sound_idx + BATTLE_HITS_COUNT
             end
-            BATTLE_HITS_CUBES[cube_idx].AssetBundle.playTriggerEffect(sound_idx)
+            if not Global.getVar("Mute") then
+                BATTLE_HITS_CUBES[cube_idx].AssetBundle.playTriggerEffect(sound_idx)
+            end
         elseif (roll_info.type == 'Hunt') then
             if (roll_info.total_hits == 1) then
                 -- Play a successful hunt sound! but only on the first success

@@ -150,7 +150,7 @@ function onLoad()
     if getObjectFromGUID(GamePanelID) == nil then
         Scripting = false
     end
-
+    RestoreMute()
     InitRegions()
     InitGrid()
 
@@ -3772,4 +3772,31 @@ function GetHandSeats()
         seats[color] = getObjectFromGUID(guid) ~= nil
     end
     return seats
+end
+
+-- The cube description survives saves and is available before object onLoad handlers finish.
+function RestoreMute()
+    local cube = getObjectFromGUID(SoundCubeID)
+    Mute = not cube or cube.getDescription():find("Muted;", 1, true) ~= nil
+    return Mute
+end
+
+function SetMute(params)
+    local cube = getObjectFromGUID(SoundCubeID)
+    Mute = not cube or params.muted
+    if cube then
+        cube.setDescription(Mute and "SoundCube;Muted;" or "SoundCube;")
+        cube.call("Menu")
+    else
+        printToAll("Sound Cube is missing so sounds are Muted.")
+    end
+
+    local preferences = getObjectFromGUID("c35be9")
+    if preferences and not params.fromPreferences then preferences.call("SyncSound") end
+    local panel = getObjectFromGUID(GamePanelID)
+    if panel and panel.getVar("Step") == "BeginMenu" then
+        panel.setVar("NextStep", "BeginMenu")
+        panel.setVar("Step", "")
+    end
+    return Mute
 end

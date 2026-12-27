@@ -16,10 +16,10 @@
 | Шаг | Что переводит панель дальше |
 | --- | --- |
 | [BeginMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2562) | `ClickBegin` ведёт к выбору игроков. `ClickNoScripting` назначает `KillGamePanel`, выключает автоматизацию через диспетчер и удаляет панель |
-| [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2794) → [ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2929) | Выбор обновляет своё меню. Подтверждение режима убирает лишние зоны рук. Подтверждение дополнений назначает `SetupUnits` |
+| [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2778) → [ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2913) | Выбор обновляет своё меню. Подтверждение режима убирает лишние зоны рук. Подтверждение дополнений назначает `SetupUnits` |
 | [SetupUnits](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L522) | Создаются базовые персонажи и армии, обновляются ID. Затем идут меню HftR, TFoE, Древоборода и при LoME стартового проводника. Неактивные варианты пропускаются |
-| [SetupExpansions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3879) | По умолчанию дальше `SetupCompanions`. При LoME добавляется `AlternateCompanionsMenu`. При BotF выбор альтернативных спутников пропускается |
-| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4583) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
+| [SetupExpansions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3863) | По умолчанию дальше `SetupCompanions`. При LoME добавляется `AlternateCompanionsMenu`. При BotF выбор альтернативных спутников пропускается |
+| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4567) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
 | [SetupCompleteMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L533) | Панель перемешивает мешки, четыре колоды событий и при WoME колоды фракций. Сбрасывает `Turn` в 0 и обновляет флаги. `FullScripts` выбирает `StartTurn`, `BasicScripts` выбирает `BasicMenu` |
 
 ## Basic Scripts Only
@@ -69,6 +69,6 @@
 
 ## Известные расхождения
 
-- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5280) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
+- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5264) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
 
 Наблюдения относятся к исходникам. Результаты ручного воспроизведения ведутся в [основном плане](../REFACTORING_PLAN.md#маршрут).

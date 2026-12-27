@@ -395,7 +395,7 @@ function WhiteBrand()
     if getObjectFromGUID(BrandID) ~= nil then
         getObjectFromGUID(BrandID).setName("Brand: King of Dale (Awakened)")
         getObjectFromGUID(BrandID).setColorTint({ 1, 1, 1 })
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(42)
+        Global.call("PlaySound", { ID = 42 })
         RefreshPanel()
     end
 end
@@ -406,7 +406,7 @@ function WhiteDain()
     if getObjectFromGUID(DainID) ~= nil then
         getObjectFromGUID(DainID).setName("Dain: King Under the Mountain (Awakened)")
         getObjectFromGUID(DainID).setColorTint({ 1, 1, 1 })
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(44)
+        Global.call("PlaySound", { ID = 44 })
         RefreshPanel()
     end
 end
@@ -417,7 +417,7 @@ function WhiteDenethor()
     if getObjectFromGUID(DenethorID) ~= nil then
         getObjectFromGUID(DenethorID).setName("Denethor: Lord Steward of Gondor (Awakened)")
         getObjectFromGUID(DenethorID).setColorTint({ 1, 1, 1 })
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(46)
+        Global.call("PlaySound", { ID = 46 })
         RefreshPanel()
     end
 end
@@ -428,7 +428,7 @@ function WhiteTheoden()
     if getObjectFromGUID(TheodenID) ~= nil then
         getObjectFromGUID(TheodenID).setName("Theoden: King of the Riddermark (Awakened)")
         getObjectFromGUID(TheodenID).setColorTint({ 1, 1, 1 })
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(48)
+        Global.call("PlaySound", { ID = 48 })
         RefreshPanel()
     end
 end
@@ -439,7 +439,7 @@ function WhiteThranduil()
     if getObjectFromGUID(ThranduilID) ~= nil then
         getObjectFromGUID(ThranduilID).setName("Thranduil: King of the Woodland Realm (Awakened)")
         getObjectFromGUID(ThranduilID).setColorTint({ 1, 1, 1 })
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(50)
+        Global.call("PlaySound", { ID = 50 })
         RefreshPanel()
     end
 end
@@ -454,7 +454,7 @@ function BlackBrand()
         else
             getObjectFromGUID(BrandID).setColorTint({ 0, 0, 0 })
         end
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(43)
+        Global.call("PlaySound", { ID = 43 })
         RefreshPanel()
     end
 end
@@ -469,7 +469,7 @@ function BlackDain()
         else
             getObjectFromGUID(DainID).setColorTint({ 0, 0, 0 })
         end
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(45)
+        Global.call("PlaySound", { ID = 45 })
         RefreshPanel()
     end
 end
@@ -484,7 +484,7 @@ function BlackDenethor()
         else
             getObjectFromGUID(DenethorID).setColorTint({ 0, 0, 0 })
         end
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(47)
+        Global.call("PlaySound", { ID = 47 })
         RefreshPanel()
     end
 end
@@ -499,7 +499,7 @@ function BlackTheoden()
         else
             getObjectFromGUID(TheodenID).setColorTint({ 0, 0, 0 })
         end
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(49)
+        Global.call("PlaySound", { ID = 49 })
         RefreshPanel()
     end
 end
@@ -514,7 +514,7 @@ function BlackThranduil()
         else
             getObjectFromGUID(ThranduilID).setColorTint({ 0, 0, 0 })
         end
-        getObjectFromGUID("74cc15").AssetBundle.playTriggerEffect(51)
+        Global.call("PlaySound", { ID = 51 })
         RefreshPanel()
     end
 end

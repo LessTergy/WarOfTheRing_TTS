@@ -339,7 +339,7 @@ function onLoad()
     Phase = tonumber(ReadTag({ Text = self.getDescription(), Var = "Phase", Default = 0 })) or 0
     Turn = tonumber(ReadTag({ Text = self.getDescription(), Var = "Turn", Default = 0 })) or 0
     NextStep = ReadTag({ Text = self.getDescription(), Var = "Step", Default = "" })
-    Mute = string.find(getObjectFromGUID(Global.getVar("SoundCubeID")).getDescription(), "Muted;") ~= nil
+    Global.call("RestoreMute")
 
     pendingBotFCharacters = tonumber(ReadTag({ Text = self.getDescription(), Var = "BotFCharacters" }))
 
@@ -2771,23 +2771,7 @@ function CreateBeginMenu()
     end
 
     function ToggleMute()
-        self.clearButtons()
-        if getObjectFromGUID(Global.getVar("SoundCubeID")) == nil then
-            printToAll("Sound Cube is missing so sounds are Muted.")
-            Global.setVar("Mute", true)
-        else
-            if Global.getVar("Mute") then
-                Global.setVar("Mute", false)
-                getObjectFromGUID(Global.getVar("SoundCubeID")).setDescription("SoundCube;")
-            else
-                Global.setVar("Mute", true)
-                getObjectFromGUID(Global.getVar("SoundCubeID")).setDescription("SoundCube;Muted;")
-            end
-        end
-
-        getObjectFromGUID(Global.getVar("SoundCubeID")).call("Menu")
-        NextStep = StepType.BeginMenu
-        Step = StepType.Empty
+        Global.call("SetMute", { muted = not Global.getVar("Mute") })
     end
 end
 
