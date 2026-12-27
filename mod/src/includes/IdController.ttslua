@@ -113,7 +113,7 @@ function UpdateIDs()
     log("Updating Components IDs")
 
     local IDs = IDsBase
-    IDs.Companions.TheRingBearers = nil
+    IDs.RingInstances = {}
     local allObjects = getAllObjects()
 
     for _, Obj in pairs(allObjects) do
@@ -123,7 +123,7 @@ function UpdateIDs()
         if Obj.type == "Card" then
             -- ignore cards.
         elseif isRingFigure(Obj) then
-            IDs.Companions.TheRingBearers = Obj.getGUID()
+            IDs.RingInstances[Obj.getGUID()] = true
         elseif name == ShadowActionDice then
             UpdateDiceId(description, Obj, IDs)
         elseif name == FreePeoplesActionDie then
@@ -256,7 +256,22 @@ function UpdateIDs()
         end
     end
 
+    local first = next(IDs.RingInstances)
+    IDs.Companions.TheRingBearers = first
+    if first and next(IDs.RingInstances, first) then
+        IDs.Companions.TheRingBearers = nil
+        log("Ambiguous Companions.TheRingBearers")
+    end
     _G.IDs = IDs
+end
+
+function onObjectStateChange(object, oldGuid)
+    if IDsBase.RingInstances and IDsBase.RingInstances[oldGuid] then
+        if not isRingFigure(object) then
+            object.setDescription(object.getDescription() .. "Role:RingBearers;")
+        end
+        UpdateIDs()
+    end
 end
 
 function UpdateDiceId(description, newDiceObj, IDs)

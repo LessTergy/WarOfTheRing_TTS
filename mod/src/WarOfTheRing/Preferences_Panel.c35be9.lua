@@ -459,6 +459,7 @@ function ApplyButton()
 end
 
 function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
+    local models = Global.call("GetIDs").RingModels
     coroutine.yield(0)
 
     local TemplateGuidList = GetObjectFromComponentBag(ComponentBag, SearchConfig, SettingType)
@@ -466,6 +467,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
 
     for _, guid in pairs(TemplateGuidList) do
         local Template = getObjectFromGUID(guid)
+        local ringModel = models[SettingType] == guid
         printToAll(--[[text:preferences.updating]]"Updating " .. Template.getName()--[[/text]])
 
         -- go through all objects and look for those to replace
@@ -481,16 +483,25 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
                 goto continue
             end
 
-            if Template.getName() ~= Obj.getName() then
+            local ringFigure = Obj.getDescription():find("Role:RingBearers;", 1, true) ~= nil
+            if ringModel ~= ringFigure or (not ringModel and Template.getName() ~= Obj.getName()) then
                 goto continue
             end
 
-            if Template.getDescription() == Obj.getDescription() then
+            if Template.getDescription() == Obj.getDescription() or
+                (ringFigure and Obj.getDescription():find(";" .. SettingType .. ";", 1, true)) then
                 goto continue
             end
 
             position = Obj.getPosition()
             NewObj = Template.clone({ position })
+            if ringFigure then
+                local description = Obj.getDescription():gsub(";3D;", ";" .. SettingType .. ";")
+                    :gsub(";2D;", ";" .. SettingType .. ";"):gsub(";Square;", ";" .. SettingType .. ";")
+                NewObj.setDescription(description)
+                NewObj.setGMNotes(Obj.getGMNotes())
+                NewObj.setName(Obj.getName())
+            end
             NewObj.setLock(false)
             NewObj.setPosition({ position.x, position.y + 1, position.z })
             NewObj.setLuaScript(Obj.getLuaScript())

@@ -1,4 +1,60 @@
 return function(scenario, t)
+    scenario("Ring-bearers: replace one clone, change state and reload", function(game, save)
+        local models = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
+        local source = t.find(models, "912c22")
+        local function spawn(tableState, guid, description, notes)
+            local figure = tableState.spawn(setmetatable({GUID = guid, Description = description,
+                GMNotes = notes, Nickname = ""}, {__index = source}))
+            figure.type = "Figurine"
+            figure.getLuaScript = function() return "" end
+            figure.setLuaScript = function() end
+            figure.setLock = function() end
+            figure.destruct = function() tableState.objects[guid] = nil end
+            return figure
+        end
+        local desc = source.Description .. "Role:RingBearers;Keep;"
+        local notes = "Region:Rivendell;Other:42;"
+        local first = spawn(game, "copy01", desc, notes)
+        local second = spawn(game, "copy02", desc, notes)
+        local function verify(state, id)
+            state.global.call("UpdateIDs")
+            local ids = state.global.call("GetIDs")
+            local count = 0
+            for _ in pairs(ids.RingInstances) do count = count + 1 end
+            assert(count == 2 and ids.RingInstances.copy02 and ids.RingInstances[id])
+            assert(ids.Companions.TheRingBearers == nil)
+        end
+        verify(game, "copy01")
+        local prefs = game.load("c35be9")
+        local target = t.find(models, "d67c12")
+        local bag = game.load("0e5fd1")
+        function bag.getObjects() return {{guid = target.GUID, name = "renamed", description = target.Description}} end
+        function bag.takeObject()
+            local model = spawn(game, target.GUID, target.Description, "")
+            model.clone = function() return spawn(game, "copy03", target.Description, "") end
+            return model
+        end
+        function bag.putObject(model) model.destruct() end
+        local thread = coroutine.create(prefs.getVar("ReplaceObjects"))
+        assert(coroutine.resume(thread, bag, {first}, {Patterns = {"Character;"}, PositionOffset = 0}, "2D"))
+        while coroutine.status(thread) ~= "dead" do assert(coroutine.resume(thread)) end
+        verify(game, "copy03")
+        local replaced = game.objects.copy03
+        assert(replaced.getDescription() == desc:gsub("3D", "2D") and replaced.getGMNotes() == notes)
+        assert(second.getDescription() == desc and not game.objects.copy01)
+        replaced.destruct()
+        local changed = spawn(game, "copy04", target.Description .. "Keep;", notes)
+        game.global.getVar("onObjectStateChange")(changed, "copy03")
+        verify(game, "copy04")
+        local restored = t.newTable(save)
+        for _, obj in ipairs({second, changed}) do
+            spawn(restored, obj.getGUID(), obj.getDescription(), obj.getGMNotes())
+        end
+        verify(restored, "copy04")
+        restored.objects.copy02.destruct()
+        restored.global.call("UpdateIDs")
+        assert(restored.global.call("GetIDs").Companions.TheRingBearers == "copy04")
+    end)
     local function check(game, save, label)
         local card = game.load(t.ringBearers)
         local companion = game.load(t.gandalf)
