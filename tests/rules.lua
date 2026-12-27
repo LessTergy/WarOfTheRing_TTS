@@ -433,5 +433,6 @@ return function(save, language)
     dofile("tests/expansion_setup.lua")(scenario, helpers)
     dofile("tests/expansion_rewards.lua")(scenario, helpers)
     dofile("tests/victory.lua")(scenario, helpers)
+    dofile("tests/preferences.lua")(scenario, helpers)
     return failures
 end

@@ -71,7 +71,7 @@
 | Количество | Где проверять | Почему оставляем для ревью |
 |---:|---|---|
 | 75 | Nothing, в том числе 64 в Game Panel | Надписи нулевого размера или шаблон [CreateButton](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L500). Для активных кнопок имя присваивается позднее. |
-| 2 | ApplyPreferences, [702](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L702) и [894](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L894) | Надписи Please Wait с нулевыми размерами. |
+| 2 | ApplyPreferences, [659](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L659) и [851](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L851) | Надписи Please Wait с нулевыми размерами. |
 | 2 | [FuncName](../mod/src/WarOfTheRing.lua#L1340) | Ветви осады выбирают StartSiege или EndSiege в Global. Обе функции определены. |
 | 3 | GamePanelID и GamePanel | InPlay, ShowInformationText и AddFreePeopleDiceToHunt определены у 6158a0. |
 | 2 | SoundCubeID | Обе панели вызывают [Menu](../mod/src/WarOfTheRing/Sound_Cube.74cc15.lua#L5) у 74cc15. |

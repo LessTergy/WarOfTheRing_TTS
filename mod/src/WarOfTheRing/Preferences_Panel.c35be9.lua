@@ -1,5 +1,4 @@
 Settings = {
-    FigureScale = "100",
     CharactersType = "3D",
     NazgulType = "3D",
     ArmiesType = "3D",
@@ -52,7 +51,6 @@ function onLoad(save_state)
 end
 
 function InitPreferences()
-    Settings.FigureScale = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Scale", Default = "100" })
     Settings.CharactersType = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Characters", Default = "3D" })
     Settings.NazgulType = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Nazgul", Default = "3D" })
     Settings.ArmiesType = Global.call("ReadTag", { Text = self.getGMNotes(), Var = "Armies", Default = "3D" })
@@ -203,50 +201,17 @@ function UpdatePanel()
     end
 
     self.clearButtons()
-    --figure scale
-    self.createButton(
-        {
-            click_function = "FigureScaleDown",
-            function_owner = self,
-            label = "-",
-            position = { -1, 0.1, -1.3 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = { 1, 1, 1 },
-            font_color = { 0, 0, 0 },
-            width = 150,
-            height = 150,
-            font_size = 150,
-            tooltip = "Shrink Figures by -5%.\n(Applies instantly)"
-        }
-    )
-    self.createButton(
-        {
-            click_function = "FigureScaleUp",
-            function_owner = self,
-            label = "+",
-            position = { -0.5, 0.1, -1.3 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = { 1, 1, 1 },
-            font_color = { 0, 0, 0 },
-            width = 150,
-            height = 150,
-            font_size = 150,
-            tooltip = "Enlarge Figures by +5%.\n(Applies instantly)\nCaution: This could make a big mess!"
-        }
-    )
-    self.createButton(
-        {
-            click_function = "FigureScaleUp",
-            function_owner = self,
-            label = Settings.FigureScale .. "%",
-            position = { -0.75, 0.1, -1.3 },
-            scale = { 0.5, 0.5, 0.5 },
-            font_color = { 1, 1, 1 },
-            width = 0,
-            height = 0,
-            font_size = 100
-        }
-    )
+    -- The original texture has a baked-in caption above the model selectors.
+    self.createButton({
+        click_function = "ModelHeading",
+        function_owner = self,
+        label = "Figure Models",
+        position = { -1.21, 0.1, -1.28 },
+        scale = { 0.5, 0.5, 0.5 },
+        color = { 0.12, 0.18, 0.09 },
+        font_color = { 1, 1, 1 },
+        width = 790, height = 150, font_size = 100
+    })
     --armies model buttons
     self.createButton(
         {
@@ -684,15 +649,7 @@ function UpdatePanel()
     end
 end
 
-function FigureScaleUp()
-    Settings.FigureScale = Settings.FigureScale + 5
-    startLuaCoroutine(self, "ChangeFigureScaleCoroutine")
-end
-
-function FigureScaleDown()
-    Settings.FigureScale = Settings.FigureScale - 5
-    startLuaCoroutine(self, "ChangeFigureScaleCoroutine")
-end
+function ModelHeading() end
 
 function NewCharacters3D()
     function Characters3DCoroutine()
@@ -1271,7 +1228,6 @@ function RecordPreferences()
     --record settings
     Global.call("SetRulesWarnings", { enabled = WarningsSettingType == "On" })
     local Notes = ""
-    --Notes = Notes .. "Scale:" .. FigureScale .. ";"
     Notes = Notes .. "Characters:" .. Settings.CharactersType .. ";"
     Notes = Notes .. "Nazgul:" .. Settings.NazgulType .. ";"
     Notes = Notes .. "Armies:" .. Settings.ArmiesType .. ";"
@@ -1292,38 +1248,6 @@ function RecordPreferences()
     Notes = Notes .. "Warnings:" .. WarningsSettingType .. ";"
     Notes = Notes .. "Dice:" .. Settings.DiceType .. ";"
     self.setGMNotes(Notes)
-end
-
-function ChangeFigureScaleCoroutine()
-    self.clearButtons()
-    self.createButton(
-        {
-            click_function = "Nothing",
-            function_owner = self,
-            label = "Please Wait\n\n(Changing Figure Scale)",
-            position = { 0, 0.1, 0 },
-            width = 0,
-            height = 0,
-            font_size = 100,
-            font_color = { 1, 1, 1 }
-        }
-    )
-
-    coroutine.yield(0)
-
-    for _, Obj in pairs(getAllObjects()) do
-        if ObjectIsFigurine(Obj) and ObjectIsUnit(Obj) then
-            --Obj.setScale({Obj.getScale().x * ScaleMult, Obj.getScale().y * ScaleMult, Obj.getScale().z * ScaleMult})
-        end
-    end
-
-    coroutine.yield(0)
-
-    print("FigureScale:", string.format("%.0f", Settings.FigureScale))
-    Global.call("UpdateTag",
-        { Text = self.getGMNotes(), Tag = "Scale", Value = string.format("%.0f", Settings.FigureScale) })
-    UpdatePanel()
-    return 1
 end
 
 function ObjectIsFigurine(Obj)

@@ -183,7 +183,6 @@
 | Characters | Объёмные модели, плоские стоящие фигурки или квадратные фишки | 3D Models |
 | Factions | Варианты армий для фракций WoME | 3D Models |
 | Nazgul | Объёмные модели, плоские стоящие фигурки, круглые или квадратные фишки | 3D Models |
-| Figure Scale | Кнопки `-` и `+` меняют показатель на 5 процентных пунктов | 100% |
 | Mount Doom | Объёмный или плоский трек | 3D |
 | Settlements | Объёмные или плоские поселения и укрепления | Flat |
 | Sound Effects | Включить или заглушить эффекты | On |
@@ -191,11 +190,11 @@
 | Rule Warnings | Предупреждения о движении, проводнике и лимите руки | On |
 | Dice Pack | Набор оформления кубиков `Original` или `Anniversary`. При замене скрипт пытается сохранить текущую грань. | Original |
 
-**Две настройки требуют проверки.** Для [масштаба](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L1297) изменение надписи реализовано, но вызов `setScale` закомментирован. Для [крика назгулов](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L845) панель меняет `ScreamSettingType`, а [движение](../mod/src/WarOfTheRing.lua#L814) и [мешок](../mod/src/WarOfTheRing/Hunt_Pool.002387.lua#L45) читают переменную `Scream`. Варианты `Always` и `Never` могут вести себя как `Once`.
+**Крик назгулов требует проверки.** Для [крика назгулов](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L801) панель меняет `ScreamSettingType`, а [движение](../mod/src/WarOfTheRing.lua#L814) и [мешок](../mod/src/WarOfTheRing/Hunt_Pool.002387.lua#L45) читают переменную `Scream`. Варианты `Always` и `Never` могут вести себя как `Once`.
 
 ### Звук и предметы на столе
 
-- Звук переключается на стартовом экране, в [Preferences Panel](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L905) и на Sound Cube. События движения, смены состояния Братства и победы могут вызывать эффекты. У попаданий на боевых панелях есть отдельный прямой вызов звука. Проверьте его при `Off`.
+- Звук переключается на стартовом экране, в [Preferences Panel](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L906) и на Sound Cube. События движения, смены состояния Братства и победы могут вызывать эффекты. У попаданий на боевых панелях есть отдельный прямой вызов звука. Проверьте его при `Off`.
 - Маленькие кнопки `>` на девяти [планшетах резервов](../mod/src/WarOfTheRing/Reserves) проигрывают эффекты. У Рохана две кнопки, у Изенгарда три. Эти кнопки не нанимают войска.
 - В сохранении 11 PDF. Есть правила базы и трёх больших дополнений, материалы BotF, HftR и TFoE, FAQ, Annotated Play Guide, The Esoteric Order of Gamers Guide и памятка `Unit Sorting Hot Keys Guide`. Наличие PDF в файле не гарантирует доступность ссылки.
 - `Components Bag` содержит шаблоны для расстановки, смены моделей и кубиков. Скрипты [армий](../mod/src/includes/ArmySpawnController.ttslua#L1514) и [персонажей](../mod/src/includes/CharacterSpawnController.ttslua#L300) назначают созданным фигурам обработчики движения. `Removed from the Game` используется для выведенных компонентов. Не опустошайте эти мешки при уборке стола.
