@@ -59,7 +59,7 @@
     ["map.posZ", 0.02],
     ["map.scaleX", 16.3],
     ["map.scaleZ", 16.3],
-    ["save.GameMode", "Р’РѕР№РЅР° РљРѕР»СЊС†Р° (War of the Ring)"],
+    ["save.GameMode", "War of the Ring"],
     ["save.SaveName", "WarOfTheRing"],
     ["theBroodsOfShelob.ImageSecondaryURL", "https://steamusercontent-a.akamaihd.net/ugc/1836922259142826443/2CCB88A17959F56D719540A750FEF4692E97C789/"],
     ["theBroodsOfShelob.ImageURL", "https://steamusercontent-a.akamaihd.net/ugc/1836922259142826209/9D945992C6CE2FB51AACD61FB0356BE2649FBF62/"],

@@ -43,6 +43,14 @@ test("localized builds isolate sources, editions and failed writes", async () =>
             const profile = await readProfile(language, path.join(mod, "locales"));
             const result = await resolveProfile(path.join(mod, "src", file), profile);
             const save = JSON.parse(data);
+            const gameMode = language === "en" ? "War of the Ring" : "Война Кольца (War of the Ring)";
+            assert.strictEqual(profile.values.get("save.GameMode"), gameMode, language + " profile");
+            assert.strictEqual(save.GameMode, gameMode, language + " Game Name");
+            assert.strictEqual(save.SaveName, language === "en" ? "WarOfTheRing" : "Война Кольца RUS + All DLC");
+            if (language === "en") {
+                const manifest = await fs.readJson(path.join(mod, "src", file));
+                assert.strictEqual(manifest.Save.GameMode, gameMode, "default Game Name");
+            }
             const scripts = [save, ...save.ObjectStates].map((o) => (o.LuaScript || "").replace(/\r\n/g, "\n"));
             for (const [name, source] of Array.from(result.scripts)) {
                 const expected = source.replace(/\r\n/g, "\n").trim();

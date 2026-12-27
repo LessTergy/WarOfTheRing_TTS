@@ -111,7 +111,11 @@ async function checkEdition(edition: Edition, file: string, english?: Save) {
         const actual = field
             .split(".")
             .reduce((value: unknown, part) => (value as Record<string, unknown>)[part], owner);
-        assert.strictEqual(actual, profile.values.get(key), `${edition} ${key} ${guid}.${field}`);
+        // The frozen EN save predates the Game Name correction. Its full hash is checked above.
+        const expectedValue = edition === "EN" && key === "save.GameMode"
+            ? "Р’РѕР№РЅР° РљРѕР»СЊС†Р° (War of the Ring)"
+            : profile.values.get(key);
+        assert.strictEqual(actual, expectedValue, `${edition} ${key} ${guid}.${field}`);
     }
     // The old RU Erebor controller omits one blank line after setRotation.
     const lua = (text: string) =>
