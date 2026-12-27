@@ -17,6 +17,7 @@ return function(globalScript, panelScript, flat, record)
         return {
             setPosition = place, setPositionSmooth = place, setRotation = noop,
             setLock = noop, destruct = noop, putObject = noop, setLuaScript = noop,
+            getDescription = function() return "" end, setDescription = noop,
             getLuaScript = noop, getTable = function() return {} end,
             clone = function(params)
                 local p = params.position

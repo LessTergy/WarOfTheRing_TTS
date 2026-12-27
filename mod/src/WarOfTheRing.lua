@@ -3557,7 +3557,7 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
                 info.total_hp = info.total_hp + 2
                 if name == "Isengard Elite" or (teamShadow and name == "Southron/Easterling Elite") then
                     if sarumanInPlay == nil then
-                        sarumanInPlay = panel.call("InPlay", { Name = "Saruman: Corrupted Wizard", Description = "Minion;" })
+                        sarumanInPlay = panel.call("InPlay", { Role = "Saruman", Description = "Minion;" })
                     end
                     if sarumanInPlay then
                         info.leaders = info.leaders + 1

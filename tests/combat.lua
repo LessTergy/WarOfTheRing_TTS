@@ -10,6 +10,10 @@ return function(scenario, t)
             local template = t.find(units, id)
             local copy = setmetatable({GUID = id .. "-" .. (#selected + 1)}, {__index = template})
             local unit = game.spawn(copy)
+            if id == saruman then
+                unit.setDescription(template.Description .. "Role:Saruman;")
+                unit.setName("")
+            end
             unit.setPosition({10 + #selected / 10, 1, 8})
             unit.setGMNotes("Region:Minas Tirith;")
             if not unselected then table.insert(selected, unit) end

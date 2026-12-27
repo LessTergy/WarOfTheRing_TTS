@@ -40,7 +40,22 @@ export function bindRoles(source: string, objects: SourceObject[]) {
             return key + " = " + JSON.stringify(target.GUID);
         });
     if (events.includes("--[[event:")) throw new Error("Malformed event binding");
-    return events.replace(/(\w+) = --\[\[card:(\d+)\]\]"(\w+)"/g, (_, key, card, guid) => {
+    const models = events.replace(/(\w+) = --\[\[models\]\](\{[^\n]+\})/g, (_, role, body: string) => {
+        if (seen.has(role)) throw new Error("Duplicate model role " + role);
+        seen.add(role);
+        const bag = objects.find(o => o.object.GUID === "0e5fd1");
+        for (const setting of ["2D", "3D", "Square"]) {
+            const field = setting === "Square" ? setting : '\\["' + setting + '"\\]';
+            const guid = new RegExp(field + ' = "([a-f0-9]{6})"').exec(body)?.[1];
+            const matches = objects.filter(o => o.parent === bag?.path && o.object.GUID === guid);
+            const desc = matches[0]?.object.Description || "";
+            if (!guid || seen.has(guid) || matches.length !== 1 || !/^(Character|Minion);/.test(desc) ||
+                !desc.includes(";" + setting + ";")) throw new Error("Invalid model " + role + "." + setting);
+            seen.add(guid);
+        }
+        return role + " = " + body;
+    });
+    return models.replace(/(\w+) = --\[\[card:(\d+)\]\]"(\w+)"/g, (_, key, card, guid) => {
         const role = "Cards." + key;
         const targets = objects.filter(o => o.object.GUID === guid);
         const target = targets[0]?.object;

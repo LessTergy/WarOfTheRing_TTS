@@ -34,7 +34,7 @@ export const positions: Record<string, Position[]> = {
     "CharacterSpawnController.ttslua": [
         {
             key: "thranduil",
-            owner: 'Name = "Thranduil: King of the Woodland Realm"',
+            owner: 'Role = "Thranduil"',
             original: [14.87, 0.96, 15.15],
             axes: "xz",
         },

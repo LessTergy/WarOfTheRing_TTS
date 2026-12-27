@@ -15,6 +15,12 @@ function onLoad(save_state)
     RefreshPanel()
 end
 
+local function setRulerState(obj, state, caption)
+    local description = obj.getDescription():gsub("RulerState:%w+;", "")
+    obj.setDescription(description .. "RulerState:" .. state .. ";")
+    obj.setName(caption)
+end
+
 function RefreshPanel()
     self.clearButtons()
 
@@ -31,37 +37,37 @@ function RefreshPanel()
     HuntPoolID = IDs.HuntTileBag
 
     if getObjectFromGUID(BrandID) ~= nil then
-        if getObjectFromGUID(BrandID).getName() == "Brand: King of Dale (Awakened)" then
+        if getObjectFromGUID(BrandID).getDescription():find("RulerState:Awakened;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Awakened", position = { -0.15, 0.2, -0.69 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 1, 1, 1 } })
-        elseif getObjectFromGUID(BrandID).getName() == "Brand: Corrupted Ruler" then
+        elseif getObjectFromGUID(BrandID).getDescription():find("RulerState:Corrupted;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Corrupted", position = { -0.15, 0.2, -0.53 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 0, 0, 0 } })
         end
     end
     if getObjectFromGUID(DainID) ~= nil then
-        if getObjectFromGUID(DainID).getName() == "Dain: King Under the Mountain (Awakened)" then
+        if getObjectFromGUID(DainID).getDescription():find("RulerState:Awakened;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Awakened", position = { -0.15, 0.2, -0.37 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 1, 1, 1 } })
-        elseif getObjectFromGUID(DainID).getName() == "Dain: Corrupted Ruler" then
+        elseif getObjectFromGUID(DainID).getDescription():find("RulerState:Corrupted;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Corrupted", position = { -0.15, 0.2, -0.19 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 0, 0, 0 } })
         end
     end
     if getObjectFromGUID(DenethorID) ~= nil then
-        if getObjectFromGUID(DenethorID).getName() == "Denethor: Lord Steward of Gondor (Awakened)" then
+        if getObjectFromGUID(DenethorID).getDescription():find("RulerState:Awakened;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Awakened", position = { -0.15, 0.2, -0.02 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 1, 1, 1 } })
-        elseif getObjectFromGUID(DenethorID).getName() == "Denethor: Corrupted Ruler" then
+        elseif getObjectFromGUID(DenethorID).getDescription():find("RulerState:Corrupted;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Corrupted", position = { -0.15, 0.2, 0.13 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 0, 0, 0 } })
         end
     end
     if getObjectFromGUID(TheodenID) ~= nil then
-        if getObjectFromGUID(TheodenID).getName() == "Theoden: King of the Riddermark (Awakened)" then
+        if getObjectFromGUID(TheodenID).getDescription():find("RulerState:Awakened;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Awakened", position = { -0.15, 0.2, 0.32 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 1, 1, 1 } })
-        elseif getObjectFromGUID(TheodenID).getName() == "Theoden: Corrupted Ruler" then
+        elseif getObjectFromGUID(TheodenID).getDescription():find("RulerState:Corrupted;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Corrupted", position = { -0.15, 0.2, 0.47 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 0, 0, 0 } })
         end
     end
     if getObjectFromGUID(ThranduilID) ~= nil then
-        if getObjectFromGUID(ThranduilID).getName() == "Thranduil: King of the Woodland Realm (Awakened)" then
+        if getObjectFromGUID(ThranduilID).getDescription():find("RulerState:Awakened;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Awakened", position = { -0.15, 0.2, 0.65 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 1, 1, 1 } })
-        elseif getObjectFromGUID(ThranduilID).getName() == "Thranduil: Corrupted Ruler" then
+        elseif getObjectFromGUID(ThranduilID).getDescription():find("RulerState:Corrupted;", 1, true) then
             self.createButton({ click_function = "RefreshPanel", function_owner = self, label = "Corrupted", position = { -0.15, 0.2, 0.82 }, scale = { 0.2, 0.2, 0.2 }, width = 0, height = 0, font_size = 150, font_color = { 0, 0, 0 } })
         end
     end
@@ -323,7 +329,7 @@ function GrayBrand()
     local IDs = Global.call("GetIDs")
     BrandID = IDs.Companions.Brand
     if getObjectFromGUID(BrandID) ~= nil then
-        getObjectFromGUID(BrandID).setName("Brand: King of Dale")
+        setRulerState(getObjectFromGUID(BrandID), "Normal", "Brand: King of Dale")
         if string.find(getObjectFromGUID(BrandID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(BrandID).setColorTint({ 0.75, 0.75, 0.75 })
         else
@@ -337,7 +343,7 @@ function GrayDain()
     local IDs = Global.call("GetIDs")
     DainID = IDs.Companions.Dain
     if getObjectFromGUID(DainID) ~= nil then
-        getObjectFromGUID(DainID).setName("Dain: King Under the Mountain")
+        setRulerState(getObjectFromGUID(DainID), "Normal", "Dain: King Under the Mountain")
         if string.find(getObjectFromGUID(DainID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(DainID).setColorTint({ 0.75, 0.75, 0.75 })
         else
@@ -351,7 +357,7 @@ function GrayDenethor()
     local IDs = Global.call("GetIDs")
     DenethorID = IDs.Companions.Denethor
     if getObjectFromGUID(DenethorID) ~= nil then
-        getObjectFromGUID(DenethorID).setName("Denethor: Lord Steward of Gondor")
+        setRulerState(getObjectFromGUID(DenethorID), "Normal", "Denethor: Lord Steward of Gondor")
         if string.find(getObjectFromGUID(DenethorID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(DenethorID).setColorTint({ 0.75, 0.75, 0.75 })
         else
@@ -365,7 +371,7 @@ function GrayTheoden()
     local IDs = Global.call("GetIDs")
     TheodenID = IDs.Companions.Theoden
     if getObjectFromGUID(TheodenID) ~= nil then
-        getObjectFromGUID(TheodenID).setName("Theoden: King of the Riddermark")
+        setRulerState(getObjectFromGUID(TheodenID), "Normal", "Theoden: King of the Riddermark")
         if string.find(getObjectFromGUID(TheodenID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(TheodenID).setColorTint({ 0.75, 0.75, 0.75 })
         else
@@ -379,7 +385,7 @@ function GrayThranduil()
     local IDs = Global.call("GetIDs")
     ThranduilID = IDs.Companions.Thranduil
     if getObjectFromGUID(ThranduilID) ~= nil then
-        getObjectFromGUID(ThranduilID).setName("Thranduil: King of the Woodland Realm")
+        setRulerState(getObjectFromGUID(ThranduilID), "Normal", "Thranduil: King of the Woodland Realm")
         if string.find(getObjectFromGUID(ThranduilID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(ThranduilID).setColorTint({ 0.75, 0.75, 0.75 })
         else
@@ -393,7 +399,7 @@ function WhiteBrand()
     local IDs = Global.call("GetIDs")
     BrandID = IDs.Companions.Brand
     if getObjectFromGUID(BrandID) ~= nil then
-        getObjectFromGUID(BrandID).setName("Brand: King of Dale (Awakened)")
+        setRulerState(getObjectFromGUID(BrandID), "Awakened", "Brand: King of Dale (Awakened)")
         getObjectFromGUID(BrandID).setColorTint({ 1, 1, 1 })
         Global.call("PlaySound", { ID = 42 })
         RefreshPanel()
@@ -404,7 +410,7 @@ function WhiteDain()
     local IDs = Global.call("GetIDs")
     DainID = IDs.Companions.Dain
     if getObjectFromGUID(DainID) ~= nil then
-        getObjectFromGUID(DainID).setName("Dain: King Under the Mountain (Awakened)")
+        setRulerState(getObjectFromGUID(DainID), "Awakened", "Dain: King Under the Mountain (Awakened)")
         getObjectFromGUID(DainID).setColorTint({ 1, 1, 1 })
         Global.call("PlaySound", { ID = 44 })
         RefreshPanel()
@@ -415,7 +421,7 @@ function WhiteDenethor()
     local IDs = Global.call("GetIDs")
     DenethorID = IDs.Companions.Denethor
     if getObjectFromGUID(DenethorID) ~= nil then
-        getObjectFromGUID(DenethorID).setName("Denethor: Lord Steward of Gondor (Awakened)")
+        setRulerState(getObjectFromGUID(DenethorID), "Awakened", "Denethor: Lord Steward of Gondor (Awakened)")
         getObjectFromGUID(DenethorID).setColorTint({ 1, 1, 1 })
         Global.call("PlaySound", { ID = 46 })
         RefreshPanel()
@@ -426,7 +432,7 @@ function WhiteTheoden()
     local IDs = Global.call("GetIDs")
     TheodenID = IDs.Companions.Theoden
     if getObjectFromGUID(TheodenID) ~= nil then
-        getObjectFromGUID(TheodenID).setName("Theoden: King of the Riddermark (Awakened)")
+        setRulerState(getObjectFromGUID(TheodenID), "Awakened", "Theoden: King of the Riddermark (Awakened)")
         getObjectFromGUID(TheodenID).setColorTint({ 1, 1, 1 })
         Global.call("PlaySound", { ID = 48 })
         RefreshPanel()
@@ -437,7 +443,7 @@ function WhiteThranduil()
     local IDs = Global.call("GetIDs")
     ThranduilID = IDs.Companions.Thranduil
     if getObjectFromGUID(ThranduilID) ~= nil then
-        getObjectFromGUID(ThranduilID).setName("Thranduil: King of the Woodland Realm (Awakened)")
+        setRulerState(getObjectFromGUID(ThranduilID), "Awakened", "Thranduil: King of the Woodland Realm (Awakened)")
         getObjectFromGUID(ThranduilID).setColorTint({ 1, 1, 1 })
         Global.call("PlaySound", { ID = 50 })
         RefreshPanel()
@@ -448,7 +454,7 @@ function BlackBrand()
     local IDs = Global.call("GetIDs")
     BrandID = IDs.Companions.Brand
     if getObjectFromGUID(BrandID) ~= nil then
-        getObjectFromGUID(BrandID).setName("Brand: Corrupted Ruler")
+        setRulerState(getObjectFromGUID(BrandID), "Corrupted", "Brand: Corrupted Ruler")
         if string.find(getObjectFromGUID(BrandID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(BrandID).setColorTint({ 0.25, 0.25, 0.25 })
         else
@@ -463,7 +469,7 @@ function BlackDain()
     local IDs = Global.call("GetIDs")
     DainID = IDs.Companions.Dain
     if getObjectFromGUID(DainID) ~= nil then
-        getObjectFromGUID(DainID).setName("Dain: Corrupted Ruler")
+        setRulerState(getObjectFromGUID(DainID), "Corrupted", "Dain: Corrupted Ruler")
         if string.find(getObjectFromGUID(DainID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(DainID).setColorTint({ 0.25, 0.25, 0.25 })
         else
@@ -478,7 +484,7 @@ function BlackDenethor()
     local IDs = Global.call("GetIDs")
     DenethorID = IDs.Companions.Denethor
     if getObjectFromGUID(DenethorID) ~= nil then
-        getObjectFromGUID(DenethorID).setName("Denethor: Corrupted Ruler")
+        setRulerState(getObjectFromGUID(DenethorID), "Corrupted", "Denethor: Corrupted Ruler")
         if string.find(getObjectFromGUID(DenethorID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(DenethorID).setColorTint({ 0.25, 0.25, 0.25 })
         else
@@ -493,7 +499,7 @@ function BlackTheoden()
     local IDs = Global.call("GetIDs")
     TheodenID = IDs.Companions.Theoden
     if getObjectFromGUID(TheodenID) ~= nil then
-        getObjectFromGUID(TheodenID).setName("Theoden: Corrupted Ruler")
+        setRulerState(getObjectFromGUID(TheodenID), "Corrupted", "Theoden: Corrupted Ruler")
         if string.find(getObjectFromGUID(TheodenID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(TheodenID).setColorTint({ 0.25, 0.25, 0.25 })
         else
@@ -508,7 +514,7 @@ function BlackThranduil()
     local IDs = Global.call("GetIDs")
     ThranduilID = IDs.Companions.Thranduil
     if getObjectFromGUID(ThranduilID) ~= nil then
-        getObjectFromGUID(ThranduilID).setName("Thranduil: Corrupted Ruler")
+        setRulerState(getObjectFromGUID(ThranduilID), "Corrupted", "Thranduil: Corrupted Ruler")
         if string.find(getObjectFromGUID(ThranduilID).getDescription(), "Marble;") ~= nil then
             getObjectFromGUID(ThranduilID).setColorTint({ 0.25, 0.25, 0.25 })
         else

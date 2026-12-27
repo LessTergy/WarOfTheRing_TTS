@@ -121,6 +121,37 @@ local IDsBase = {
         Wormtongue = --[[event:8c377e:205621]]"accb2a",
         ThreatsAndPromisesKoME = --[[event:cc76b8:214235]]"0ecc61",
     },
+    CharacterModels = {
+        Aragorn = --[[models]]{ ["2D"] = "0faa5a", ["3D"] = "48349c", Square = "9bbca2" },
+        TheBalrog = --[[models]]{ ["2D"] = "ae8ad7", ["3D"] = "0155a6", Square = "60d004" },
+        Boromir = --[[models]]{ ["2D"] = "e8403f", ["3D"] = "706850", Square = "840e49" },
+        Brand = --[[models]]{ ["2D"] = "cc1dd5", ["3D"] = "3d983d", Square = "82ee82" },
+        Dain = --[[models]]{ ["2D"] = "aad4ef", ["3D"] = "554922", Square = "a54ab5" },
+        Denethor = --[[models]]{ ["2D"] = "e6840f", ["3D"] = "79b781", Square = "502317" },
+        GandalfTheGrey = --[[models]]{ ["2D"] = "69dd38", ["3D"] = "e1ebc2", Square = "e5b564" },
+        GandalfTheWhite = --[[models]]{ ["2D"] = "27d117", ["3D"] = "da86b4", Square = "60bd5c" },
+        Gimli = --[[models]]{ ["2D"] = "a68c9b", ["3D"] = "eefb8f", Square = "694bab" },
+        Gollum = --[[models]]{ ["2D"] = "fe5a75", ["3D"] = "0df4d4", Square = "5d7909" },
+        Gothmog = --[[models]]{ ["2D"] = "d3004b", ["3D"] = "a9ca55", Square = "605841" },
+        LadyGaladriel = --[[models]]{ ["2D"] = "ac6faa", ["3D"] = "4bd72b", Square = "4aa546" },
+        Legolas = --[[models]]{ ["2D"] = "cb7ce5", ["3D"] = "9247bd", Square = "7438fb" },
+        LordElrond = --[[models]]{ ["2D"] = "93a672", ["3D"] = "070f3d", Square = "6bed0d" },
+        Meriadoc = --[[models]]{ ["2D"] = "773683", ["3D"] = "5f2dc7", Square = "929feb" },
+        Peregrin = --[[models]]{ ["2D"] = "d61029", ["3D"] = "d421d7", Square = "bcb921" },
+        Saruman = --[[models]]{ ["2D"] = "70e1af", ["3D"] = "d2697c", Square = "7752c4" },
+        Smeagol = --[[models]]{ ["2D"] = "957414", ["3D"] = "38461c", Square = "7d5dc3" },
+        Strider = --[[models]]{ ["2D"] = "4ad487", ["3D"] = "e92f3b", Square = "c4949b" },
+        Theoden = --[[models]]{ ["2D"] = "26c0f4", ["3D"] = "51d8e0", Square = "fc15aa" },
+        TheBlackSerpent = --[[models]]{ ["2D"] = "dba410", ["3D"] = "c4c009", Square = "255578" },
+        TheMouthOfSauronBN = --[[models]]{ ["2D"] = "a220b2", ["3D"] = "ba1a29", Square = "cbfbb8" },
+        TheMouthOfSauron = --[[models]]{ ["2D"] = "5755d0", ["3D"] = "446519", Square = "ecfd81" },
+        TheShadowOfMirkwood = --[[models]]{ ["2D"] = "21f475", ["3D"] = "fc67e9", Square = "256983" },
+        TheWitchKingCotR = --[[models]]{ ["2D"] = "91ea91", ["3D"] = "9f41c3", Square = "1e8358" },
+        TheWitchKing = --[[models]]{ ["2D"] = "e9a616", ["3D"] = "d73996", Square = "5aff93" },
+        Thranduil = --[[models]]{ ["2D"] = "c7b3d8", ["3D"] = "b6ec8b", Square = "e504d9" },
+        TreeBeard = --[[models]]{ ["2D"] = "e51819", ["3D"] = "925b37", Square = "964d05" },
+        Ugluk = --[[models]]{ ["2D"] = "52cbc0", ["3D"] = "63d531", Square = "a2ca2b" },
+    },
     RingModels = {
         ["2D"] = --[[id:RingModels.Flat]]"d67c12",
         ["3D"] = --[[id:RingModels.Solid]]"912c22",
@@ -179,7 +210,7 @@ local IDsBase = {
         FreeStrategy = "890b46",
         ShadowCharacter = "70fc9b",
         ShadowStrategy = "cc76b8",
-        RulerTokens = { Brand = "754777", Dain = "554922", Denethor = "f6198a", Theoden = "19e479", Thranduil = "518ae6" },
+        RulerTokens = { Brand = "754777", Dain = "55b8d8", Denethor = "f6198a", Theoden = "19e479", Thranduil = "518ae6" },
     },
     TFoE = {
         FreePeoplesStrategyEventCards = "4cd7e7",
@@ -218,6 +249,8 @@ IDsBase.CompanionOptions = {
     [IDsBase.Cards.Strider] = "Strider: Ranger of the North",
 }
 IDsBase.CompanionTokens = {
+    Aragorn = "826dfe",
+    GandalfTheWhite = "94dee9",
     ["Boromir"] = "13af4c",
     ["Meriadoc"] = "2d3902",
     ["Peregrin"] = "21b923",
@@ -233,6 +266,12 @@ for guid, option in pairs(IDsBase.CompanionOptions) do
     IDsBase.CardCompanions[guid] = role:match("^Meriadoc") or role:match("^Peregrin") or role
 end
 
+IDsBase.CharacterModels.RingBearers = IDsBase.RingModels
+IDsBase.TemplateRoles = {}
+for role, models in pairs(IDsBase.CharacterModels) do
+    for _, guid in pairs(models) do IDsBase.TemplateRoles[guid] = role end
+end
+
 local function isRingFigure(obj)
     if obj.type == "Card" then return false end
     for _, guid in pairs(IDsBase.RingModels) do
@@ -246,16 +285,36 @@ function UpdateIDs()
 
     local IDs = IDsBase
     IDs.RingInstances = {}
+    IDs.CharacterInstances = {}
+    IDs.Companions, IDs.Minions = {}, {}
+    local ambiguous = {}
     local allObjects = getAllObjects()
 
     for _, Obj in pairs(allObjects) do
         local name = Obj.getName()
-        local description = Obj.getDescription()
+        local description = Obj.getDescription() or ""
 
+        local guid = Obj.getGUID()
+        local role = IDs.TemplateRoles[guid] or description:match("Role:(%w+);")
         if Obj.type == "Card" then
             -- ignore cards.
         elseif isRingFigure(Obj) then
             IDs.RingInstances[Obj.getGUID()] = true
+        elseif role and IDs.CharacterModels[role] then
+            IDs.CharacterInstances[guid] = role
+            local group = description:find("Minion;", 1, true) and role ~= "Saruman" and IDs.Minions or IDs.Companions
+            if group[role] or ambiguous[role] then
+                group[role], ambiguous[role] = nil, true
+                log("Ambiguous character " .. role)
+            else
+                group[role] = guid
+            end
+        elseif guid == IDs.CompanionTokens.Smeagol then
+            IDs.Companions.SmeagolToken = guid
+        elseif guid == IDs.CompanionTokens.Aragorn then
+            IDs.Companions.AragornToken = guid
+        elseif guid == IDs.CompanionTokens.GandalfTheWhite then
+            IDs.Companions.GandalfTheWhiteToken = guid
         elseif name == ShadowActionDice then
             UpdateDiceId(description, Obj, IDs)
         elseif name == FreePeoplesActionDie then
@@ -278,113 +337,6 @@ function UpdateIDs()
             IDs.ShadowRulerDice = Obj.getGUID()
         elseif name == FreePeoplesRulerDie then
             IDs.FreePeoplesRulerDice = Obj.getGUID()
-        elseif name == "Gandalf the White: Emissary from the West" and
-            string.find(description, "Character;") ~= nil and
-            string.find(description, "Token;") == nil
-        then
-            IDs.Companions.GandalfTheWhite = Obj.getGUID()
-        elseif
-            name == "Gandalf the White: Emissary from the West" and
-            string.find(description, "Counter;Character;") ~= nil
-        then
-            IDs.Companions.GandalfTheWhiteToken = Obj.getGUID()
-        elseif
-            name == "Aragorn: Heir to Isildur" and string.find(description, "Character;") ~= nil and
-            string.find(description, "Token;") == nil
-        then
-            IDs.Companions.Aragorn = Obj.getGUID()
-        elseif
-            name == "Aragorn: Heir to Isildur" and string.find(description, "Counter;Character;") ~= nil
-        then
-            IDs.Companions.AragornToken = Obj.getGUID()
-        elseif
-            name == "Lady Galadriel: Keeper of Nenya" and
-            string.find(description, "Character;") ~= nil
-        then
-            IDs.Companions.LadyGaladriel = Obj.getGUID()
-        elseif
-            name == "Lord Elrond: Keeper of Vilya" and string.find(description, "Character;") ~= nil
-        then
-            IDs.Companions.LordElrond = Obj.getGUID()
-        elseif name == "Gandalf the Grey" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.GandalfTheGrey = Obj.getGUID()
-        elseif name == "Strider" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Strider = Obj.getGUID()
-        elseif name == "Boromir" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Boromir = Obj.getGUID()
-        elseif name == "Legolas" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Legolas = Obj.getGUID()
-        elseif name == "Gimli" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Gimli = Obj.getGUID()
-        elseif name == "Meriadoc" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Meriadoc = Obj.getGUID()
-        elseif name == "Peregrin" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Peregrin = Obj.getGUID()
-        elseif name == "Gollum" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Gollum = Obj.getGUID()
-        elseif
-            name == "Smeagol" and string.find(description, "Character;") ~= nil and
-            string.find(description, "Counter;") == nil
-        then
-            IDs.Companions.Smeagol = Obj.getGUID()
-        elseif name == "Smeagol" and string.find(description, "Counter;Companion;") ~= nil then
-            IDs.Companions.SmeagolToken = Obj.getGUID()
-        elseif name == "Treebeard: Tree-herd" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.TreeBeard = Obj.getGUID()
-        elseif string.find(name, "Brand:") ~= nil and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Brand = Obj.getGUID()
-        elseif string.find(name, "Dain:") ~= nil and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Dain = Obj.getGUID()
-        elseif string.find(name, "Denethor:") ~= nil and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Denethor = Obj.getGUID()
-        elseif string.find(name, "Theoden:") ~= nil and string.find(description, "Character;") ~= nil then
-            IDs.Companions.Theoden = Obj.getGUID()
-        elseif
-            string.find(name, "Thranduil:") ~= nil and string.find(description, "Character;") ~= nil
-        then
-            -- MINIONS
-            IDs.Companions.Thranduil = Obj.getGUID()
-        elseif name == "Saruman: Corrupted Wizard" and string.find(description, "Minion;") ~= nil then
-            IDs.Companions.Saruman = Obj.getGUID()
-        elseif
-            name == "The Witch-King: The Black Captain" and string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheWitchKing = Obj.getGUID()
-        elseif
-            name == "The Mouth of Sauron: Lieutenant of Barad~Dur" and
-            string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheMouthOfSauron = Obj.getGUID()
-        elseif
-            name == "The Witch-King: Chief of the Ring Wraiths" and
-            string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheWitchKingCotR = Obj.getGUID()
-        elseif
-            name == "The Mouth of Sauron: Black Numenorean" and
-            string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheMouthOfSauronBN = Obj.getGUID()
-        elseif name == "Gothmog: Lieutenant of Morgul" and string.find(description, "Minion;") ~= nil then
-            IDs.Minions.Gothmog = Obj.getGUID()
-        elseif
-            name == "Balrog: Evil of the Ancient World" and string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheBalrog = Obj.getGUID()
-        elseif
-            name == "The Black Serpent: Chieftain of the Haradrim" and
-            string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheBlackSerpent = Obj.getGUID()
-        elseif
-            name == "The Shadow of Mirkwood: Chieftain of the Dark Lord" and
-            string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.TheShadowOfMirkwood = Obj.getGUID()
-        elseif
-            name == "Ugluk: Chieftain of the Uruk-Hai" and string.find(description, "Minion;") ~= nil
-        then
-            IDs.Minions.Ugluk = Obj.getGUID()
         end
     end
 
@@ -398,10 +350,11 @@ function UpdateIDs()
 end
 
 function onObjectStateChange(object, oldGuid)
-    if IDsBase.RingInstances and IDsBase.RingInstances[oldGuid] then
-        if not isRingFigure(object) then
-            object.setDescription(object.getDescription() .. "Role:RingBearers;")
-        end
+    local role = IDsBase.CharacterInstances and IDsBase.CharacterInstances[oldGuid]
+    if IDsBase.RingInstances and IDsBase.RingInstances[oldGuid] then role = "RingBearers" end
+    if role then
+        local description = object.getDescription():gsub("Role:%w+;", "")
+        object.setDescription(description .. "Role:" .. role .. ";")
         UpdateIDs()
     end
 end

@@ -459,7 +459,7 @@ function ApplyButton()
 end
 
 function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
-    local models = Global.call("GetIDs").RingModels
+    local roles = Global.call("GetIDs").TemplateRoles
     coroutine.yield(0)
 
     local TemplateGuidList = GetObjectFromComponentBag(ComponentBag, SearchConfig, SettingType)
@@ -467,7 +467,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
 
     for _, guid in pairs(TemplateGuidList) do
         local Template = getObjectFromGUID(guid)
-        local ringModel = models[SettingType] == guid
+        local role = roles[guid]
         printToAll(--[[text:preferences.updating]]"Updating " .. Template.getName()--[[/text]])
 
         -- go through all objects and look for those to replace
@@ -483,21 +483,22 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
                 goto continue
             end
 
-            local ringFigure = Obj.getDescription():find("Role:RingBearers;", 1, true) ~= nil
-            if ringModel ~= ringFigure or (not ringModel and Template.getName() ~= Obj.getName()) then
+            local current = roles[Obj.getGUID()] or Obj.getDescription():match("Role:(%w+);")
+            if role ~= current or (not role and Template.getName() ~= Obj.getName()) then
                 goto continue
             end
 
             if Template.getDescription() == Obj.getDescription() or
-                (ringFigure and Obj.getDescription():find(";" .. SettingType .. ";", 1, true)) then
+                (role and Obj.getDescription():find(";" .. SettingType .. ";", 1, true)) then
                 goto continue
             end
 
             position = Obj.getPosition()
             NewObj = Template.clone({ position })
-            if ringFigure then
+            if role then
                 local description = Obj.getDescription():gsub(";3D;", ";" .. SettingType .. ";")
                     :gsub(";2D;", ";" .. SettingType .. ";"):gsub(";Square;", ";" .. SettingType .. ";")
+                if not description:find("Role:", 1, true) then description = description .. "Role:" .. role .. ";" end
                 NewObj.setDescription(description)
                 NewObj.setGMNotes(Obj.getGMNotes())
                 NewObj.setName(Obj.getName())

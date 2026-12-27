@@ -77,7 +77,7 @@ test("profiles: require exactly one position in its Lua context", async () => {
     const file = "CharacterSpawnController.ttslua";
     const source = await fs.readFile("mod/src/includes/" + file, "utf8");
     assert.throws(
-        () => localizePositions(file, source.replace("Thranduil:", "Other:"), () => 1),
+        () => localizePositions(file, source.replace('Role = "Thranduil"', 'Role = "Other"'), () => 1),
         /thranduil matched 0/
     );
     assert.throws(

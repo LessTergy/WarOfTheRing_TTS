@@ -150,7 +150,12 @@ return function(scenario, t, setup)
             local h = prepare(game, save)
             h.unit("c4c009")
             local brand = h.unit("3d983d")
-            function brand.getName() return "Brand: King of Dale (Awakened)" end
+            function brand.setColorTint() end
+            game.global.call("UpdateIDs")
+            game.global.setVar("PlaySound", function() end)
+            game.load("3caf09").call("WhiteBrand")
+            brand.setName("")
+            assert(brand.getDescription():find("RulerState:Awakened;"))
             h.unit("0155a6")
             game.load("a2b0b2").setRotation({0, 0, 180})
             local ruler = h.add("829a12", "Eye")

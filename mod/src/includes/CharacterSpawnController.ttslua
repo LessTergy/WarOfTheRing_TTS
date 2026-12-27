@@ -1,6 +1,7 @@
 local CharactersBaseConfig = {
     FreePeoples = {
         {
+            Role = "Gollum",
             Name = "Gollum",
             Position = {
                 x = 1.5,
@@ -9,6 +10,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "GandalfTheWhite",
             Name = "Gandalf the White: Emissary from the West",
             Position = {
                 x = -3.56,
@@ -17,6 +19,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Aragorn",
             Name = "Aragorn: Heir to Isildur",
             Position = {
                 x = -8.47,
@@ -25,6 +28,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Peregrin",
             Name = "Peregrin",
             Position = {
                 x = 27.3,
@@ -33,6 +37,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Legolas",
             Name = "Legolas",
             Position = {
                 x = 28.82,
@@ -41,6 +46,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "GandalfTheGrey",
             Name = "Gandalf the Grey",
             Position = {
                 x = 27.04,
@@ -49,6 +55,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Boromir",
             Name = "Boromir",
             Position = {
                 x = 26.66,
@@ -57,6 +64,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Meriadoc",
             Name = "Meriadoc",
             Position = {
                 x = 28.19,
@@ -65,6 +73,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Strider",
             Name = "Strider",
             Position = {
                 x = 28.35,
@@ -73,6 +82,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "Gimli",
             Name = "Gimli",
             Position = {
                 x = 27.74,
@@ -81,8 +91,8 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "RingBearers",
             Name = "The Ring-bearers",
-            RingBearers = true,
             Position = {
                 x = -0.68,
                 y = 1.01,
@@ -92,6 +102,7 @@ local CharactersBaseConfig = {
     },
     Shadow = {
         {
+            Role = "Saruman",
             Name = "Saruman: Corrupted Wizard",
             Position = {
                 x = 15.8,
@@ -100,6 +111,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "TheWitchKing",
             Name = "The Witch-King: The Black Captain",
             Position = {
                 x = 20.7,
@@ -108,6 +120,7 @@ local CharactersBaseConfig = {
             },
         },
         {
+            Role = "TheMouthOfSauron",
             Name = "The Mouth of Sauron: Lieutenant of Barad~Dur",
             Position = {
                 x = 25.64,
@@ -121,6 +134,7 @@ local CharactersBaseConfig = {
 local CharactersLordsConfig = {
     FreePeoples = {
         {
+            Role = "LordElrond",
             Name = "Lord Elrond: Keeper of Vilya",
             Position = {
                 x = 11.46,
@@ -129,6 +143,7 @@ local CharactersLordsConfig = {
             },
         },
         {
+            Role = "LadyGaladriel",
             Name = "Lady Galadriel: Keeper of Nenya",
             Position = {
                 x = 16.46,
@@ -137,6 +152,7 @@ local CharactersLordsConfig = {
             },
         },
         {
+            Role = "Smeagol",
             Name = "Smeagol",
             Position = {
                 x = 6.5,
@@ -147,6 +163,7 @@ local CharactersLordsConfig = {
     },
     Shadow = {
         {
+            Role = "TheWitchKingCotR",
             Name = "The Witch-King: Chief of the Ring Wraiths",
             Position = {
                 x = 31.44,
@@ -155,6 +172,7 @@ local CharactersLordsConfig = {
             },
         },
         {
+            Role = "TheMouthOfSauronBN",
             Name = "The Mouth of Sauron: Black Numenorean",
             Position = {
                 x = 36.53,
@@ -163,6 +181,7 @@ local CharactersLordsConfig = {
             },
         },
         {
+            Role = "Gothmog",
             Name = "Gothmog: Lieutenant of Morgul",
             Position = {
                 x = 40.66,
@@ -171,6 +190,7 @@ local CharactersLordsConfig = {
             },
         },
         {
+            Role = "TheBalrog",
             Name = "Balrog: Evil of the Ancient World",
             Position = {
                 x = 46.58,
@@ -184,6 +204,7 @@ local CharactersLordsConfig = {
 local CharactersKingsConfig = {
     FreePeoples = {
         {
+            Role = "Brand",
             Name = "Brand: King of Dale",
             ExcludedByTFoE = true,
             Position = {
@@ -193,6 +214,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "Dain",
             Name = "Dain: King Under the Mountain",
             ExcludedByTFoE = true,
             Position = {
@@ -202,6 +224,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "Theoden",
             Name = "Theoden: King of the Riddermark",
             Position = {
                 x = 6.43,
@@ -210,6 +233,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "Denethor",
             Name = "Denethor: Lord Steward of Gondor",
             Position = {
                 x = 10.44,
@@ -218,6 +242,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "Thranduil",
             Name = "Thranduil: King of the Woodland Realm",
             Position = {
                 x = 14.87,
@@ -228,6 +253,7 @@ local CharactersKingsConfig = {
     },
     Shadow = {
         {
+            Role = "Ugluk",
             Name = "Ugluk: Chieftain of the Uruk-Hai",
             Position = {
                 x = 56,
@@ -236,6 +262,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "TheBlackSerpent",
             Name = "The Black Serpent: Chieftain of the Haradrim",
             Position = {
                 x = 46,
@@ -244,6 +271,7 @@ local CharactersKingsConfig = {
             },
         },
         {
+            Role = "TheShadowOfMirkwood",
             Name = "The Shadow of Mirkwood: Chieftain of the Dark Lord",
             Position = {
                 x = 51,
@@ -255,6 +283,7 @@ local CharactersKingsConfig = {
 }
 
 local TreebeardConfig = {
+    Role = "TreeBeard",
     Name = "Treebeard: Tree-herd",
     Position = { x = -13.44, y = 1.01, z = 27.54 }
 }
@@ -308,9 +337,7 @@ function SpawnCharacterInternal(ComponentBag, CharacterConfig, SettingType)
 
     local position = CharacterConfig.Position
     local NewObj = Template.clone({ position = position })
-    if CharacterConfig.RingBearers then
-        NewObj.setDescription(NewObj.getDescription() .. "Role:RingBearers;")
-    end
+    NewObj.setDescription(NewObj.getDescription() .. "Role:" .. CharacterConfig.Role .. ";")
     NewObj.setLock(false)
     NewObj.setPosition({ position.x, position.y + 1, position.z })
     local scriptProvider = getObjectFromGUID("52d72d")
@@ -321,39 +348,26 @@ function SpawnCharacterInternal(ComponentBag, CharacterConfig, SettingType)
 end
 
 function GetCharacterFromComponentBag(ComponentBag, CharacterConfig, SettingType)
-    local settingPattern = SettingType .. ";"
-    local models = Global.call("GetIDs").RingModels
-    local result = nil
-
-    for _, Item in pairs(ComponentBag.getObjects()) do
-        if result ~= nil then
-            log("Find character successful - " .. CharacterConfig.Name)
+    local models = Global.call("GetIDs").CharacterModels[CharacterConfig.Role]
+    local target = models and models[SettingType]
+    if not target then
+        log("Missing character model " .. CharacterConfig.Role .. " " .. SettingType)
+        return
+    end
+    local found = false
+    for _, item in ipairs(ComponentBag.getObjects()) do
+        if item.guid == target then
+            found = true
             break
         end
-
-        if CharacterConfig.RingBearers then
-            if Item.guid ~= models[SettingType] then goto continue end
-        elseif CharacterConfig.Name ~= Item.name or Item.guid == models[SettingType] then
-            goto continue
-        end
-
-        -- same type as setting
-        if string.find(Item.description, settingPattern) == nil then
-            goto continue
-        end
-
-        result = Item
-
-        ::continue::
     end
-
-    if result == nil then
-        log("Can't find object in bag: SearchConfig.Name - " .. CharacterConfig.Name)
-        return nil
+    if not found then
+        log("Missing character template " .. CharacterConfig.Role)
+        return
     end
 
     local Template = ComponentBag.takeObject({
-        guid = result.guid,
+        guid = target,
         smooth = false,
         position = { 80, 4, -60 },
         rotation = { 0, 180, 0 }

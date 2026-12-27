@@ -1997,27 +1997,27 @@ function Phase2_FellowshipStep()
             else --look for seperated companions
                 FellowshipCount = 8 --start with 8 in the fellowship.
                 local TokenCount = 0
-                if not InFellowship({ Name = "Meriadoc" }) then
+                if not InFellowship({ Role = "Meriadoc" }) then
                     TokenCount = TokenCount + 1
                     FellowshipCount = FellowshipCount - 1
                 end
 
-                if not InFellowship({ Name = "Peregrin" }) then
+                if not InFellowship({ Role = "Peregrin" }) then
                     TokenCount = TokenCount + 1
                     FellowshipCount = FellowshipCount - 1
                 end
 
-                if not InFellowship({ Name = "Boromir" }) then
+                if not InFellowship({ Role = "Boromir" }) then
                     TokenCount = TokenCount + 1
                     FellowshipCount = FellowshipCount - 1
                 end
 
-                if not InFellowship({ Name = "Gimli" }) then
+                if not InFellowship({ Role = "Gimli" }) then
                     TokenCount = TokenCount + 1
                     FellowshipCount = FellowshipCount - 1
                 end
 
-                if not InFellowship({ Name = "Legolas" }) then
+                if not InFellowship({ Role = "Legolas" }) then
                     TokenCount = TokenCount + 1
                     FellowshipCount = FellowshipCount - 1
                 end
@@ -4607,6 +4607,14 @@ function CreateAlternateCompanionMenu()
     end
 end
 
+local function characterRole(obj, ids)
+    local guid = obj.getGUID()
+    if guid == ids.CompanionTokens.GandalfTheWhite then return "GandalfTheWhite" end
+    if guid == ids.CompanionTokens.Aragorn then return "Aragorn" end
+    if guid == ids.CompanionTokens.Smeagol then return "Smeagol" end
+    return ids.TemplateRoles[guid] or obj.getDescription():match("Role:(%w+);")
+end
+
 function SetupCompanionsStep()
     ShowInformationText(--[[ui:setup.forming]]"Setting up the Fellowship")
     local IDs = Global.call("GetIDs")
@@ -4752,6 +4760,7 @@ function SetupCompanionsStep()
         coroutine.yield(0)
         --move FP objects second
         for O, Obj in pairs(getAllObjects()) do
+            local role = characterRole(Obj, IDs)
             --what side is it on?
             if string.find(Obj.getDescription(), "FreePeoples;") ~= nil then
                 --which object type is it?
@@ -4791,18 +4800,18 @@ function SetupCompanionsStep()
                     Obj.getGUID() == cardsByID.Smeagol or Obj.getGUID() == cardsByID.Treebeard or
                     Obj.getGUID() == cardsByID.TreebeardWoME or
                     (Obj.type ~= "Card" and (
-                    (Obj.getName() == "Gandalf the White: Emissary from the West" and
+                    (role == "GandalfTheWhite" and
                         (not TheBreakingOfTheFellowship or Obj.type ~= "Figurine")) or
-                    Obj.getName() == "Aragorn: Heir to Isildur" or
-                    (Obj.getName() == "Gollum" and not TheBreakingOfTheFellowship) or
+                    role == "Aragorn" or
+                    (role == "Gollum" and not TheBreakingOfTheFellowship) or
                     string.find(Obj.getDescription(), "Dice;Action;FreePeoples;5of6;") ~= nil or
                     string.find(Obj.getDescription(), "Dice;Action;FreePeoples;6of6;") ~= nil or
-                    Obj.getName() == "Lady Galadriel: Keeper of Nenya" or
-                    Obj.getName() == "Lord Elrond: Keeper of Vilya" or
-                    Obj.getName() == "Smeagol" or
+                    role == "LadyGaladriel" or
+                    role == "LordElrond" or
+                    role == "Smeagol" or
                     Obj.getName() == "(Vilya Action Die)" or
                     Obj.getName() == "(Nenya Action Die)" or
-                    Obj.getName() == "Treebeard: Tree-herd" or
+                    role == "TreeBeard" or
                     Obj.getName() == "Smeagol Hunt Tile"))
                 then
                     Global.call(
@@ -4972,7 +4981,7 @@ function GatherActionDiceCoroutine()
             --does the dice have a remove face and the witch-king is in play?
             if
                 string.find(Obj.hit_object.getRotationValue(), "Remove") ~= nil and
-                InPlay({ Name = "The Witch", Description = "Minion;" })
+                InPlay({ Role = "TheWitchKing", Alternate = "TheWitchKingCotR", Description = "Minion;" })
             then
                 --then eliminate the die
                 printToAll(
@@ -4982,7 +4991,7 @@ function GatherActionDiceCoroutine()
                 )
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             elseif
-                InPlay({ Name = "King: The Black Captain", Description = "Minion;" }) and
+                InPlay({ Role = "TheWitchKing", Description = "Minion;" }) and
                 Obj.hit_object.getGUID() == IDs.GothmogDice
             then
                 getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.GothmogDice))
@@ -5020,7 +5029,7 @@ function GatherActionDiceCoroutine()
             --does the dice have a remove face and the witch-king is in play?
             if
                 string.find(Obj.hit_object.getRotationValue(), "Remove") ~= nil and
-                InPlay({ Name = "The Witch", Description = "Minion;" })
+                InPlay({ Role = "TheWitchKing", Alternate = "TheWitchKingCotR", Description = "Minion;" })
             then
                 --then eliminate the die
                 printToAll(
@@ -5030,7 +5039,7 @@ function GatherActionDiceCoroutine()
                 )
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
             elseif
-                InPlay({ Name = "King: The Black Captain", Description = "Minion;" }) and
+                InPlay({ Role = "TheWitchKing", Description = "Minion;" }) and
                 Obj.hit_object.getGUID() == IDs.GothmogDice
             then
                 getObjectFromGUID(GraveBagId).putObject(getObjectFromGUID(IDs.GothmogDice))
@@ -5060,7 +5069,7 @@ function GatherActionDiceCoroutine()
                         string.find(Obj.getDescription(), "Shadow;") ~= nil
                     then
                         if
-                            InPlay({ Name = "King: The Black Captain", Description = "Minion;" }) and
+                            InPlay({ Role = "TheWitchKing", Description = "Minion;" }) and
                             Obj.getGUID() == IDs.GothmogDice
                         then
                             --do not gather gothmog when the black captain is in play
@@ -5099,7 +5108,7 @@ function GatherActionDiceCoroutine()
                     string.find(Obj.hit_object.getDescription(), "Shadow;") ~= nil
                 then
                     if
-                        InPlay({ Name = "King: The Black Captain", Description = "Minion;" }) and
+                        InPlay({ Role = "TheWitchKing", Description = "Minion;" }) and
                         Obj.hit_object.getGUID() == IDs.GothmogDice
                     then
                         --do not gather gothmog when the black captain is in play
@@ -5131,7 +5140,7 @@ function GatherActionDiceCoroutine()
     ) do
         if DiceIndex < #Spots.ShadowDiceOut and string.find(Obj.hit_object.getDescription(), "Dice;") ~= nil then
             if
-                InPlay({ Name = "King: The Black Captain", Description = "Minion;" }) and
+                InPlay({ Role = "TheWitchKing", Description = "Minion;" }) and
                 Obj.hit_object.getGUID() == IDs.GothmogDice
             then
                 --do not gather gothmog when the black captain is in play
@@ -5164,7 +5173,7 @@ function GatherActionDiceCoroutine()
             --does the dice have a remove face and gandalf the white is in play?
             if
                 string.find(Obj.hit_object.getRotationValue(), "Remove") ~= nil and
-                InPlay({ Name = "Gandalf the White: Emissary from the West", Description = "Character;" })
+                InPlay({ Role = "GandalfTheWhite", Description = "Character;" })
             then
                 --then eliminate the die
                 printToAll(
@@ -5230,7 +5239,7 @@ function GatherActionDiceCoroutine()
                 recoveredMovementDice = recoveredMovementDice + 1
             end
             if face:find("Remove", 1, true) and
-                InPlay({ Name = "Gandalf the White: Emissary from the West", Description = "Character;" })
+                InPlay({ Role = "GandalfTheWhite", Description = "Character;" })
             then
                 printToAll(--[[text:turn.white]]"Removing " .. Obj.hit_object.getName() .. " from the game. (Gandalf the White is in play.)"--[[/text]])
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
@@ -5314,7 +5323,7 @@ function GatherActionDiceCoroutine()
 
     coroutine.yield(0)
     --FP gathers +1 extra dice if Gandalf the White is in play
-    if InPlay({ Name = "Gandalf the White: Emissary from the West", Description = "Character;" }) then
+    if InPlay({ Role = "GandalfTheWhite", Description = "Character;" }) then
         if getObjectFromGUID(IDs.FreePeoplesActionDice[5]) ~= nil then
             DiceIndex = DiceIndex + 1
             getObjectFromGUID(IDs.FreePeoplesActionDice[5]).setPositionSmooth(
@@ -5328,7 +5337,7 @@ function GatherActionDiceCoroutine()
     end
     coroutine.yield(0)
     --FP gathers +1 extra dice if Aragorn is in play
-    if InPlay({ Name = "Aragorn: Heir to Isildur", Description = "Character;" }) then
+    if InPlay({ Role = "Aragorn", Description = "Character;" }) then
         if getObjectFromGUID(IDs.FreePeoplesActionDice[6]) ~= nil then
             DiceIndex = DiceIndex + 1
             getObjectFromGUID(IDs.FreePeoplesActionDice[6]).setPositionSmooth(
@@ -5352,7 +5361,7 @@ function GatherActionDiceCoroutine()
     coroutine.yield(0)
     --FP add the Nenya dice if lady Galadriel is in play, and dice is not removed from game
     if
-        InPlay({ Name = "Lady Galadriel: Keeper of Nenya", Description = "Character;" }) and
+        InPlay({ Role = "LadyGaladriel", Description = "Character;" }) and
         getObjectFromGUID(IDs.NenyaDice) ~= nil
     then
         DiceIndex = DiceIndex + 1
@@ -5362,7 +5371,7 @@ function GatherActionDiceCoroutine()
     coroutine.yield(0)
     --FP add the Vilya dice if Lord Elrond is in play, and dice is not removed from game
     if
-        InPlay({ Name = "Lord Elrond: Keeper of Vilya", Description = "Character;" }) and
+        InPlay({ Role = "LordElrond", Description = "Character;" }) and
         getObjectFromGUID(IDs.VilyaDice) ~= nil
     then
         DiceIndex = DiceIndex + 1
@@ -5386,7 +5395,7 @@ function GatherActionDiceCoroutine()
 
     coroutine.yield(0)
     --FP add the ruler dice if a Awakened Ruler is in play
-    if getObjectFromGUID(IDs.FreePeoplesRulerDice) ~= nil and InPlay({ Name = "(Awakened)", Description = "Ruler;" }) then
+    if getObjectFromGUID(IDs.FreePeoplesRulerDice) ~= nil and InPlay({ Description = "RulerState:Awakened;" }) then
         DiceIndex = DiceIndex + 1
         getObjectFromGUID(IDs.FreePeoplesRulerDice).setPositionSmooth(Spots.FreePeoplesDiceBox[DiceIndex], false,
             true)
@@ -5407,7 +5416,7 @@ function GatherActionDiceCoroutine()
 
     coroutine.yield(0)
     --Shadow add +1 extra dice if Saruman is in play
-    if InPlay({ Name = "Saruman: Corrupted Wizard", Description = "Minion;" }) then
+    if InPlay({ Role = "Saruman", Description = "Minion;" }) then
         if getObjectFromGUID(IDs.ShadowActionDice[8]) ~= nil then
             DiceIndex = DiceIndex + 1
             getObjectFromGUID(IDs.ShadowActionDice[8]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
@@ -5418,7 +5427,7 @@ function GatherActionDiceCoroutine()
     end
     coroutine.yield(0)
     --Shadow add +1 extra dice if a Witch-king minion is in play
-    if InPlay({ Name = "The Witch", Description = "Minion;" }) then
+    if InPlay({ Role = "TheWitchKing", Alternate = "TheWitchKingCotR", Description = "Minion;" }) then
         if getObjectFromGUID(IDs.ShadowActionDice[9]) ~= nil then
             DiceIndex = DiceIndex + 1
             getObjectFromGUID(IDs.ShadowActionDice[9]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
@@ -5429,7 +5438,7 @@ function GatherActionDiceCoroutine()
     end
     coroutine.yield(0)
     --Shadow add +1 extra dice if a Mouth of Sauron minion is in play
-    if InPlay({ Name = "The Mouth of Sauron", Description = "Minion;" }) then
+    if InPlay({ Role = "TheMouthOfSauron", Alternate = "TheMouthOfSauronBN", Description = "Minion;" }) then
         if getObjectFromGUID(IDs.ShadowActionDice[10]) ~= nil then
             DiceIndex = DiceIndex + 1
             getObjectFromGUID(IDs.ShadowActionDice[10]).setPositionSmooth(Spots.ShadowDiceBox[DiceIndex], false,
@@ -5441,7 +5450,7 @@ function GatherActionDiceCoroutine()
     coroutine.yield(0)
     --Shadow add Balrog dice if Balrog is in play, and dice is not removed from game
     if
-        InPlay({ Name = "Balrog: Evil of the Ancient World", Description = "Minion;" }) and
+        InPlay({ Role = "TheBalrog", Description = "Minion;" }) and
         getObjectFromGUID(IDs.BalrogDice) ~= nil
     then
         DiceIndex = DiceIndex + 1
@@ -5451,7 +5460,7 @@ function GatherActionDiceCoroutine()
     coroutine.yield(0)
     --Shadow add Gothmog dice if Gothmog is in play, and dice is not removed from game
     if
-        InPlay({ Name = "Gothmog: Lieutenant of Morgul", Description = "Minion;" }) and
+        InPlay({ Role = "Gothmog", Description = "Minion;" }) and
         getObjectFromGUID(IDs.GothmogDice) ~= nil
     then
         DiceIndex = DiceIndex + 1
@@ -5742,12 +5751,9 @@ end
 
 -- Params: {ID="", Name="",Description=""}
 function InPlay(Params)
+    local ids = Global.call("GetIDs")
     if Params.ID == nil then
         Params.ID = ""
-    end
-
-    if Params.Name == nil then
-        Params.Name = ""
     end
 
     if Params.Description == nil then
@@ -5759,8 +5765,9 @@ function InPlay(Params)
         if Obj.getPosition().z >= -25 and Obj.getPosition().z <= 25 then
             if Obj.getPosition().x >= -37 and Obj.getPosition().x <= 37 then
                 if
+                    (not Params.Role or characterRole(Obj, ids) == Params.Role or
+                        (Params.Alternate and characterRole(Obj, ids) == Params.Alternate)) and
                     (Params.ID == "" or Obj.getGUID() == Params.ID) and
-                    (Params.Name == "" or string.find(Obj.getName(), Params.Name) ~= nil) and
                     (Params.Description == "" or string.find(Obj.getDescription(), Params.Description) ~= nil)
                 then
                     return true
@@ -5774,6 +5781,7 @@ end
 
 -- Params: {Name=""}
 function InFellowship(Params)
+    local ids = Global.call("GetIDs")
     for _, Obj in pairs(
         Physics.cast(
             {
@@ -5787,7 +5795,7 @@ function InFellowship(Params)
             }
         )
     ) do
-        if Obj.hit_object.getName() == Params.Name then
+        if characterRole(Obj.hit_object, ids) == Params.Role then
             return true
         end
     end
