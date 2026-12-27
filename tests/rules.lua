@@ -529,6 +529,7 @@ return function(save, language)
         loadDice = loadDice, ringBearers = ringBearers, gandalf = gandalf, companionBag = companionBag }
     helpers.labels = labels
     helpers.ru = russian
+    dofile("tests/ring_bearers.lua")(scenario, helpers)
     dofile("tests/panel_setup.lua")(scenario, helpers)
     botf(scenario, helpers)
     handLimits(scenario, helpers)
