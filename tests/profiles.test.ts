@@ -4,9 +4,26 @@ import os from "os";
 import path from "path";
 import { profileValues, readProfile, resolveProfile } from "../src/localization";
 import { localizePositions } from "../src/localizedPositions";
+import { bindRoles } from "../src/roleIds";
 
 const { test } = require("node:test");
 const manifest = "mod/src/WarOfTheRing.json";
+
+test("Ring-bearer roles bind once to the correct objects", async () => {
+    const { tree } = await resolveProfile(manifest, await readProfile("en"));
+    const source = await fs.readFile("mod/src/includes/IdController.ttslua", "utf8");
+    const card = tree.byGuid.get("a456d0")![0];
+    assert.ok(bindRoles(source, tree.objects).includes('RingBearers = "a456d0"'));
+    assert.throws(() => bindRoles(source + source, tree.objects), /duplicate role/);
+    assert.throws(() => bindRoles(source, tree.objects.filter(o => o !== card)), /Cards.RingBearers/);
+    card.object.Name = "Deck";
+    assert.throws(() => bindRoles(source, tree.objects), /Cards.RingBearers/);
+    for (const file of ["WarOfTheRing.lua", "WarOfTheRing/Game_Panel.6158a0.lua",
+        "includes/CharacterSpawnController.ttslua", "includes/BreakingOfTheFellowshipController.ttslua"]) {
+        const code = await fs.readFile("mod/src/" + file, "utf8");
+        assert.ok(!/"(a456d0|912c22|d67c12|b98185)"|[~=]=\s*"The Ring-bearers/.test(code), file);
+    }
+});
 
 test("profiles: reject unknown languages, extra, repeated and missing keys", async () => {
     await assert.rejects(readProfile("fr"), /Unknown locale/);

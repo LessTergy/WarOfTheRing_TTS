@@ -92,7 +92,6 @@ local CompanionNames = {
     "Boromir: Son of Denethor",
     "Peregrin Took: Hobbit Companion",
     "Meriadoc Brandybuck: Hobbit Companion",
-    "The Ring-bearers (Frodo & Samwise)"
 }
 
 local FellowshipCount = 8
@@ -4616,7 +4615,7 @@ function SetupCompanionsStep()
         if obj.type == "Card" and string.find(obj.getDescription(), "Companion;") and
             not string.find(obj.getName(), "Gollum") and not string.find(obj.getName(), "Smeagol") then
             for index, name in ipairs(CompanionNames) do
-                if obj.getName() == name then
+                if obj.getGUID() ~= IDs.Cards.RingBearers and obj.getName() == name then
                     IDs.CompanionCards[index] = obj.getGUID()
                     break
                 end
@@ -4657,7 +4656,7 @@ function SetupCompanionsStep()
                 }
             )
         --ring-bearers?
-        if CardObj.getName() == "The Ring-bearers (Frodo & Samwise)" then
+        if CardObj.getGUID() == IDs.Cards.RingBearers then
             coroutine.yield(0)
             CardObj.setRotation({ 0, 180, 0 })
             CardObj.setPosition({ 32.9, 0.97, 20.15 })

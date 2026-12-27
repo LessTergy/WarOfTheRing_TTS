@@ -1,5 +1,6 @@
 require('!/MapController')
 require('!/IdController')
+-- luacheck: read globals IDsBase isRingFigure
 require('!/BreakingOfTheFellowshipController')
 require('!/FateOfEreborExpansionController')
 require('!/KingsExpansionController')
@@ -245,7 +246,7 @@ function onObjectEnterZone(zone, enter_object)
         elseif zone.getGUID() == "128335" then -- fellowship card zone
             -- card and companion tag, but not already tagged as fellowship?
             if
-                enter_object.type == "Card" and enter_object.getName() ~= "The Ring-bearers (Frodo & Samwise)" and
+                enter_object.type == "Card" and enter_object.getGUID() ~= IDsBase.Cards.RingBearers and
                 string.find(enter_object.getDescription(), "Companion;") ~= nil and
                 string.find(enter_object.getDescription(), "Fellowship;") == nil
             then
@@ -301,7 +302,7 @@ function onObjectLeaveZone(zone, leave_object)
             if not SearchingFellowship then
                 -- card and and fellowship tag
                 if
-                    leave_object.type == "Card" and leave_object.getName() ~= "The Ring-bearers (Frodo & Samwise)" and
+                    leave_object.type == "Card" and leave_object.getGUID() ~= IDsBase.Cards.RingBearers and
                     string.find(leave_object.getDescription(), "Fellowship;") ~= nil
                 then
                     leave_object.setDescription(string.gsub(leave_object.getDescription(), "Fellowship;", ""))
@@ -629,7 +630,8 @@ function PositionUnit(Params)
     end
 
     for O, Obj in pairs(getAllObjects()) do
-        if Obj.getName() == Params.Name then
+        if (Params.RingBearers and isRingFigure(Obj)) or
+            (not Params.RingBearers and Obj.getName() == Params.Name) then
             -- print("Found:",Obj.getName(),";'",Obj.getGMNotes(),"'")
             if Obj.getGMNotes() == "Region:" .. Params.FromLocation .. ";" then
                 printToAll(
@@ -825,11 +827,11 @@ function UnitEvent(Params)
                                 PlaySound({ ID = 8 })
                                 -- scream
                             end
-                        elseif Params.UnitObj.getName() == "The Ring-bearers" and Region == "Mount Doom 1" then
+                        elseif Region == "Mount Doom 1" and isRingFigure(Params.UnitObj) then
                             PlaySound({ ID = 7 })
                             -- cracks of doom.
                             broadcastToAll("Reminder: Rebuild the Hunt Pool for the Mordor Track.", { 1, 1, 0 })
-                        elseif Params.UnitObj.getName() == "The Ring-bearers" and Region == "Crack of Doom" then
+                        elseif Region == "Crack of Doom" and isRingFigure(Params.UnitObj) then
                             if not getObjectFromGUID("abe1b3").call("CheckCorruptionVictory") then
                                 -- ring destroyed!
                                 broadcastToAll(
@@ -1783,7 +1785,7 @@ function DetectGuide()
     GuildeLevel = 0
     if getObjectFromGUID(HighestID) ~= nil then
         TopCardName = getObjectFromGUID(HighestID).getName()
-        if TopCardName ~= "" and TopCardName ~= "The Ring-bearers (Frodo & Samwise)" then
+        if TopCardName ~= "" and HighestID ~= IDsBase.Cards.RingBearers then
             Guide = TopCardName
             GuideLevel =
                 tonumber(ReadTag({ Text = getObjectFromGUID(HighestID).getDescription(), Var = "Level", Default = "0" }))
@@ -1805,7 +1807,14 @@ function DetectGuide()
     return Guide
 end
 
+local function ringCard()
+    local card = getObjectFromGUID(IDsBase.Cards.RingBearers)
+    if not card then printToAll("Missing Cards.RingBearers") end
+    return card
+end
+
 function FellowshipMenu()
+    if not ringCard() then return end
     SearchingFellowship = false
     local IDs = GetIDs()
     getObjectFromGUID(IDs.Cards.RingBearers).clearButtons()
@@ -1932,6 +1941,7 @@ end
 
 function SearchFellowship(ButtonObj, PlayerColor)
     function SearchFellowshipCoroutine()
+        if not ringCard() then return end
         SearchingFellowship = true
         local IDs = GetIDs()
         getObjectFromGUID(IDs.Cards.RingBearers).clearButtons()
@@ -1962,7 +1972,7 @@ function SearchFellowship(ButtonObj, PlayerColor)
                 }
             )
         ) do
-            if Obj.hit_object.type == "Card" and Obj.hit_object.getName() ~= "The Ring-bearers (Frodo & Samwise)" then
+            if Obj.hit_object.type == "Card" and Obj.hit_object.getGUID() ~= IDs.Cards.RingBearers then
                 Index = Index + 1
                 Obj.hit_object.setHiddenFrom({ "Red", "Yellow" })
                 Obj.hit_object.setPositionSmooth(Spots.CompanionCards.Searched[Index], false, true)
@@ -2500,7 +2510,7 @@ function ReturnCompanionToFellowship(CompanionObj)
                     }
                 )
             ) do
-                if Obj.hit_object.type == "Card" and Obj.hit_object.getName() ~= "The Ring-bearers (Frodo & Samwise)" then
+                if Obj.hit_object.type == "Card" and Obj.hit_object.getGUID() ~= IDsBase.Cards.RingBearers then
                     Obj.hit_object.setPositionSmooth(
                         {
                             Obj.hit_object.getPosition().x,
@@ -2527,7 +2537,9 @@ end
 
 function SeparateCardFromFellowship(CardObj)
     local IDs = GetIDs()
-    local RBObj = getObjectFromGUID(IDs.Companions.TheRingBearers)
+    local id = IDs.Companions.TheRingBearers
+    local RBObj = id and getObjectFromGUID(id)
+    if not RBObj then printToAll("Missing Companions.TheRingBearers") return end
     local SeparateRegion = ReadTag({ Text = RBObj.getGMNotes(), Var = "Region", Default = "(Unknown Region)" })
     local FellowshipTrack = math.floor((getObjectFromGUID("6b62ef").getPosition().x - 5.0) / 1.58)
     -- remove buttons from card
@@ -2633,6 +2645,7 @@ function SeparateCardFromFellowship(CardObj)
 end
 
 function BuildFellowshipDeck()
+    if not ringCard() then return end
     local IDs = GetIDs()
     getObjectFromGUID(IDs.Cards.RingBearers).clearButtons()
     local Index = 0
@@ -3102,7 +3115,7 @@ local function arrangeHeldUnits(np_key, player_color, holding)
         local sorting_side = sorting_sa and side == "sa" or not sorting_sa and side == "fp"
 
         -- Return any units from the wrong side or the fellowship back to the board
-        if (not sorting_side or obj.getName() == "The Ring-bearers") then
+        if (not sorting_side or isRingFigure(obj)) then
             returnToBoard(obj, player_color)
         else
             -- Store the unit in a table along with its nation

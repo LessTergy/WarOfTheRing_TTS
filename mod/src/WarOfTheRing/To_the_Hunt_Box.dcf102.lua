@@ -89,7 +89,9 @@ function onCollisionEnter(collision_info)
     end
 
     local IDs = Global.call("GetIDs")
-    local ringBearersObj = getObjectFromGUID(IDs.Companions.TheRingBearers)
+    local id = IDs.Companions.TheRingBearers
+    local ringBearersObj = id and getObjectFromGUID(id)
+    if not ringBearersObj then printToAll("Missing Companions.TheRingBearers") return end
 
     --if ring-bearers are not on the mordor track
     local isOnMtDoomTrack = string.find(ringBearersObj.getGMNotes(), "Mount Doom") ~= nil

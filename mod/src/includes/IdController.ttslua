@@ -28,9 +28,14 @@ local IDsBase = {
 
     --cards
     Cards = {
-        RingBearers = "a456d0"
+        RingBearers = --[[id:Cards.RingBearers]]"a456d0"
     },
-    CompanionCards = { "d760ee", "6098c7", "a0deb9", "78f279", "02f2cc", "fcbc2d", "dd1dde", "a456d0" },
+    RingModels = {
+        ["2D"] = --[[id:RingModels.Flat]]"d67c12",
+        ["3D"] = --[[id:RingModels.Solid]]"912c22",
+        Square = --[[id:RingModels.Square]]"b98185"
+    },
+    CompanionCards = { "d760ee", "6098c7", "a0deb9", "78f279", "02f2cc", "fcbc2d", "dd1dde" },
     ElvenRings = { "a37c58", "d67bac", "1cc52c" },
     FreePeoplesCharacterEventDeck = "ba06c3",
     FreePeoplesStrategyEventDeck = "240819",
@@ -94,10 +99,21 @@ local IDsBase = {
     },
 }
 
+IDsBase.CompanionCards[8] = IDsBase.Cards.RingBearers
+
+local function isRingFigure(obj)
+    if obj.type == "Card" then return false end
+    for _, guid in pairs(IDsBase.RingModels) do
+        if obj.getGUID() == guid then return true end
+    end
+    return obj.getDescription():find("Role:RingBearers;", 1, true) ~= nil
+end
+
 function UpdateIDs()
     log("Updating Components IDs")
 
     local IDs = IDsBase
+    IDs.Companions.TheRingBearers = nil
     local allObjects = getAllObjects()
 
     for _, Obj in pairs(allObjects) do
@@ -106,6 +122,8 @@ function UpdateIDs()
 
         if Obj.type == "Card" then
             -- ignore cards.
+        elseif isRingFigure(Obj) then
+            IDs.Companions.TheRingBearers = Obj.getGUID()
         elseif name == ShadowActionDice then
             UpdateDiceId(description, Obj, IDs)
         elseif name == FreePeoplesActionDie then
@@ -128,8 +146,6 @@ function UpdateIDs()
             IDs.ShadowRulerDice = Obj.getGUID()
         elseif name == FreePeoplesRulerDie then
             IDs.FreePeoplesRulerDice = Obj.getGUID()
-        elseif name == "The Ring-bearers" and string.find(description, "Character;") ~= nil then
-            IDs.Companions.TheRingBearers = Obj.getGUID()
         elseif name == "Gandalf the White: Emissary from the West" and
             string.find(description, "Character;") ~= nil and
             string.find(description, "Token;") == nil

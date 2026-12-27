@@ -9,16 +9,16 @@ import { localizePanel } from "../src/panelText";
 
 const { test, mock } = require("node:test");
 
-// UI2 vs UI1 on 81a61bc: two panel scripts and four RU seat texts only.
+// Keep current edition checks separate from the frozen P2L saves.
 const controls = {
     en: {
-        rest: "b19342cfd137e2f79677f49ff9887c639d7e7d013f9239702d93c93b3fffc1a2",
-        panel: "0d6a7a1fe3c7dbe7459c882f9f7b1f5cbe47824dab122a243f9756a8edbd9da4",
+        rest: "f31c7b071228cc1de42d2abae079365d42d838949eca741389d28b0d28550c7c",
+        panel: "c59258810c29631855308ff2b869a3286e13be6086b8cdeed5daa9d28bbd25b7",
         preferences: "ad4b3b46e4ebd6b578dbc475add5b4dde9406b195b6eafe2cfa674fde533febe"
     },
     ru: {
-        rest: "e57a99499e8dc5aa34b2626a69b156e7ae8f469b8a478ac35c03bab13ca68d0a",
-        panel: "288c12f44a9e442edcfcc4f5230b760d78f248eb9f808da9fac0a2eee5e294b1",
+        rest: "a2d81bf750b188ec6d7a4fe37bda3caca9a1a70b2a8729753f31c526ef3d0469",
+        panel: "2c09bc43a030c248a2ac761843f8c9a4c84615a61527d934348d203faf5e58ff",
         preferences: "3cb108fd0d6a0b678d529e237bb94837bd92bdf26191dd71f9cd33d977dc5b1a"
     }
 };

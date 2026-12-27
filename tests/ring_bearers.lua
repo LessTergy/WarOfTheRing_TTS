@@ -39,7 +39,14 @@ return function(scenario, t)
         event("onObjectLeaveZone", companion)
         t.button(card, "1")
         assert(not companion.getDescription():find("Fellowship;", 1, true))
+        game.objects[card.getGUID()] = nil
+        global.call("FellowshipMenu")
+        assert(game.messages[#game.messages] == "Missing Cards.RingBearers")
+        game.objects[figure.getGUID()] = nil
+        global.call("UpdateIDs")
+        assert(not global.call("GetIDs").Companions.TheRingBearers)
     end
     scenario("Ring-bearers: zone and recount", check)
     scenario("Ring-bearers: shared caption", function(game, save) check(game, save, "Общее имя") end)
+    scenario("Ring-bearers: blank caption", function(game, save) check(game, save, "") end)
 end

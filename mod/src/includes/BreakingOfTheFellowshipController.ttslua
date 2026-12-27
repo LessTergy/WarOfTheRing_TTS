@@ -952,6 +952,7 @@ function SetupBreakingOfTheFellowship(expansions)
         PositionUnit(
             {
                 Name = "The Ring-bearers",
+                RingBearers = true,
                 FromLocation = "Rivendell",
                 ToLocation = "Eastemnet",
                 Smooth = true,

@@ -82,6 +82,7 @@ local CharactersBaseConfig = {
         },
         {
             Name = "The Ring-bearers",
+            RingBearers = true,
             Position = {
                 x = -0.68,
                 y = 1.01,
@@ -307,6 +308,9 @@ function SpawnCharacterInternal(ComponentBag, CharacterConfig, SettingType)
 
     local position = CharacterConfig.Position
     local NewObj = Template.clone({ position = position })
+    if CharacterConfig.RingBearers then
+        NewObj.setDescription(NewObj.getDescription() .. "Role:RingBearers;")
+    end
     NewObj.setLock(false)
     NewObj.setPosition({ position.x, position.y + 1, position.z })
     local scriptProvider = getObjectFromGUID("52d72d")
@@ -318,6 +322,7 @@ end
 
 function GetCharacterFromComponentBag(ComponentBag, CharacterConfig, SettingType)
     local settingPattern = SettingType .. ";"
+    local models = Global.call("GetIDs").RingModels
     local result = nil
 
     for _, Item in pairs(ComponentBag.getObjects()) do
@@ -326,7 +331,9 @@ function GetCharacterFromComponentBag(ComponentBag, CharacterConfig, SettingType
             break
         end
 
-        if (CharacterConfig.Name ~= Item.name) then
+        if CharacterConfig.RingBearers then
+            if Item.guid ~= models[SettingType] then goto continue end
+        elseif CharacterConfig.Name ~= Item.name or Item.guid == models[SettingType] then
             goto continue
         end
 

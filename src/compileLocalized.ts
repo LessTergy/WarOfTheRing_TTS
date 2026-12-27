@@ -5,6 +5,7 @@ import { compileSaveFile } from "./index";
 import { Profile, readProfile, resolveProfile } from "./localization";
 import { objectFolder } from "./objectTree";
 import { localizePanel } from "./panelText";
+import { writeRoleIds } from "./roleIds";
 
 export const defaultManifest = "mod/src/WarOfTheRing.json";
 
@@ -38,6 +39,7 @@ export async function withLocalizedSource<T>(
         ]);
         const staged = path.join(root, path.basename(manifest));
         const { tree, references, scripts } = await resolveProfile(staged, profile);
+        await writeRoleIds(root, tree.objects);
         const data = await fs.readJson(staged);
         data.Save = tree.global.save;
         const changed = new Set(profile.bindings.map(([, guid]) => guid));
