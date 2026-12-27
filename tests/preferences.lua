@@ -3,7 +3,7 @@ return function(scenario, t)
         local cube = game.load("74cc15")
         local effects = {}
         cube.AssetBundle = {playTriggerEffect = function(id) table.insert(effects, id) end}
-        cube.call("onLoad")
+        assert(cube.getPosition().y < 0 and not cube.getVar("ToggleMute"))
         local prefs = game.load("c35be9")
         prefs.call("onLoad")
         return prefs, cube, effects
@@ -15,7 +15,7 @@ return function(scenario, t)
         assert(not prefs.getVar("ApplySettingsFlag"))
     end
 
-    scenario("Sound: menu, cube, preferences, cancel and reload", function(game)
+    scenario("Sound: menu, hidden source, preferences, cancel and reload", function(game)
         local prefs, cube = setup(game)
         local panel = game.load(t.panelId)
         panel.setVar("Phase", 0)
@@ -29,13 +29,13 @@ return function(scenario, t)
             assert(cube.getDescription() == (muted and "SoundCube;Muted;" or "SoundCube;"))
             assert(prefs.getVar("Sound") == sound)
             assert(prefs.getGMNotes():find("Sound:" .. sound .. ";", 1, true))
-            t.button(cube, "Sound\nEffects\n(" .. (muted and "Muted" or "Active") .. ")")
+            assert(#cube.buttons == 0)
             t.button(panel, "Sound Effects: " .. sound:upper())
         end
         check(false)
         t.click(panel, "Sound Effects: ON", "ToggleMute")
         check(true)
-        t.click(cube, "Sound\nEffects\n(Muted)", "ToggleMute")
+        t.click(panel, "Sound Effects: OFF", "ToggleMute")
         check(false)
         prefs.call("SoundEffectsOff")
         t.click(prefs, "Cancel", "CancelButton")
@@ -45,7 +45,6 @@ return function(scenario, t)
         check(true)
         game.global.setVar("Mute", false)
         prefs.call("onLoad")
-        cube.call("onLoad")
         check(true)
         prefs.call("SoundEffectsOn")
         apply(game, prefs)
@@ -73,10 +72,20 @@ return function(scenario, t)
             unit.setPosition({37.79, 1, -12.31})
             unit.call("onLoad")
             assert(unit.getGMNotes() == "Region:Nazgul Reinforcements;", unit.getGMNotes())
+            local movementTint
+            game.global.setVar("printToAll", function(message, tint)
+                if message:find("Player moved Nazgul", 1, true) then movementTint = tint end
+            end)
             for i, z in ipairs({-5.7, -7.2}) do
-                unit.call("onPickUp", "Red")
+                local color = i == 1 and "Black" or "Red"
+                unit.call("onPickUp", color)
                 unit.setPosition({12.3, 1, z})
-                unit.call("onDrop", "Red")
+                unit.call("onDrop", color)
+                if color == "Black" then
+                    assert(movementTint[1] > 0.8 and movementTint[2] > 0.8 and movementTint[3] > 0.8)
+                else
+                    assert(movementTint == "Red")
+                end
                 assert(#effects == counts[i], unit.getGMNotes())
             end
             local bag = game.load("002387")
@@ -103,17 +112,17 @@ return function(scenario, t)
     end)
 
     scenario("Sound: ruler changes still apply while muted", function(game, save)
-        local _, cube, effects = setup(game)
+        local _, _, effects = setup(game)
         local board = game.load("3caf09")
         board.setVar("RefreshPanel", function() end)
         local units = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
         local brand = game.spawn(t.find(units, "3d983d"))
         function brand.setColorTint() end
         game.global.call("UpdateIDs")
-        cube.call("ToggleMute")
+        game.global.call("SetMute", {muted = true})
         board.call("BlackBrand")
         assert(brand.getName() == "Brand: Corrupted Ruler" and #effects == 0)
-        cube.call("ToggleMute")
+        game.global.call("SetMute", {muted = false})
         board.call("WhiteBrand")
         assert(#effects == 1 and effects[1] == 42)
     end)
@@ -129,12 +138,57 @@ return function(scenario, t)
             local info = {type = "Combat", total_hits = 0, roll_die_hits = 0}
             for i = 1, 2 do
                 local before = #effects
-                cube.call("ToggleMute")
+                game.global.call("SetMute", {muted = i == 1})
                 panel.getVar("addHit")(1, {setColorTint = function() end}, {hits = 1, target = "enemy"}, info, true)
                 game.global.call("PlaySound", {ID = 8})
                 assert(info.total_hits == i and #effects == before + (i == 1 and 0 or 2))
             end
         end
+    end)
+
+    scenario("Preferences: English captions, layout and button bindings", function(game)
+        local panel = setup(game)
+        local headings = {"Preferences", "Armies", "Characters", "Factions", "Nazgûl",
+            "Mount Doom", "Settlements", "Dice", "Sound effects", "Nazgûl scream", "Rule warnings"}
+        local function checkLayout(pending)
+            local controls, captions = {}, 0
+            for _, button in ipairs(panel.buttons) do
+                assert(button.function_owner == panel and type(panel.getVar(button.click_function)) == "function")
+                local x, z = button.position[1], button.position[3]
+                local w, h = button.width / 1920, button.height / 1920
+                -- Frame and dividers measured on the square texture. Allow for TTS button padding.
+                local center = z / 3.74 + 0.5
+                for _, divider in ipairs({0.024, 0.131, 0.413, 0.630, 0.847, 0.976}) do
+                    assert(math.abs(center - divider) > math.max(h, button.font_size / 2000) / 3.74 + 0.006,
+                        button.label .. " overlaps a divider")
+                end
+                if button.width == 0 then
+                    captions = captions + 1
+                    assert(button.height == 0 and button.label == headings[captions], button.label)
+                else
+                    assert(x - w > -0.55 and x + w < 1.70)
+                    for _, other in ipairs(controls) do
+                        assert(math.abs(x - other.position[1]) >= w + other.width / 1920 + 0.03 or
+                            math.abs(z - other.position[3]) >= h + other.height / 1920 + 0.03, button.click_function)
+                    end
+                    table.insert(controls, button)
+                end
+            end
+            assert(captions == #headings and #controls == (pending and 28 or 26))
+            return controls
+        end
+        for _, control in ipairs(checkLayout(false)) do
+            panel.call(control.click_function)
+            local selected = false
+            for _, updated in ipairs(checkLayout(true)) do
+                if updated.click_function == control.click_function then
+                    selected = updated.color[1] > updated.color[2]
+                end
+            end
+            assert(selected, control.click_function)
+            t.click(panel, "Cancel", "CancelButton")
+        end
+        checkLayout(false)
     end)
 
     scenario("Preferences: ignore legacy scale and preserve model settings", function(game)
@@ -147,7 +201,6 @@ return function(scenario, t)
         for _, button in ipairs(panel.buttons) do
             assert(not button.click_function:find("Scale") and not button.label:find("%%"))
         end
-        t.button(panel, "Figure Models")
         panel.call("Armies2D")
         panel.call("RecordPreferences")
         assert(not panel.getGMNotes():find("Scale:", 1, true))

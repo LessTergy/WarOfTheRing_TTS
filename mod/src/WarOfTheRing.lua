@@ -769,6 +769,11 @@ function PlaySound(Params)
     end
 end
 
+local function movementTextColor(color)
+    if color == "Black" then return { 0.85, 0.87, 0.92 } end
+    return color
+end
+
 -- {UnitObj=Obj,Event="Load",Color="",Info=collision_info}  Load|Pickup|Drop|Collide|Destroy
 function UnitEvent(Params)
     if Scripting then
@@ -957,7 +962,7 @@ function UnitEvent(Params)
                                     then
                                         AllyArmyCount = AllyArmyCount + 1 -- include this unit in the stack count.
                                         if Params.Color ~= nil then
-                                            printToAll("(Army Stack Count: " .. AllyArmyCount .. ")", Params.Color)
+                                            printToAll("(Army Stack Count: " .. AllyArmyCount .. ")", movementTextColor(Params.Color))
                                         else
                                             printToAll("(Army Stack Count: " .. AllyArmyCount .. ")")
                                         end
@@ -1034,7 +1039,7 @@ function UnitEvent(Params)
                         Params.Color ..
                         " Player moved " ..
                         Params.UnitObj.getName() .. " from " .. LastRegion .. " to " .. Region .. ".",
-                        Params.Color
+                        movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
@@ -1095,7 +1100,7 @@ function ArmyEvent(Params)
                         Params.Color ..
                         " Player moved " ..
                         Params.ArmyObj.getName() .. " from " .. LastRegion .. " to " .. Region .. ".",
-                        Params.Color
+                        movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
@@ -2777,10 +2782,11 @@ end
 
 function DisplayDiceStats(Params)
     -- this function allows calls from other objects.
-    ReportDiceStats(nil, Params.PlayerColor)
+    ReportDiceStats(nil, Params and Params.PlayerColor)
 end
 
 function ReportDiceStats(PanelObj, PlayerColor)
+    if not PlayerColor or PlayerColor == "" or PlayerColor == "Grey" or not Player[PlayerColor] then return end
     if not Player[PlayerColor].seated then
         -- this player color is not seated.
         printToAll(PlayerColor .. " Player is not seated.")
@@ -2791,7 +2797,7 @@ function ReportDiceStats(PanelObj, PlayerColor)
             for I = 1, 6 do
                 printToColor(
                     " " ..
-                    D ..
+                    I ..
                     ": " ..
                     string.format(
                         "%.1f",
@@ -2815,7 +2821,7 @@ function ReportDiceStats(PanelObj, PlayerColor)
             for I = 1, 6 do
                 printToColor(
                     " " ..
-                    D ..
+                    I ..
                     ": " ..
                     string.format(
                         "%.1f",
@@ -3487,14 +3493,7 @@ local CHARACTER_DB = {
     }
 }
 
-function countSelectedUnits(player_color)
-    local count_friendly = PLAYER_SETTINGS[player_color]["target_friendly_units"]
-    local player_is_sa = player_color == "Red" or player_color == "Yellow"
-    local side_to_count = "fp"
-    if (player_is_sa and count_friendly or not player_is_sa and not count_friendly) then
-        side_to_count = "sa"
-    end
-
+local function countUnitsForSide(selected, side_to_count, skip_empty)
     local info = {
         total_hp = 0,
         regulars = 0,
@@ -3538,16 +3537,10 @@ function countSelectedUnits(player_color)
     local sarumanInPlay
     local locations = {}
 
-    local selected = Player[player_color].getSelectedObjects()
     for _, obj in pairs(selected) do
         local name = obj.getName()
         local desc = obj.getDescription()
-        local side = "fp"
-        if (string.find(desc, "Shadow;") ~= nil) then
-            side = "sa"
-        end
-
-        if (side == side_to_count and string.find(desc, "Card;") == nil) then
+        if (getSide(desc) == side_to_count and string.find(desc, "Card;") == nil) then
             local location = GetGridRegion({ Position = obj.getPosition() })
             if (string.find(desc, "Regular;") ~= nil) then
                 table.insert(locations, location)
@@ -3636,6 +3629,8 @@ function countSelectedUnits(player_color)
         end
     end
 
+    if skip_empty and #locations == 0 then return end
+
     -- Count up locations of each unit
     local location_counts = {}
     for _, location in ipairs(locations) do
@@ -3661,6 +3656,23 @@ function countSelectedUnits(player_color)
 
     printArmyInfo(side_to_count, info)
     setDiceRoller(side_to_count, info)
+end
+
+function countSelectedUnits(player_color)
+    local settings = PLAYER_SETTINGS[player_color]
+    if not settings and player_color ~= "Black" then return end
+    local player = Player[player_color]
+    if not player then return end
+    local selected = player.getSelectedObjects()
+    if player_color == "Black" then
+        -- The GM can select both armies without targeting a friendly side.
+        countUnitsForSide(selected, "fp", true)
+        countUnitsForSide(selected, "sa", true)
+        return
+    end
+    local player_is_sa = player_color == "Red" or player_color == "Yellow"
+    local count_shadow = player_is_sa == settings.target_friendly_units
+    countUnitsForSide(selected, count_shadow and "sa" or "fp")
 end
 
 function printArmyInfo(side_to_count, info)
@@ -3786,7 +3798,6 @@ function SetMute(params)
     Mute = not cube or params.muted
     if cube then
         cube.setDescription(Mute and "SoundCube;Muted;" or "SoundCube;")
-        cube.call("Menu")
     else
         printToAll("Sound Cube is missing so sounds are Muted.")
     end

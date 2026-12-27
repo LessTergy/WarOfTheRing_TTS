@@ -39,6 +39,50 @@ return function(scenario, t)
         return report
     end
 
+    scenario("Count Selected Units: spectator, GM and mixed armies", function(game, save)
+        t.restore(game, "Panel;Round:2;Turn:2;Phase:5;Step:Phase5;Versus:1v1;")
+        local sa, fp = roller(game, true), roller(game, false)
+        local selected, add = army(game, save)
+        local players = game.global.getVar("Player")
+        players.Black = {seated = true}
+        game.global.call("countSelectedUnits")
+        game.global.call("countSelectedUnits", "")
+        game.global.call("countSelectedUnits", "Grey")
+        add(gondor)
+        count(game, selected, "Black", fp, 1, 0, 0)
+        assert(sa.getVar("CURRENT_PANEL") == "")
+        add(isengard)
+        local report = count(game, selected, "Black", sa, 1, 1, 0)
+        assert(report:find("R/E/L: 1/0/0 ", 1, true))
+        count(game, selected, "Blue", fp, 1, 0, 0)
+    end)
+
+    scenario("Both roll panels: private stats with empty seats", function(game)
+        local players = game.global.getVar("Player")
+        players.Blue.seated, players.Red.seated = false, false
+        players.Black = {color = "Black", seated = true}
+        local lines = {}
+        game.global.setVar("printToColor", function(message, color)
+            assert(color == "Black")
+            table.insert(lines, message)
+        end)
+        local fp, sa = roller(game, false), roller(game, true)
+        fp.call("uiShowStats", {color = "Grey"})
+        sa.call("uiShowStats")
+        assert(#lines == 0)
+        fp.call("uiShowStats", players.Black)
+        assert(table.concat(lines):find("Zero Combat Rolls"))
+        game.global.call("UpdateDiceStats", {Type = "Combat", Side = "FreePeoples", Result = 1})
+        game.global.call("UpdateDiceStats", {Type = "Combat", Side = "Shadow", Result = 6})
+        players.Blue.seated = true
+        for _, panel in ipairs({sa, fp}) do
+            lines = {}
+            panel.call("uiShowStats", players.Black)
+            local report = table.concat(lines)
+            assert(report:find(" 1: 100.0% (1/1)", 1, true) and report:find(" 6: 100.0% (1/1)", 1, true))
+        end
+    end)
+
     for _, mode in ipairs({"1v1", "1v2", "2v2"}) do
         for _, wizard in ipairs({false, true}) do
             scenario("Leadership " .. mode .. " Saruman " .. tostring(wizard), function(game, save)

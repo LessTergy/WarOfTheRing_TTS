@@ -4,7 +4,7 @@
         "Name": "Custom_Assetbundle",
         "Transform": {
             "posX": 85.44,
-            "posY": 2.05,
+            "posY": -4,
             "posZ": -50.8,
             "rotX": 0,
             "rotY": 180.01,
@@ -33,10 +33,10 @@
         "Snap": true,
         "IgnoreFoW": false,
         "MeasureMovement": false,
-        "DragSelectable": true,
+        "DragSelectable": false,
         "Autoraise": true,
         "Sticky": true,
-        "Tooltip": true,
+        "Tooltip": false,
         "GridProjection": false,
         "HideWhenFaceDown": false,
         "Hands": false,
@@ -47,7 +47,7 @@
             "TypeIndex": 0,
             "LoopingEffectIndex": 0
         },
-        "LuaScript": "#include ./Sound_Cube.74cc15.lua",
+        "LuaScript": "",
         "LuaScriptState": "",
         "XmlUI": ""
     },

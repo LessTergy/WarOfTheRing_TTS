@@ -99,576 +99,152 @@ function DeepCopyTable(orig)
     return copy
 end
 
-function UpdatePanel()
-    local Characters3DColor = { 1, 1, 1 }
-    local Characters2DColor = { 1, 1, 1 }
-    local CharactersSquareColor = { 1, 1, 1 }
-    local Nazgul3DColor = { 1, 1, 1 }
-    local Nazgul2DColor = { 1, 1, 1 }
-    local NazgulRoundColor = { 1, 1, 1 }
-    local NazgulSquareColor = { 1, 1, 1 }
-    local Armies3DColor = { 1, 1, 1 }
-    local Armies2DColor = { 1, 1, 1 }
-    local ArmiesRoundColor = { 1, 1, 1 }
-    local Factions3DColor = { 1, 1, 1 }
-    local Factions2DColor = { 1, 1, 1 }
-    local FactionsRoundColor = { 1, 1, 1 }
-    local MtDoomFlatColor = { 1, 1, 1 }
-    local MtDoom3DColor = { 1, 1, 1 }
-    local SettlementsFlatColor = { 1, 1, 1 }
-    local Settlements3DColor = { 1, 1, 1 }
-    local SoundOnColor = { 1, 1, 1 }
-    local SoundOffColor = { 1, 1, 1 }
-    local ScreamAlwaysColor = { 1, 1, 1 }
-    local ScreamOnceColor = { 1, 1, 1 }
-    local ScreamNeverColor = { 1, 1, 1 }
-    local WarningsOnColor = { 1, 1, 1 }
-    local WarningsOffColor = { 1, 1, 1 }
-    local DiceOriginalColor = { 1, 1, 1 }
-    local DiceAnniversaryColor = { 1, 1, 1 }
+-- Layout in thousandths of the square token, measured from the top left.
+-- Calibrated against the frame and four separators in the TTS screenshot.
+local panelSize = 3.74
+local uiScale = { 0.5, 0.5, 0.5 }
+local colors = {
+    heading = { 227/255, 194/255, 141/255 },
+    text = { 243/255, 238/255, 225/255 },
+    button = { 53/255, 93/255, 81/255 },
+    selected = { 229/255, 185/255, 126/255 },
+    dark = { 35/255, 45/255, 38/255 },
+    muted = { 0.15, 0.27, 0.24 },
+}
 
-    --set button colors to match selections
-    if Settings.CharactersType == "2D" then
-        Characters2DColor = { 1, 1, 0 }
-    elseif Settings.CharactersType == "Square" then
-        CharactersSquareColor = { 1, 1, 0 }
-    else
-        Characters3DColor = { 1, 1, 0 }
-    end
+local function panelPosition(x, y)
+    return { (x - 500) * panelSize / 1000, 0.1, (y - 500) * panelSize / 1000 }
+end
 
-    if Settings.NazgulType == "2D" then
-        Nazgul2DColor = { 1, 1, 0 }
-    elseif Settings.NazgulType == "Marble" then
-        NazgulRoundColor = { 1, 1, 0 }
-    elseif Settings.NazgulType == "Square" then
-        NazgulSquareColor = { 1, 1, 0 }
-    else
-        Nazgul3DColor = { 1, 1, 0 }
-    end
+function Nothing() end
 
-    if Settings.ArmiesType == "2D" then
-        Armies2DColor = { 1, 1, 0 }
-    elseif Settings.ArmiesType == "Marble" then
-        ArmiesRoundColor = { 1, 1, 0 }
-    else
-        Armies3DColor = { 1, 1, 0 }
-    end
-
-    if Settings.FactionsType == "2D" then
-        Factions2DColor = { 1, 1, 0 }
-    elseif Settings.FactionsType == "Marble" then
-        FactionsRoundColor = { 1, 1, 0 }
-    else
-        Factions3DColor = { 1, 1, 0 }
-    end
-
-    if Settings.MountDoomType == "3D" then
-        MtDoom3DColor = { 1, 1, 0 }
-    else
-        MtDoomFlatColor = { 1, 1, 0 }
-    end
-
-    if Settings.SettlementsType == "3D" then
-        Settlements3DColor = { 1, 1, 0 }
-    else
-        SettlementsFlatColor = { 1, 1, 0 }
-    end
-
-    if ScreamSettingType == "Always" then
-        ScreamAlwaysColor = { 1, 1, 0 }
-    elseif ScreamSettingType == "Once" then
-        ScreamOnceColor = { 1, 1, 0 }
-    else
-        ScreamNeverColor = { 1, 1, 0 }
-    end
-
-    if Sound == "Off" then
-        SoundOffColor = { 1, 1, 0 }
-        ScreamAlwaysColor = { 0.5, 0.5, 0.5 }
-        ScreamOnceColor = { 0.5, 0.5, 0.5 }
-        ScreamNeverColor = { 0.5, 0.5, 0.5 }
-    else
-        SoundOnColor = { 1, 1, 0 }
-    end
-
-    if WarningsSettingType == "On" then
-        WarningsOnColor = { 1, 1, 0 }
-    else
-        WarningsOffColor = { 1, 1, 0 }
-    end
-
-    if Settings.DiceType == "Anniversary" then
-        DiceAnniversaryColor = { 1, 1, 0 }
-    else
-        DiceOriginalColor = { 1, 1, 0 }
-    end
-
-    self.clearButtons()
-    -- The original texture has a baked-in caption above the model selectors.
+local function caption(label, x, y, size, color)
     self.createButton({
-        click_function = "ModelHeading",
-        function_owner = self,
-        label = "Figure Models",
-        position = { -1.21, 0.1, -1.28 },
-        scale = { 0.5, 0.5, 0.5 },
-        color = { 0.12, 0.18, 0.09 },
-        font_color = { 1, 1, 1 },
-        width = 790, height = 150, font_size = 100
+        click_function = "Nothing", function_owner = self,
+        label = label, position = panelPosition(x, y), scale = uiScale,
+        width = 0, height = 0, font_size = size, font_color = color,
     })
-    --armies model buttons
-    self.createButton(
-        {
-            click_function = "Armies3D",
-            function_owner = self,
-            label = "3D Models",
-            position = { -0.9, 0.1, -1.1 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Armies3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Models for Armies."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "Armies2D",
-            function_owner = self,
-            label = "2D Models",
-            position = { -0.2, 0.1, -1.1 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Armies2DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 2D Stand-Up Models for Armies."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "ArmiesRound",
-            function_owner = self,
-            label = "Round",
-            position = { 0.5, 0.1, -1.1 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = ArmiesRoundColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use Round Marble Models for Armies."
-        }
-    )
-    --character model buttons
-    self.createButton(
-        {
-            click_function = "Characters3D",
-            function_owner = self,
-            label = "3D Models",
-            position = { -0.9, 0.1, -0.925 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Characters3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Models for Characters."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "Characters2D",
-            function_owner = self,
-            label = "2D Models",
-            position = { -0.2, 0.1, -0.925 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Characters2DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 2D Stand-Up Models for Characters."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "CharactersSquare",
-            function_owner = self,
-            label = "Square",
-            position = { 0.5, 0.1, -0.925 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = CharactersSquareColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use Square Marble Models for Characters."
-        }
-    )
-    --factions model buttons
-    self.createButton(
-        {
-            click_function = "Factions3D",
-            function_owner = self,
-            label = "3D Models",
-            position = { -0.9, 0.1, -0.75 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Factions3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Models for Factions (Warriors of Middle-Earth)."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "Factions2D",
-            function_owner = self,
-            label = "2D Models",
-            position = { -0.2, 0.1, -0.75 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Factions2DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 2D Stand-Up Models for Factions (Warriors of Middle-Earth)."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "FactionsRound",
-            function_owner = self,
-            label = "Round",
-            position = { 0.5, 0.1, -0.75 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = FactionsRoundColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use Round Marble Models for Factions (Warriors of Middle-Earth)."
-        }
-    )
-    --nazgul model buttons
-    self.createButton(
-        {
-            click_function = "Nazgul3D",
-            function_owner = self,
-            label = "3D Models",
-            position = { -0.9, 0.1, -0.575 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Nazgul3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Models for Nazgul."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "Nazgul2D",
-            function_owner = self,
-            label = "2D Models",
-            position = { -0.2, 0.1, -0.575 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Nazgul2DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 2D Stand-Up Models for Nazgul."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "NazgulRound",
-            function_owner = self,
-            label = "Round",
-            position = { 0.5, 0.1, -0.575 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = NazgulRoundColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use Round Marble Models for Nazgul."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "NazgulSquare",
-            function_owner = self,
-            label = "Square",
-            position = { 1.2, 0.1, -0.575 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = NazgulSquareColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use Square Marble Models for Nazgul."
-        }
-    )
-    --lock models button
+end
 
-    --mt doom buttons
-    self.createButton(
-        {
-            click_function = "MtDoom3D",
-            function_owner = self,
-            label = "3D",
-            position = { -0.4, 0.1, -0.025 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = MtDoom3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Mount Doom Track."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "MtDoomFlat",
-            function_owner = self,
-            label = "Flat",
-            position = { 0.3, 0.1, -0.025 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = MtDoomFlatColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Do not use 3D Mount Doom Track."
-        }
-    )
-    --settlement buttons
-    self.createButton(
-        {
-            click_function = "Settlements3D",
-            function_owner = self,
-            label = "3D",
-            position = { -0.4, 0.1, 0.15 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = Settlements3DColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Use 3D Settlements."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "SettlementsFlat",
-            function_owner = self,
-            label = "Flat",
-            position = { 0.3, 0.1, 0.15 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = SettlementsFlatColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Do not use 3D Settlements."
-        }
-    )
-    --sound effect buttons
-    self.createButton(
-        {
-            click_function = "SoundEffectsOn",
-            function_owner = self,
-            label = "On",
-            position = { -0.6, 0.1, 0.515 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = SoundOnColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Play Sound Effects."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "SoundEffectsOff",
-            function_owner = self,
-            label = "Off",
-            position = { 0.1, 0.1, 0.515 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = SoundOffColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Mute Sound Effects."
-        }
-    )
-    --scream buttons
-    self.createButton(
-        {
-            click_function = "ScreamAlways",
-            function_owner = self,
-            label = "Always",
-            position = { -0.6, 0.1, 0.695 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = ScreamAlwaysColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Screaming is awesome! I want to hear it every time they move."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "ScreamOnce",
-            function_owner = self,
-            label = "Once",
-            position = { 0.1, 0.1, 0.695 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = ScreamOnceColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Only once please!\n(Only when first moved into play)."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "ScreamNever",
-            function_owner = self,
-            label = "Never",
-            position = { 0.8, 0.1, 0.695 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = ScreamNeverColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Shut Up!"
-        }
-    )
-    --rules warnings buttons
-    self.createButton(
-        {
-            click_function = "WarningsOn",
-            function_owner = self,
-            label = "On",
-            position = { -0.6, 0.1, 1.05 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = WarningsOnColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Rule Warnings On: Notifies players when certain rules appear to have been broken."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "WarningsOff",
-            function_owner = self,
-            label = "Off",
-            position = { 0.1, 0.1, 1.05 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = WarningsOffColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Rule Warnings Off: Will not detect rules violations."
-        }
-    )
-    --dice pack buttons
-    self.createButton(
-        {
-            click_function = "DiceOriginal",
-            function_owner = self,
-            label = "Original",
-            position = { -1.2, 0.1, 1.33 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = DiceOriginalColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Original Dice Pack: Play with dice that match the original game."
-        }
-    )
-    self.createButton(
-        {
-            click_function = "DiceAnniversary",
-            function_owner = self,
-            label = "Anniversary",
-            position = { -0.5, 0.1, 1.33 },
-            scale = { 0.5, 0.5, 0.5 },
-            color = DiceAnniversaryColor,
-            font_color = { 0, 0, 0 },
-            width = 650,
-            height = 150,
-            font_size = 100,
-            tooltip = "Anniversary Dice Pack: Play with dice that match the Anniversary Edition."
-        }
-    )
-    --apply
-    if ApplySettingsFlag then
-        self.createButton(
-            {
-                click_function = "ApplyButton",
-                function_owner = self,
-                label = "Apply",
-                position = { 1.5, 0.1, 1.4 },
-                scale = { 0.5, 0.5, 0.5 },
-                color = { 1, 1, 0 },
-                font_color = { 0, 0, 0 },
-                width = 800,
-                height = 250,
-                font_size = 150,
-                tooltip = "Apply the selected preferences."
-            }
-        )
-        self.createButton(
-            {
-                click_function = "CancelButton",
-                function_owner = self,
-                label = "Cancel",
-                position = { 0.5, 0.1, 1.4 },
-                scale = { 0.5, 0.5, 0.5 },
-                color = { 1, 1, 1 },
-                font_color = { 0, 0, 0 },
-                width = 800,
-                height = 250,
-                font_size = 150,
-                tooltip = "Cancel any changes."
-            }
-        )
+local function drawButtons(y, buttons, value, muted)
+    local left, right, gap = 359, 936, 14
+    local width = (right - left + gap) / #buttons - gap
+    for i, button in ipairs(buttons) do
+        local x = left + width / 2 + (i - 1) * (width + gap)
+        local selected = not muted and button.value ~= nil and button.value == value
+        button.value = nil
+        button.position = panelPosition(x, y)
+        button.scale = uiScale
+        -- At scale 0.5 the visible button extends about 4% beyond its nominal width.
+        button.width = math.floor(width * panelSize * 0.96)
+        button.height = 184
+        button.font_size = 85
+        button.color = muted and colors.muted or (selected and colors.selected or colors.button)
+        button.font_color = selected and colors.dark or colors.text
+        self.createButton(button)
     end
 end
 
-function ModelHeading() end
+local function drawRow(label, y, value, options, muted)
+    caption(label, 208, y, 92, colors.text)
+    drawButtons(y, options, value, muted)
+end
+
+function UpdatePanel()
+    self.clearButtons()
+    -- Leave room for the leaf on the left of the title.
+    caption("Preferences", 535, 78, 132, colors.heading)
+    drawRow("Armies", 173, Settings.ArmiesType, {
+        { value = "3D", label = "3D", click_function = "Armies3D", function_owner = self,
+          tooltip = "Use 3D Models for Armies." },
+        { value = "2D", label = "2D", click_function = "Armies2D", function_owner = self,
+          tooltip = "Use 2D Stand-Up Models for Armies." },
+        { value = "Marble", label = "Round", click_function = "ArmiesRound", function_owner = self,
+          tooltip = "Use Round Marble Models for Armies." },
+    })
+    drawRow("Characters", 239, Settings.CharactersType, {
+        { value = "3D", label = "3D", click_function = "Characters3D", function_owner = self,
+          tooltip = "Use 3D Models for Characters." },
+        { value = "2D", label = "2D", click_function = "Characters2D", function_owner = self,
+          tooltip = "Use 2D Stand-Up Models for Characters." },
+        { value = "Square", label = "Square", click_function = "CharactersSquare", function_owner = self,
+          tooltip = "Use Square Marble Models for Characters." },
+    })
+    drawRow("Factions", 305, Settings.FactionsType, {
+        { value = "3D", label = "3D", click_function = "Factions3D", function_owner = self,
+          tooltip = "Use 3D Models for Factions (Warriors of Middle-Earth)." },
+        { value = "2D", label = "2D", click_function = "Factions2D", function_owner = self,
+          tooltip = "Use 2D Stand-Up Models for Factions (Warriors of Middle-Earth)." },
+        { value = "Marble", label = "Round", click_function = "FactionsRound", function_owner = self,
+          tooltip = "Use Round Marble Models for Factions (Warriors of Middle-Earth)." },
+    })
+    drawRow("Nazgûl", 371, Settings.NazgulType, {
+        { value = "3D", label = "3D", click_function = "Nazgul3D", function_owner = self,
+          tooltip = "Use 3D Models for Nazgul." },
+        { value = "2D", label = "2D", click_function = "Nazgul2D", function_owner = self,
+          tooltip = "Use 2D Stand-Up Models for Nazgul." },
+        { value = "Marble", label = "Round", click_function = "NazgulRound", function_owner = self,
+          tooltip = "Use Round Marble Models for Nazgul." },
+        { value = "Square", label = "Square", click_function = "NazgulSquare", function_owner = self,
+          tooltip = "Use Square Marble Models for Nazgul." },
+    })
+    drawRow("Mount Doom", 456, Settings.MountDoomType, {
+        { value = "3D", label = "3D", click_function = "MtDoom3D", function_owner = self,
+          tooltip = "Use 3D Mount Doom Track." },
+        { value = "Flat", label = "Flat", click_function = "MtDoomFlat", function_owner = self,
+          tooltip = "Do not use 3D Mount Doom Track." },
+    })
+    drawRow("Settlements", 522, Settings.SettlementsType, {
+        { value = "3D", label = "3D", click_function = "Settlements3D", function_owner = self,
+          tooltip = "Use 3D Settlements." },
+        { value = "Flat", label = "Flat", click_function = "SettlementsFlat", function_owner = self,
+          tooltip = "Do not use 3D Settlements." },
+    })
+    drawRow("Dice", 588, Settings.DiceType, {
+        { value = "Original", label = "Original", click_function = "DiceOriginal", function_owner = self,
+          tooltip = "Original Dice Pack: Play with dice that match the original game." },
+        { value = "Anniversary", label = "Anniversary", click_function = "DiceAnniversary", function_owner = self,
+          tooltip = "Anniversary Dice Pack: Play with dice that match the Anniversary Edition." },
+    })
+    drawRow("Sound effects", 673, Sound, {
+        { value = "On", label = "On", click_function = "SoundEffectsOn", function_owner = self,
+          tooltip = "Play Sound Effects." },
+        { value = "Off", label = "Off", click_function = "SoundEffectsOff", function_owner = self,
+          tooltip = "Mute Sound Effects." },
+    })
+    drawRow("Nazgûl scream", 739, ScreamSettingType, {
+        { value = "Always", label = "Always", click_function = "ScreamAlways", function_owner = self,
+          tooltip = "Play the scream on each region change and Hunt tile draw." },
+        { value = "Once", label = "Once", click_function = "ScreamOnce", function_owner = self,
+          tooltip = "Play the scream when a Nazgûl leaves the reserves." },
+        { value = "Never", label = "Never", click_function = "ScreamNever", function_owner = self,
+          tooltip = "Disable automatic Nazgûl screams." },
+    }, Sound == "Off")
+    drawRow("Rule warnings", 805, WarningsSettingType, {
+        { value = "On", label = "On", click_function = "WarningsOn", function_owner = self,
+          tooltip = "Rule Warnings On: Notifies players when certain rules appear to have been broken." },
+        { value = "Off", label = "Off", click_function = "WarningsOff", function_owner = self,
+          tooltip = "Rule Warnings Off: Will not detect rules violations." },
+    })
+
+    if ApplySettingsFlag then
+        drawButtons(912, {
+            { label = "Cancel", click_function = "CancelButton", function_owner = self,
+              tooltip = "Cancel any changes." },
+            { value = "apply", label = "Apply", click_function = "ApplyButton", function_owner = self,
+              tooltip = "Apply the selected preferences." },
+        }, "apply")
+    end
+end
+
+local function showApplying()
+    self.clearButtons()
+    caption("Please Wait\nApplying Preferences", 500, 500, 120, colors.text)
+end
 
 function NewCharacters3D()
     function Characters3DCoroutine()
-        self.clearButtons()
-        self.createButton(
-            {
-                click_function = "ApplyPreferences",
-                function_owner = self,
-                label = "Please Wait\nApplying Preferences",
-                position = { 0, 0.1, 0 },
-                width = 0,
-                height = 0,
-                font_size = 150,
-                font_color = { 1, 1, 1 }
-            }
-        )
+        showApplying()
         Settings.CharactersType = "3D"
         local ObjList = {}
         for _, Item in pairs(getObjectFromGUID("0e5fd1")).getObjects() do
@@ -848,19 +424,7 @@ function CancelButton()
 end
 
 function ApplyButton()
-    self.clearButtons()
-    self.createButton(
-        {
-            click_function = "ApplyPreferences",
-            function_owner = self,
-            label = "Please Wait\nApplying Preferences",
-            position = { 0, 0.1, 0 },
-            width = 0,
-            height = 0,
-            font_size = 150,
-            font_color = { 1, 1, 1 }
-        }
-    )
+    showApplying()
 
     function ApplyPreferencesCoroutine()
         coroutine.yield(0)

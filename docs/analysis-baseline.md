@@ -71,10 +71,10 @@
 | Количество | Где проверять | Почему оставляем для ревью |
 |---:|---|---|
 | 75 | Nothing, в том числе 64 в Game Panel | Надписи нулевого размера или шаблон [CreateButton](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L500). Для активных кнопок имя присваивается позднее. |
-| 2 | ApplyPreferences, [662](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L662) и [854](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L854) | Надписи Please Wait с нулевыми размерами. |
+| 2 | ApplyPreferences в историческом срезе | Обе надписи Please Wait имели нулевые размеры. В новой разметке их выводит [showApplying](../mod/src/WarOfTheRing/Preferences_Panel.c35be9.lua#L240). |
 | 2 | [FuncName](../mod/src/WarOfTheRing.lua#L1340) | Ветви осады выбирают StartSiege или EndSiege в Global. Обе функции определены. |
 | 3 | GamePanelID и GamePanel | InPlay, ShowInformationText и AddFreePeopleDiceToHunt определены у 6158a0. |
-| 2 | SoundCubeID | Обе панели вызывают [Menu](../mod/src/WarOfTheRing/Sound_Cube.74cc15.lua#L5) у 74cc15. |
+| 2 | SoundCubeID | В историческом срезе обе панели вызывали `Menu` у 74cc15. В текущей сборке [источник эффектов](../mod/src/WarOfTheRing/Sound_Cube.74cc15.json) не имеет меню. |
 | 1 | [roller_guid](../mod/src/WarOfTheRing.lua#L3747) | switchToCombat есть у 4b6f4c и 92a611. |
 | 4 | ROLLER_SA | Обе панели находят 92a611, где определена [sendFPCombatState](../mod/src/WarOfTheRing/Combat_Hunt_Roll_Panel.92a611.lua#L809). |
 | 20 только в f5d8c48 и RU | Старые панели и кубики | 4 Roll на кубиках, 4 DeleteRoll, 8 InsertRoll и 4 ReportRoll на панелях. Владелец определяется через Die или PanelID. |

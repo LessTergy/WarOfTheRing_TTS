@@ -420,11 +420,10 @@ function sendStats(roll_info)
     end
 end
 
-function uiShowStats()
+function uiShowStats(player)
+    if not player or not player.color or player.color == "" or player.color == "Grey" then return end
     uiClearRoll()
-    local player_colour = 'Blue'
-    if (SIDE_SA) then player_colour = 'Red' end
-    if Global.getVar("DisplayDiceStats") ~= nil then Global.call("DisplayDiceStats", { PlayerColor = player_colour }) end
+    Global.call("DisplayDiceStats", { PlayerColor = player.color })
 end
 
 function clearDice(roll_info)
