@@ -1566,27 +1566,30 @@ function StartSiege(StrongholdObject)
                             Height = Height + 1.5
                         end
 
-                        getObjectFromGUID(Units[U]).setPositionSmooth(
+                        local unit = getObjectFromGUID(Units[U])
+                        -- Capture the return point before smooth movement starts.
+                        local origin = unit.getPosition()
+                        unit.setPositionSmooth(
                             { SiegeSpots[Index][1], Height, SiegeSpots[Index][3] },
                             false,
                             false
                         )
-                        getObjectFromGUID(Units[U]).setRotationSmooth({ 0, 90, 0 }, false, true)
+                        unit.setRotationSmooth({ 0, 90, 0 }, false, true)
                         -- if not already in the Stronghold region square
                         if
                             string.find(
-                                getObjectFromGUID(Units[U]).getGMNotes(),
+                                unit.getGMNotes(),
                                 "Region:" .. OriginObject.getName() .. " Stronghold;"
                             ) == nil
                         then
                             -- change Region to Stronghold Box and update return info
-                            getObjectFromGUID(Units[U]).setGMNotes(
+                            unit.setGMNotes(
                                 "Region:" ..
                                 OriginObject.getName() ..
                                 " Stronghold;PX:" ..
-                                string.format("%.3f", getObjectFromGUID(Units[U]).getPosition().x) ..
+                                string.format("%.3f", origin.x) ..
                                 ";PZ:" ..
-                                string.format("%.3f", getObjectFromGUID(Units[U]).getPosition().z) ..
+                                string.format("%.3f", origin.z) ..
                                 ";"
                             )
                         end
@@ -1673,12 +1676,7 @@ function EndSiege(StrongholdObj)
                     Obj.getName() == SrcObj.getName() and
                     string.find(Obj.getDescription(), "SettlementControlMarker;") ~= nil
                 then
-                    if Obj.getRotation().z > 90 and Obj.getRotation().z < 270 then
-                        Side = "FreePeoples"
-                    else
-                        Side = "Shadow"
-                    end
-
+                    Side = GetControlMarkerSide(Obj)
                     break
                 end
             end
@@ -3583,7 +3581,7 @@ function countSelectedUnits(player_color)
         spiders = 0,
         corsairs = 0,
         dunlendings = 0,
-        isengard_elites_and_saruman_in_play = false,
+        saruman_leaders = {},
         character_notes = {},
         number_of_locs = 0,
         max_loc_name = "",
@@ -3594,7 +3592,11 @@ function countSelectedUnits(player_color)
 
     -- Copies the CompanionNames off the GamePanel to work out who is play. Unfortunately I don't think this is saved
     -- between sessions?
-    local companion_names = getObjectFromGUID(GamePanelID).getVar("CompanionNames")
+    local panel = getObjectFromGUID(GamePanelID)
+    local companion_names = panel.getVar("CompanionNames")
+    -- Check the Shadow seats even when a Free Peoples player counts the enemy.
+    local teamShadow = side_to_count == "sa" and panel.call("IsTeamPlayer", { color = "Red" })
+    local sarumanInPlay
     local locations = {}
 
     local selected = Player[player_color].getSelectedObjects()
@@ -3616,16 +3618,15 @@ function countSelectedUnits(player_color)
                 table.insert(locations, location)
                 info.elites = info.elites + 1
                 info.total_hp = info.total_hp + 2
-                if
-                    (name == "Isengard Elite" and
-                        getObjectFromGUID(GamePanelID).call(
-                            "InPlay",
-                            { Name = "Saruman: Corrupted Wizard", Description = "Minion;" }
-                        ))
-                then
-                    info.leaders = info.leaders + 1
-                    info.leadership = info.leadership + 1
-                    info.isengard_elites_and_saruman_in_play = true
+                if name == "Isengard Elite" or (teamShadow and name == "Southron/Easterling Elite") then
+                    if sarumanInPlay == nil then
+                        sarumanInPlay = panel.call("InPlay", { Name = "Saruman: Corrupted Wizard", Description = "Minion;" })
+                    end
+                    if sarumanInPlay then
+                        info.leaders = info.leaders + 1
+                        info.leadership = info.leadership + 1
+                        info.saruman_leaders[name] = true
+                    end
                 end
             elseif (string.find(desc, "Leader;") ~= nil) then
                 table.insert(locations, location)
@@ -3777,8 +3778,10 @@ function printArmyInfo(side_to_count, info)
         end
     end
 
-    if (info.isengard_elites_and_saruman_in_play) then
-        table.insert(info.character_notes, "Saruman is in play - Isengard Elites are Leaders")
+    for _, name in ipairs({ "Isengard Elite", "Southron/Easterling Elite" }) do
+        if info.saruman_leaders[name] then
+            table.insert(info.character_notes, "Saruman is in play - " .. name .. "s are Leaders")
+        end
     end
     for _, note in pairs(info.character_notes) do
         if (notes == "") then

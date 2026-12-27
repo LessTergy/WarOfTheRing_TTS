@@ -71,8 +71,10 @@ local function newTable(save)
         function object.getPosition()
             local t = data.Transform
             local p = object.position
-            if not p then return { x = t.posX, y = t.posY, z = t.posZ } end
-            return { x = p.x or p[1], y = p.y or p[2], z = p.z or p[3] }
+            local x = p and (p.x or p[1]) or t.posX
+            local y = p and (p.y or p[2]) or t.posY
+            local z = p and (p.z or p[3]) or t.posZ
+            return { x, y, z, x = x, y = y, z = z }
         end
         function object.setPositionSmooth(position)
             assert(position, "Missing position for " .. id)
@@ -425,5 +427,6 @@ return function(save, language)
     botf(scenario, helpers)
     handLimits(scenario, helpers)
     hunt(scenario, helpers)
+    dofile("tests/combat.lua")(scenario, helpers)
     return failures
 end
