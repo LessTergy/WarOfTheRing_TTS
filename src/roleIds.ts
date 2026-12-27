@@ -40,7 +40,15 @@ export function bindRoles(source: string, objects: SourceObject[]) {
             return key + " = " + JSON.stringify(target.GUID);
         });
     if (events.includes("--[[event:")) throw new Error("Malformed event binding");
-    return events;
+    return events.replace(/(\w+) = --\[\[card:(\d+)\]\]"(\w+)"/g, (_, key, card, guid) => {
+        const role = "Cards." + key;
+        const targets = objects.filter(o => o.object.GUID === guid);
+        const target = targets[0]?.object;
+        if (seen.has(role) || targets.length !== 1 || target.Name !== "Card" || target.CardID !== Number(card))
+            throw new Error("Invalid character binding " + role);
+        seen.add(role);
+        return key + " = " + JSON.stringify(target.GUID);
+    });
 }
 
 export async function writeRoleIds(root: string, objects: SourceObject[]) {

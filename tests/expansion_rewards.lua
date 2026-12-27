@@ -134,7 +134,17 @@ return function(scenario, t)
             stand.getVar("Player")[color].getHandObjects = zone.getObjects
             local deals = 0
             deck.tag = "Deck"
-            function deck.setName(name) assert(name:find("Call to Battle", 1, true)) end
+            local caption = deck.getName()
+            deck.setName("same")
+            function deck.setName(name) assert(name == caption) end
+            function deck.getObjects()
+                local contents = {}
+                for _, card in ipairs(cards) do
+                    table.insert(contents, {guid = card.GUID, description = card.Description, name = "same"})
+                end
+                return contents
+            end
+            local wrong = {tag = "Deck", getObjects = function() return {{description = ordinary.getDescription()}} end}
             function deck.getQuantity() return #cards end
             function deck.deal(count, recipient)
                 assert(recipient == color and count == 6 and #cards == count)
@@ -145,7 +155,7 @@ return function(scenario, t)
             local target = stand.getPosition()
             game.physics.cast = function(params)
                 assert(params.origin.x == target.x and params.origin.z == target.z)
-                if deals == 0 then return {{hit_object = deck}} end
+                if deals == 0 then return {{hit_object = wrong}, {hit_object = deck}} end
                 -- TTS forms a new deck only from the cards returned to the stand.
                 for _, card in ipairs(cards) do
                     local returned = game.objects[card.GUID]
@@ -155,18 +165,22 @@ return function(scenario, t)
                 end
                 local stack = game.spawn({GUID = "new-stack", Name = "Deck"})
                 stack.tag = "Deck"
-                stack.setName = deck.setName
+                stack.setName, stack.getObjects = deck.setName, deck.getObjects
+                stack.getQuantity, stack.deal = deck.getQuantity, deck.deal
                 return {{hit_object = stack}}
             end
-            t.click(stand, "Add to Hand", "AddToHand", color)
+            t.click(stand, t.ru and "Взять в руку" or "Add to Hand", "AddToHand", color)
             game.wait(0.6)
             assert(deals == 1 and #zone.getObjects() == 7 and #game.threads == 0)
-            t.click(stand, "Return Cards", "ReturnCards", color)
+            t.click(stand, t.ru and "Вернуть" or "Return Cards", "ReturnCards", color)
             game.wait(0.5)
             local hand = zone.getObjects()
             assert(#hand == 1 and hand[1] == ordinary and not ordinary.rotation)
             assert(#game.threads == 0 and stand.getVar("DeckID") == "new-stack")
             assert(game.objects["new-stack"].getDescription() == deck.getDescription())
+            t.click(stand, t.ru and "Взять в руку" or "Add to Hand", "AddToHand", color)
+            game.wait(0.6)
+            assert(deals == 2 and #zone.getObjects() == 7 and #game.threads == 0 and #game.messages == 0)
         end)
     end
 

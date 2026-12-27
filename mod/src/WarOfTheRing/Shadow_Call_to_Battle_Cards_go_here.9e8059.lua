@@ -3,9 +3,9 @@ DeckID = ""
 
 function onLoad()
     self.clearButtons()
-    self.createButton({ click_function = "Nothing", function_owner = self, label = "Call to\nBattle\nCards", position = { 0, 0.3, -0.9 }, width = 0, height = 0, font_size = 250, font_color = { 1, 1, 1, 0.5 } })
-    self.createButton({ click_function = "AddToHand", function_owner = self, label = "Add to Hand", position = { 0, 0.3, 0.7 }, width = 900, height = 300, color = { 1, 1, 1, 0.7 }, font_size = 125 })
-    self.createButton({ click_function = "ReturnCards", function_owner = self, label = "Return Cards", position = { 0, 0.3, 1.7 }, width = 900, height = 300, color = { 1, 1, 1, 0.7 }, font_size = 125 })
+    self.createButton({ click_function = "Nothing", function_owner = self, label = --[[ui:hand.battleShadow]]"Call to\nBattle\nCards", position = { 0, 0.3, -0.9 }, width = 0, height = 0, font_size = 250, font_color = { 1, 1, 1, 0.5 } })
+    self.createButton({ click_function = "AddToHand", function_owner = self, label = --[[ui:hand.take]]"Add to Hand", position = { 0, 0.3, 0.7 }, width = 900, height = 300, color = { 1, 1, 1, 0.7 }, font_size = 125 })
+    self.createButton({ click_function = "ReturnCards", function_owner = self, label = --[[ui:hand.return]]"Return Cards", position = { 0, 0.3, 1.7 }, width = 900, height = 300, color = { 1, 1, 1, 0.7 }, font_size = 125 })
 end
 
 function AddToHand(Obj, Color)
@@ -31,7 +31,7 @@ function AddToHand(Obj, Color)
 
         startLuaCoroutine(self, "AddToHandCoroutine")
     else
-        printToColor("Not your hand.", Color)
+        printToColor(--[[ui:hand.wrong]]"Not your hand.", Color)
     end
 end
 
@@ -63,8 +63,18 @@ function ReturnCards(Obj, Color)
 
         startLuaCoroutine(self, "ReturnCardsCoroutine")
     else
-        printToColor("Not your hand.", Color)
+        printToColor(--[[ui:hand.wrong]]"Not your hand.", Color)
     end
+end
+
+local function IsBattleDeck(deck)
+    local cards = deck.getObjects()
+    if #cards == 0 then return false end
+    for _, card in ipairs(cards) do
+        if not string.find(card.description, "Card;CallToBattle;", 1, true) or
+            not string.find(card.description, ";" .. Side .. ";", 1, true) then return false end
+    end
+    return true
 end
 
 function GetDeckID()
@@ -72,8 +82,8 @@ function GetDeckID()
 
     --detect the deck id
     for _, Obj in pairs(Physics.cast({ origin = self.getPosition(), direction = { 0, 1, 0 }, type = 2, size = { 1, 1, 1 }, orientation = { 0, 0, 0 }, max_distance = 0, debug = false })) do
-        if Obj.hit_object.tag == "Deck" then
-            Obj.hit_object.setName(Side .. " Call to Battle Cards (WoME)")
+        if Obj.hit_object.tag == "Deck" and IsBattleDeck(Obj.hit_object) then
+            Obj.hit_object.setName(--[[ui:hand.shadowDeck]]"Shadow Call to Battle Cards (WoME)")
             Obj.hit_object.setDescription("Deck;CallToBattle;" .. Side .. ";WoME;")
             IDs.WoME[Side .. "CallToBattleDeck"] = Obj.hit_object.getGUID()
             return Obj.hit_object.getGUID()

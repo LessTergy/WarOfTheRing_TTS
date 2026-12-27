@@ -1,4 +1,6 @@
 [
+    ["turn.deckShadowFactionDeck", "Тень — события фракций"],
+    ["turn.deckFreePeoplesFactionDeck", "Свободные народы — события фракций"],
     ["turn.deckFreePeoplesStrategyEventDeck", "Свободные народы — стратегия"],
     ["turn.deckShadowCharacterEventDeck", "Тень — события персонажей"],
     ["turn.deckFreePeoplesCharacterEventDeck", "Свободные народы — события персонажей"],

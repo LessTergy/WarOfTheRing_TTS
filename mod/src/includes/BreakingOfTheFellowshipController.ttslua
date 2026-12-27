@@ -1,4 +1,4 @@
--- luacheck: read globals RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
+-- luacheck: read globals GetIDs RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
 local function RemoveBotFEvents(deckID, ids)
     local removed = {}
     for _, id in ipairs(ids) do
@@ -21,7 +21,7 @@ local function SetupBotFEventCards(expansions)
     if expansions.LoME then
         RemoveObjectFromGame({ Name = "Balrog Status Counter" })
         RemoveObjectFromGame({ Name = "(Balrog Die)", Description = "Dice;Action;Balrog;" })
-        RemoveObjectFromGame({ Name = "The Balrog of Moria (Evil of the Ancient World)", Description = "Card;" })
+        RemoveObjectFromGame({ ID = decks.Cards.Balrog, Description = "Card;" })
     end
     local cards = decks.Cards
     RemoveBotFEvents(decks.FreePeoplesCharacterEventDeck, {
@@ -1082,7 +1082,7 @@ function SetupBreakingOfTheFellowship(expansions)
         getObjectFromGUID("abe1b3").setPositionSmooth({ 10.04, 1.01, 24.15 }, false, false)
         -- gollum is the Fellowship Guide {27.65, 0.98, 17.00}
         printToAll("All Companions have left the Fellowship, and Gollum is the Guide.", { 1, 1, 0 })
-        Guide = "Gollum: Slave of the Ring"
+        Guide = GetIDs().Cards.Gollum
         GuideLevel = 0
         coroutine.yield(0)
 

@@ -28,6 +28,51 @@ local IDsBase = {
 
     --cards
     Cards = {
+        GimliLordTFoE = --[[card:201204]]"de958e",
+        GimliTFoE = --[[card:201205]]"f86853",
+        Treebeard = --[[card:210214]]"3d93f2",
+        Aragorn = --[[card:207408]]"88c2f1",
+        BoromirCaptain = --[[card:208019]]"b3f826",
+        Boromir = --[[card:208601]]"02f2cc",
+        Narya = --[[card:208217]]"43b95c",
+        Grey = --[[card:207503]]"d760ee",
+        White = --[[card:206307]]"0546b6",
+        GimliLord = --[[card:207620]]"af7f13",
+        Gimli = --[[card:208500]]"78f279",
+        Gollum = --[[card:206509]]"1c4127",
+        Gothmog = --[[card:207226]]"c70a16",
+        Galadriel = --[[card:206116]]"d67de8",
+        LegolasPrince = --[[card:208121]]"ab8528",
+        Legolas = --[[card:208402]]"a0deb9",
+        Elrond = --[[card:206215]]"794f4b",
+        Meriadoc = --[[card:208806]]"dd1dde",
+        MeriadocShire = --[[card:207822]]"9ada64",
+        PeregrinShire = --[[card:207923]]"032efa",
+        Peregrin = --[[card:208705]]"fcbc2d",
+        Saruman = --[[card:210411]]"8039f2",
+        Smeagol = --[[card:207018]]"520719",
+        Dunadan = --[[card:207724]]"fdf50d",
+        Strider = --[[card:208304]]"6098c7",
+        Balrog = --[[card:205925]]"b9f8d6",
+        BlackNumenorean = --[[card:207127]]"603f72",
+        Voice = --[[card:206012]]"2e858c",
+        ChiefNazgul = --[[card:207328]]"7520aa",
+        WitchKing = --[[card:205813]]"a71c38",
+        TreebeardWoME = --[[card:210330]]"d7264c",
+        Precious = --[[card:206829]]"077edc",
+        BrandDark = --[[card:214032]]"a90518",
+        Brand = --[[card:212831]]"43a6a7",
+        DainDark = --[[card:213934]]"9bdfb0",
+        Dain = --[[card:212933]]"d1aa1a",
+        DenethorDark = --[[card:213836]]"8d8838",
+        Denethor = --[[card:213035]]"c0ee38",
+        TheodenDark = --[[card:213738]]"c4e868",
+        Theoden = --[[card:213137]]"fab9cd",
+        Serpent = --[[card:213341]]"1c434d",
+        Mirkwood = --[[card:213542]]"a725bc",
+        ThranduilDark = --[[card:213640]]"8c7014",
+        Thranduil = --[[card:213239]]"a11471",
+        Ugluk = --[[card:213443]]"f9969f",
         RingBearers = --[[id:Cards.RingBearers]]"a456d0",
         BalrogOfMoria = --[[event:8c377e:205616]]"c6b2ab",
         ThereAndBackAgain = --[[event:ba06c3:206416]]"5451db",
@@ -150,6 +195,43 @@ local IDsBase = {
 }
 
 IDsBase.CompanionCards[8] = IDsBase.Cards.RingBearers
+
+-- These keys are the existing setup options, independent of the visible captions.
+IDsBase.CompanionOptions = {
+    [IDsBase.Cards.GimliLordTFoE] = "Gimli: Dwarven Lord",
+    [IDsBase.Cards.GimliTFoE] = "Gimli: Son of Gloin",
+    [IDsBase.Cards.BoromirCaptain] = "Boromir: Captain General of Gondor",
+    [IDsBase.Cards.Boromir] = "Boromir: Son of Denethor",
+    [IDsBase.Cards.Narya] = "Gandalf the Grey: Keeper of Narya",
+    [IDsBase.Cards.Grey] = "Gandalf the Grey: The Grey Wanderer",
+    [IDsBase.Cards.GimliLord] = "Gimli: Dwarven Lord",
+    [IDsBase.Cards.Gimli] = "Gimli: Son of Gloin",
+    [IDsBase.Cards.Gollum] = "Gollum: Slave of the Ring",
+    [IDsBase.Cards.LegolasPrince] = "Legolas: Elven Prince",
+    [IDsBase.Cards.Legolas] = "Legolas: Son of Thranduil",
+    [IDsBase.Cards.Meriadoc] = "Meriadoc Brandybuck: Hobbit Companion",
+    [IDsBase.Cards.MeriadocShire] = "Meriadoc: Hobbit of the Shire",
+    [IDsBase.Cards.PeregrinShire] = "Peregrin: Hobbit of the Shire",
+    [IDsBase.Cards.Peregrin] = "Peregrin Took: Hobbit Companion",
+    [IDsBase.Cards.Smeagol] = "Smeagol: Tamed Wretch",
+    [IDsBase.Cards.Dunadan] = "Strider: Dunadan",
+    [IDsBase.Cards.Strider] = "Strider: Ranger of the North",
+}
+IDsBase.CompanionTokens = {
+    ["Boromir"] = "13af4c",
+    ["Meriadoc"] = "2d3902",
+    ["Peregrin"] = "21b923",
+    ["Gimli"] = "f06931",
+    ["Strider"] = "8054b3",
+    ["Legolas"] = "400d3c",
+    ["Gandalf the Grey"] = "ccfda3",
+    ["Smeagol"] = "8b8cf6",
+}
+IDsBase.CardCompanions = {}
+for guid, option in pairs(IDsBase.CompanionOptions) do
+    local role = option:match("^[^:]+")
+    IDsBase.CardCompanions[guid] = role:match("^Meriadoc") or role:match("^Peregrin") or role
+end
 
 local function isRingFigure(obj)
     if obj.type == "Card" then return false end

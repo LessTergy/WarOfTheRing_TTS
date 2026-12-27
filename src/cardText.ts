@@ -22,7 +22,7 @@ export async function localizeCards(objects: SourceObject[], locales: string, gr
     for (const [key, name] of Array.from(en)) {
         const [deck, guid, card] = key.split("/");
         const parents = objects.filter(o => o.object.GUID === deck && !o.state &&
-            (deck === guid ? o.object.Name === "Card" : o.object.Name.startsWith("Deck")));
+            (deck === guid ? o.object.Name === "Card" : o.object.Name.startsWith("Deck") || (!guid && o.object.Name === "Custom_Token")));
         const targets = guid && deck !== guid
             ? objects.filter(o => o.parent === parents[0]?.path && o.object.GUID === guid)
             : parents;

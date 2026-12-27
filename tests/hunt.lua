@@ -201,6 +201,7 @@ return function(scenario, t)
             t.loadDice(game, save)
             game.load(t.ringBearers)
             local guide = case.keeper and game.load(keeperCard)
+            if guide then guide.setName("") end
             local ring = case.keeper and not case.removed and game.load(narya)
             local turn = case.turn or 2
             local panel = t.restore(game, ("Panel;Round:%d;Turn:%d;Phase:0;Step:Phase1;Versus:1v1;%s")

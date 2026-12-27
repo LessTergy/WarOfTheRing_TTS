@@ -331,7 +331,7 @@ function onObjectLeaveContainer(Container, Leave_Object)
                     font_size = 100,
                     color = { 1, 0.5, 0.5 },
                     font_color = { 0, 0, 0 },
-                    tooltip = "Discard"
+                    tooltip = --[[ui:hand.discard]]"Discard"
                 }
             )
         elseif
@@ -350,7 +350,7 @@ function onObjectLeaveContainer(Container, Leave_Object)
                     font_size = 100,
                     color = { 0.5, 0.5, 1 },
                     font_color = { 0, 0, 0 },
-                    tooltip = "Discard"
+                    tooltip = --[[ui:hand.discard]]"Discard"
                 }
             )
         elseif Container.getGUID() == "f8a472" then -- SP Faction Deck
@@ -366,7 +366,7 @@ function onObjectLeaveContainer(Container, Leave_Object)
                     font_size = 100,
                     color = { 1, 0.5, 0.5 },
                     font_color = { 0, 0, 0 },
-                    tooltip = "Discard"
+                    tooltip = --[[ui:hand.discard]]"Discard"
                 }
             )
         elseif Container.getGUID() == "6897dc" then -- FPP Faction Deck
@@ -382,7 +382,7 @@ function onObjectLeaveContainer(Container, Leave_Object)
                     font_size = 100,
                     color = { 0.5, 0.5, 1 },
                     font_color = { 0, 0, 0 },
-                    tooltip = "Discard"
+                    tooltip = --[[ui:hand.discard]]"Discard"
                 }
             )
         end
@@ -466,17 +466,13 @@ function CheckHandLimit(Params)
     -- check for alert
     if EventCount > EventLimit then
         AlertText =
-            "Discard " ..
-            (EventCount - EventLimit) ..
-            " Event Card(s) (In Hand: " .. EventCount .. ", Limit: " .. EventLimit .. ")"
+            --[[text:hand.eventLimit]]"Discard " .. (EventCount - EventLimit) .. " Event Card(s) (In Hand: " .. EventCount .. ", Limit: " .. EventLimit .. ")"--[[/text]]
     end
 
     if FactionCount > FactionLimit then
         AlertText =
             AlertText ..
-            "\nDiscard " ..
-            (FactionCount - FactionLimit) ..
-            " Faction Card(s) (In Hand: " .. FactionCount .. ", Limit: " .. FactionLimit .. ")"
+            --[[text:hand.factionLimit]]"\nDiscard " .. (FactionCount - FactionLimit) .. " Faction Card(s) (In Hand: " .. FactionCount .. ", Limit: " .. FactionLimit .. ")"--[[/text]]
     end
 
     -- display alert?
@@ -848,10 +844,10 @@ function UnitEvent(Params)
                             elseif Params.UnitObj.getName() == "Aragorn: Heir to Isildur" then
                                 -- stand!
                                 PlaySound({ ID = 31 })
-                            elseif Params.UnitObj.getName() == "Gollum" then -- "Gollum: Slave of the Ring" then
+                            elseif Params.UnitObj.getName() == "Gollum" then
                                 -- gollum
                                 PlaySound({ ID = 14 })
-                            elseif Params.UnitObj.getName() == "Smeagol" then -- "Smeagol: Tamed Wretch" then
+                            elseif Params.UnitObj.getName() == "Smeagol" then
                                 -- smeagol
                                 PlaySound({ ID = 16 })
                             elseif Params.UnitObj.getName() == "Lady Galadriel: Keeper of Nenya" then
@@ -1732,8 +1728,6 @@ function DetectGuide()
     -- highest character level to determine if guide is valid.
     local HighestLevel = 0
     local CardLevel = 0
-    -- if a deck is detected, remember it's top card in case we don't find a highest card.
-    local TopCardName = ""
 
     for _, Obj in pairs(
         Physics.cast(
@@ -1765,10 +1759,8 @@ function DetectGuide()
                 HighestLevel = CardLevel
             end
         elseif Obj.hit_object.tag == "Deck" then
-            -- get the top card
             if Obj.hit_object ~= nil then
                 if Obj.hit_object.getQuantity() > 1 then
-                    TopCardName = Obj.hit_object.getObjects()[1].name
                     -- go through deck to find the highest level
 
                     for I, Item in pairs(Obj.hit_object.getObjects()) do
@@ -1783,15 +1775,14 @@ function DetectGuide()
     end
 
     Guide = ""
-    GuildeLevel = 0
+    GuideLevel = 0
     if getObjectFromGUID(HighestID) ~= nil then
-        TopCardName = getObjectFromGUID(HighestID).getName()
-        if TopCardName ~= "" and HighestID ~= IDsBase.Cards.RingBearers then
-            Guide = TopCardName
+        if IDsBase.CardCompanions[HighestID] and HighestID ~= IDsBase.Cards.RingBearers then
+            Guide = HighestID
             GuideLevel =
                 tonumber(ReadTag({ Text = getObjectFromGUID(HighestID).getDescription(), Var = "Level", Default = "0" }))
             -- printToAll("\n"..Guide.." (Level:"..GuideLevel..") is the Fellowship Guide.\n", {1,1,0})
-            if Round ~= 0 and Guide ~= "Smeagol: Tamed Wretch" and HighestLevel > GuideLevel and RulesWarnings then
+            if Round ~= 0 and Guide ~= IDsBase.Cards.Smeagol and HighestLevel > GuideLevel and RulesWarnings then
                 broadcastToAll(
                     "Warning: There are Companions in the Fellowship with a higher level than the Guide.\n(The Guide should be Level: " ..
                     HighestLevel .. ").",
@@ -1805,7 +1796,7 @@ function DetectGuide()
         printToAll("Warning: Could not determine the Fellowship Guide!", { 1, 1, 0 })
     end
 
-    return Guide
+    return Guide ~= "" and getObjectFromGUID(Guide).getName() or ""
 end
 
 local function ringCard()
@@ -1900,9 +1891,9 @@ function FellowshipMenu()
     if CompanionCount < 1 then
         MoveObject({ Name = "Gollum", Type = "Figurine", Position = { 27.55, 2, 17.45 }, Rotation = { 0, 0, 0 } })
         MoveObject(
-            { Name = "Gollum: Slave of the Ring", Type = "Card", Position = { 32.9, 2, 20.0 }, Rotation = { 0, 180, 0 } }
+            { ID = IDsBase.Cards.Gollum, Type = "Card", Position = { 32.9, 2, 20.0 }, Rotation = { 0, 180, 0 } }
         )
-        Guide = "Gollum: Slave of the Ring"
+        Guide = IDsBase.Cards.Gollum
         GuideLevel = 0
         CompanionCount = 1
     end
@@ -1928,7 +1919,7 @@ function FellowshipMenu()
         {
             click_function = "FellowshipMenu",
             function_owner = Global,
-            label = Guide,
+            label = Guide ~= "" and getObjectFromGUID(Guide).getName() or "",
             position = { 1.4, 0, 0 },
             rotation = { 0, 90, 0 },
             scale = { 0.5, 0.5, 0.5 },
@@ -2039,7 +2030,7 @@ function FellowshipCardMenu(CardObj)
     -- buttons
     CardObj.clearButtons()
     -- guide?
-    if Guide == CardObj.getName() then
+    if Guide == CardObj.getGUID() then
         CardObj.createButton(
             {
                 click_function = "SearchFellowship",
@@ -2087,7 +2078,7 @@ function FellowshipCardMenu(CardObj)
         )
     end
 
-    if CardObj.getName() ~= "Gollum: Slave of the Ring" then
+    if CardObj.getGUID() ~= IDsBase.Cards.Gollum then
         CardObj.createButton(
             {
                 click_function = "SeparateCardFromFellowship",
@@ -2173,14 +2164,14 @@ function KillCompanionCard(CardObj)
     -- Kill this Companion, and remove from the game
     printToAll(CardObj.getName() .. " has died.", { 1, 1, 0 })
     -- guide died?
-    if Guide == CardObj.getName() then
+    if Guide == CardObj.getGUID() then
         Guide = ""
         GuideLevel = 0
     end
 
     -- remove token from bag
     for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
-        if string.find(CardObj.getName(), Item.name) ~= nil then
+        if IDsBase.CompanionTokens[IDsBase.CardCompanions[CardObj.getGUID()]] == Item.guid then
             getObjectFromGUID("416864").putObject(
                 getObjectFromGUID("043c9c").takeObject(
                     { guid = Item.guid, smooth = true, position = getObjectFromGUID("416864").getPosition() }
@@ -2205,7 +2196,7 @@ function KillCompanionCard(CardObj)
         end
 
         if
-            (Obj.type == "Figurine" or Obj.type == "Tileset") and string.find(CardObj.getName(), Obj.getName()) ~= nil and
+            (Obj.type == "Figurine" or Obj.type == "Tileset") and IDsBase.CardCompanions[CardObj.getGUID()] == Obj.getName() and
             string.find(Obj.getDescription(), "Companion;") ~= nil
         then
             getObjectFromGUID("416864").putObject(Obj)
@@ -2222,7 +2213,7 @@ function KillCompanionCard(CardObj)
 end
 
 function GuideTheFellowship(CardObj)
-    Guide = CardObj.getName()
+    Guide = CardObj.getGUID()
     GuideLevel = tonumber(ReadTag({ Text = CardObj.getDescription(), Var = "Level", Default = 0 }))
     -- broadcastToAll(Guide.." (Level:"..GuideLevel..") is now the Fellowship Guide.", {1,1,0})
 
@@ -2231,7 +2222,7 @@ function GuideTheFellowship(CardObj)
             -- buttons
             Obj.clearButtons()
             -- guide?
-            if Guide == Obj.getName() then
+            if Guide == Obj.getGUID() then
                 Obj.createButton(
                     {
                         click_function = "SearchFellowship",
@@ -2301,15 +2292,15 @@ end
 function SeparateCompanionFromFellowship(CompanionName)
     -- describe action to players
     printToAll(CompanionName .. " separated from the Fellowship.", { 0.4, 0.4, 1 })
-    if string.find(Guide, CompanionName) ~= nil then
-        printToAll(Guide .. " is no longer the Fellowship Guide.", { 1, 1, 0 })
+    if IDsBase.CardCompanions[Guide] == CompanionName then
+        printToAll(CompanionName .. " is no longer the Fellowship Guide.", { 1, 1, 0 })
         Guide = ""
         GuideLevel = 0
     end
 
     -- remove token from bag
     for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
-        if string.find(CompanionName, Item.name) ~= nil then
+        if IDsBase.CompanionTokens[CompanionName] == Item.guid then
             getObjectFromGUID("416864").putObject(
                 getObjectFromGUID("043c9c").takeObject(
                     { guid = Item.guid, smooth = true, position = getObjectFromGUID("416864").getPosition() }
@@ -2324,7 +2315,7 @@ function SeparateCompanionFromFellowship(CompanionName)
     -- in the fellowship lineup?
     for O, Obj in pairs(getAllObjects()) do
         if
-            Obj.type == "Card" and string.find(Obj.getName(), CompanionName) ~= nil and
+            Obj.type == "Card" and IDsBase.CardCompanions[Obj.getGUID()] == CompanionName and
             string.find(Obj.getDescription(), "Fellowship;") ~= nil
         then
             CardObj = Obj
@@ -2348,14 +2339,14 @@ function SeparateCompanionFromFellowship(CompanionName)
             )
         ) do
             if
-                Obj.hit_object.type == "Card" and string.find(Obj.hit_object.getName(), CompanionName) ~= nil and
+                Obj.hit_object.type == "Card" and IDsBase.CardCompanions[Obj.hit_object.getGUID()] == CompanionName and
                 string.find(Obj.hit_object.getDescription(), "Companion;") ~= nil
             then
                 CardObj = Obj.hit_object
                 break
             elseif Obj.hit_object.type == "Deck" then
                 for I, Item in pairs(Obj.hit_object.getObjects()) do
-                    if string.find(Item.name, CompanionName) ~= nil then
+                    if IDsBase.CardCompanions[Item.guid] == CompanionName then
                         CardObj = Obj.hit_object.takeObject({ guid = Item.guid })
                         break
                     end
@@ -2424,14 +2415,14 @@ function ReturnCompanionToFellowship(CompanionObj)
     -- CompantionObj is a figure dropped into the fellowhip box
     printToAll(CompanionObj.getName() .. " has joined the Fellowship.", { 1, 1, 0 })
     -- does Gollum flee?
-    if Guide == "Gollum: Slave of the Ring" then
+    if Guide == IDsBase.Cards.Gollum then
         printToAll("Gollum flees the Fellowship!")
         MoveObject(
             { Name = "Gollum", Type = "Figurine", Position = { 39.5, 1.1, 20.0 }, Rotation = { 0, 0, 0 }, smooth = true }
         )
         MoveObject(
             {
-                Name = "Gollum: Slave of the Ring",
+                ID = IDsBase.Cards.Gollum,
                 Type = "Card",
                 Position = { 39.5, 0.97, 20.0 },
                 Rotation = { 0, 180, 180 },
@@ -2445,7 +2436,7 @@ function ReturnCompanionToFellowship(CompanionObj)
     -- return token to fellowship bag(416864 to 043c9c)
     for I, Item in pairs(getObjectFromGUID("416864").getObjects()) do
         if
-            string.find(CompanionObj.getName(), Item.name) ~= nil and
+            IDsBase.CompanionTokens[CompanionObj.getName()] == Item.guid and
             string.find(Item.description, "Counter;Companion;") ~= nil
         then
             getObjectFromGUID("043c9c").putObject(
@@ -2460,7 +2451,7 @@ function ReturnCompanionToFellowship(CompanionObj)
     -- check for the token on the table if not in the bag
     for O, Obj in pairs(getAllObjects()) do
         if
-            string.find(CompanionObj.getName(), Obj.getName()) ~= nil and
+            IDsBase.CompanionTokens[CompanionObj.getName()] == Obj.getGUID() and
             string.find(Obj.getDescription(), "Counter;Companion;") ~= nil
         then
             getObjectFromGUID("043c9c").putObject(Obj)
@@ -2472,18 +2463,18 @@ function ReturnCompanionToFellowship(CompanionObj)
     local CardObj = nil
     for O, Obj in pairs(getAllObjects()) do
         if
-            Obj.type == "Card" and string.find(Obj.getName(), CompanionObj.getName()) ~= nil and
+            Obj.type == "Card" and IDsBase.CardCompanions[Obj.getGUID()] == CompanionObj.getName() and
             string.find(Obj.getDescription(), "Separated;") ~= nil
         then
             CardObj = Obj
             break
-        elseif Obj.type == "Card" and CompanionObj.getName() == "Smeagol" and Obj.getName() == "Smeagol: Tamed Wretch" then
-            Guide = "Smeagol: Tamed Wretch"
+        elseif Obj.type == "Card" and CompanionObj.getName() == "Smeagol" and Obj.getGUID() == IDsBase.Cards.Smeagol then
+            Guide = IDsBase.Cards.Smeagol
             printToAll("Smeagol is now the Fellowship guide.", { 1, 1, 0 })
             CardObj = Obj
             break
         elseif
-            Obj.type == "Card" and CompanionObj.getName() == "Gollum" and Obj.getName() == "Gollum: Slave of the Ring"
+            Obj.type == "Card" and CompanionObj.getName() == "Gollum" and Obj.getGUID() == IDsBase.Cards.Gollum
         then
             CardObj = Obj
             break
@@ -2494,7 +2485,7 @@ function ReturnCompanionToFellowship(CompanionObj)
         -- remove separated; tag and add fellowship; tag to the card
         CardObj.setDescription(string.gsub(CardObj.getDescription(), "Separated;", ""))
         CardObj.setDescription(string.gsub(CardObj.getDescription(), "Fellowship;", "") .. "Fellowship;")
-        if CardObj.getName() == "Smeagol: Tamed Wretch" then
+        if CardObj.getGUID() == IDsBase.Cards.Smeagol then
             BuildFellowshipDeck()
         else
             -- lift up fellowship cards
@@ -2553,7 +2544,7 @@ function SeparateCardFromFellowship(CardObj)
         SeparateRegion .. ".\n(Fellowship Track was at: " .. FellowshipTrack .. ").",
         { 0.4, 0.4, 1 }
     )
-    if Guide == CardObj.getName() then
+    if Guide == CardObj.getGUID() then
         printToAll(CardObj.getName() .. " is no longer the Fellowship Guide.", { 1, 1, 0 })
         Guide = ""
         GuideLevel = 0
@@ -2561,7 +2552,7 @@ function SeparateCardFromFellowship(CardObj)
 
     -- remove token from bag
     for I, Item in pairs(getObjectFromGUID("043c9c").getObjects()) do
-        if string.find(CardObj.getName(), Item.name) ~= nil then
+        if IDsBase.CompanionTokens[IDsBase.CardCompanions[CardObj.getGUID()]] == Item.guid then
             getObjectFromGUID("416864").putObject(
                 getObjectFromGUID("043c9c").takeObject(
                     { guid = Item.guid, smooth = true, position = getObjectFromGUID("416864").getPosition() }
@@ -2629,7 +2620,7 @@ function SeparateCardFromFellowship(CardObj)
         )
     ) do
         if
-            string.find(CardObj.getName(), Obj.hit_object.getName()) ~= nil and
+            IDsBase.CardCompanions[CardObj.getGUID()] == Obj.hit_object.getName() and
             (Obj.hit_object.type == "Figurine" or Obj.hit_object.type == "Tileset") and
             string.find(Obj.hit_object.getDescription(), "Character;") ~= nil
         then
@@ -2655,7 +2646,7 @@ function BuildFellowshipDeck()
             Index = Index + 1
             Obj.clearButtons()
             Obj.setHiddenFrom()
-            if Obj.getName() == Guide then
+            if Obj.getGUID() == Guide then
                 Obj.setPositionSmooth({ 32.9, 5, 20.0 }, false, true)
                 Obj.setRotation({ 0, 180, 0 })
                 Obj.setLock(false)
@@ -2924,7 +2915,7 @@ function DiscardCard(CardObj)
         CardObj.setPosition({ CardObj.getPosition().x, 6, CardObj.getPosition().z })
         CardObj.setPositionSmooth({ DiscardObj.getPosition().x, 3, DiscardObj.getPosition().z }, false, false)
     else
-        printToAll("Unable to find the Discard Pile for this card.", { 1, 1, 0 })
+        printToAll(--[[ui:hand.missing]]"Unable to find the Discard Pile for this card.", { 1, 1, 0 })
     end
 end
 

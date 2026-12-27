@@ -42,11 +42,12 @@ export async function withLocalizedSource<T>(
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         await writeRoleIds(root, tree.objects);
         const cards = await localizeCards(tree.objects, locales, "events", language);
+        const otherCards = await localizeCards(tree.objects, locales, "cards", language);
         const data = await fs.readJson(staged);
         data.Save = tree.global.save;
         const changed = new Set(profile.bindings.map(([, guid]) => guid));
         for (const entry of tree.objects) {
-            if (!cards.has(entry.path) && (!entry.object.GUID || !changed.has(entry.object.GUID))) continue;
+            if (!cards.has(entry.path) && !otherCards.has(entry.path) && (!entry.object.GUID || !changed.has(entry.object.GUID))) continue;
             const file = path.join(root, entry.path);
             const record = await fs.readJson(file);
             record.Object = entry.object;
@@ -64,6 +65,15 @@ export async function withLocalizedSource<T>(
             await fs.writeFile(path.join(root, "includes", file), text);
         }
         await localizePanel(path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"), locales, language, ["botf"]);
+        const handScripts = [
+            "Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua",
+            "Free_Peoples_Faction_Discards_go_here.2d4c4f.lua",
+            "FreePeoples_Event_Discard.b18c8a.lua",
+            "Shadow_Call_to_Battle_Cards_go_here.9e8059.lua",
+            "Shadow_Event_Discards_go_here.61c02b.lua",
+            "Shadow_Faction_Discards_go_here.bbab30.lua",
+        ].map(file => path.join(objects, file));
+        await localizePanel([path.join(root, "WarOfTheRing.lua"), ...handScripts], locales, language, ["hand"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {

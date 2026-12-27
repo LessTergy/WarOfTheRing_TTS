@@ -10,7 +10,7 @@ function UpdateText()
         {
             click_function = "Nothing",
             function_owner = self,
-            label = "Event\nDiscard",
+            label = --[[ui:hand.events]]"Event\nDiscard",
             position = { 0, 0.65, -0.9 },
             width = 0,
             height = 0,

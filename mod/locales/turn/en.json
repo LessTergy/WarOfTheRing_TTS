@@ -1,4 +1,6 @@
 [
+    ["turn.deckShadowFactionDeck", "Shadow Faction Deck"],
+    ["turn.deckFreePeoplesFactionDeck", "Free Peoples Faction Deck"],
     ["turn.deckFreePeoplesStrategyEventDeck", "Free Peoples Strategy Event Deck"],
     ["turn.deckShadowCharacterEventDeck", "Shadow Character Event Deck"],
     ["turn.deckFreePeoplesCharacterEventDeck", "Free Peoples Character Event Deck"],

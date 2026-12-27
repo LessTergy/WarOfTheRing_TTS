@@ -51,7 +51,7 @@ return function(scenario, t, prepareDraw, performDraw, phaseOne)
             assert(#red.buttons == 0)
         else
             local warning = red.buttons[#red.buttons].label
-            assert(warning:find("Discard 1 Event") and warning:find("Discard 1 Faction"))
+            assert(warning:find(t.ru and "карты событий (1)" or "Discard 1 Event", 1, true) and warning:find(t.ru and "карты фракций (1)" or "Discard 1 Faction", 1, true))
         end
         assert(#factions == 0)
         for color, cards in pairs(hands) do

@@ -24,8 +24,8 @@ return function(scenario, t)
                 t.click(panel, "Continue", "Continue")
                 local fate = case.flags:find("TFoE;", 1, true)
                 local original, alternate = fate and "f86853" or "78f279", fate and "de958e" or "af7f13"
-                game.load(original)
-                game.load(alternate)
+                game.load(original).setName("same")
+                game.load(alternate).setName("same")
                 -- Stop after the real selection, before moving cards into the bag.
                 local setup = coroutine.create(panel.getVar("SetupCompanionsStep"))
                 assert(coroutine.resume(setup))

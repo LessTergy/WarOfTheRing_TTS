@@ -2,7 +2,7 @@ require('!/ArmySpawnController')
 require('!/CharacterSpawnController')
 
 local CompactMode = false
-local GuideName = "Gandalf the Grey: The Grey Wanderer"
+local guideID
 local FreePeoplesVP = 0
 local ShadowVP = 0
 local CorruptionTrack = 0
@@ -738,7 +738,7 @@ function StartTurnStep()
                     {
                         id = IDs.WoME.FreePeoplesFactionDeck,
                         position = Spots.FreePeoplesFactionDeck,
-                        name = "Free Peoples Faction Deck",
+                        name = --[[ui:turn.deckFreePeoplesFactionDeck]]"Free Peoples Faction Deck",
                         description = "Deck;Faction;FreePeoples;WoME;"
                     }
                 )
@@ -747,7 +747,7 @@ function StartTurnStep()
                     {
                         id = IDs.WoME.ShadowFactionDeck,
                         position = Spots.ShadowFactionDeck,
-                        name = "Shadow Faction Deck",
+                        name = --[[ui:turn.deckShadowFactionDeck]]"Shadow Faction Deck",
                         description = "Deck;Faction;Shadow;WoME;"
                     }
                 )
@@ -756,7 +756,8 @@ function StartTurnStep()
         --look for missing dice
         --
         --detect fellowship guide
-        GuideName = Global.call("DetectGuide")
+        Global.call("DetectGuide")
+        guideID = Global.getVar("Guide")
         NextStep = StepType.Phase1
         Step = StepType.Empty
     end
@@ -4613,9 +4614,9 @@ function SetupCompanionsStep()
     local cards = {}
     for _, obj in pairs(getAllObjects()) do
         if obj.type == "Card" and string.find(obj.getDescription(), "Companion;") and
-            not string.find(obj.getName(), "Gollum") and not string.find(obj.getName(), "Smeagol") then
+            obj.getGUID() ~= IDs.Cards.Gollum and obj.getGUID() ~= IDs.Cards.Smeagol then
             for index, name in ipairs(CompanionNames) do
-                if obj.getGUID() ~= IDs.Cards.RingBearers and obj.getName() == name then
+                if IDs.CompanionOptions[obj.getGUID()] == name then
                     IDs.CompanionCards[index] = obj.getGUID()
                     break
                 end
@@ -4724,6 +4725,7 @@ function SetupCompanionsStep()
             "MoveObject",
             { ID = "4b6f4c", Position = { -23.7, 1.01, -14.2 }, Rotation = { 0, 0, 0 }, Smooth = false }
         )
+        local cardsByID = IDs.Cards
         --move shadow objects first
         for O, Obj in pairs(getAllObjects()) do
             --what side is it on?
@@ -4783,20 +4785,25 @@ function SetupCompanionsStep()
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -8, 1.6, -41.5 }, Smooth = false })
                     coroutine.yield(0)
                 elseif
+                    Obj.getGUID() == cardsByID.White or Obj.getGUID() == cardsByID.Aragorn or
+                    (Obj.getGUID() == cardsByID.Gollum and not TheBreakingOfTheFellowship) or
+                    Obj.getGUID() == cardsByID.Galadriel or Obj.getGUID() == cardsByID.Elrond or
+                    Obj.getGUID() == cardsByID.Smeagol or Obj.getGUID() == cardsByID.Treebeard or
+                    Obj.getGUID() == cardsByID.TreebeardWoME or
+                    (Obj.type ~= "Card" and (
                     (Obj.getName() == "Gandalf the White: Emissary from the West" and
                         (not TheBreakingOfTheFellowship or Obj.type ~= "Figurine")) or
                     Obj.getName() == "Aragorn: Heir to Isildur" or
-                    ((Obj.getName() == "Gollum: Slave of the Ring" or Obj.getName() == "Gollum") and not TheBreakingOfTheFellowship) or
+                    (Obj.getName() == "Gollum" and not TheBreakingOfTheFellowship) or
                     string.find(Obj.getDescription(), "Dice;Action;FreePeoples;5of6;") ~= nil or
                     string.find(Obj.getDescription(), "Dice;Action;FreePeoples;6of6;") ~= nil or
                     Obj.getName() == "Lady Galadriel: Keeper of Nenya" or
                     Obj.getName() == "Lord Elrond: Keeper of Vilya" or
-                    Obj.getName() == "Smeagol: Tamed Wretch" or
                     Obj.getName() == "Smeagol" or
                     Obj.getName() == "(Vilya Action Die)" or
                     Obj.getName() == "(Nenya Action Die)" or
                     Obj.getName() == "Treebeard: Tree-herd" or
-                    Obj.getName() == "Smeagol Hunt Tile"
+                    Obj.getName() == "Smeagol Hunt Tile"))
                 then
                     Global.call(
                         "MoveObject",
@@ -4834,11 +4841,7 @@ function SetupCompanionsStep()
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -47.5, 1.6, -39 }, Smooth = false })
                 elseif
                     Obj.type == "Card" and
-                    (Obj.getName() == "Brand: King of Dale" or
-                        Obj.getName() == "Dain Ironfoot: King Under the Mountain" or
-                        Obj.getName() == "Denethor: Lord Steward of Gondor" or
-                        Obj.getName() == "Theoden: King of the Riddermark" or
-                        Obj.getName() == "Thranduil: King of the Woodland Realm")
+                    string.find(Obj.getDescription(), "Card;Character;Ruler;Sovereign:")
                 then
                     Global.call(
                         "MoveObject",
@@ -4860,7 +4863,7 @@ function SetupCompanionsStep()
                         Smooth = false
                     }
                 )
-            elseif Obj.type == "Card" and string.find(Obj.getName(), "Corrupted Ruler") ~= nil then
+            elseif Obj.type == "Card" and string.find(Obj.getDescription(), "Card;Ruler;Corrupted;") ~= nil then
                 Global.call(
                     "MoveObject",
                     {
@@ -4945,7 +4948,8 @@ function GatherActionDiceCoroutine()
         FR = FR + 180
     end
 
-    GuideName = Global.call("DetectGuide")
+    Global.call("DetectGuide")
+    guideID = Global.getVar("Guide")
     --Remove any dice in the Dice Box and Used ActionDice areas, then place them in a staging (out) area
     local DiceIndex = 0
     ShadowHuntDiceCount = 0
@@ -5340,7 +5344,7 @@ function GatherActionDiceCoroutine()
     -- Basic mode advances Round only. The starting guide needs no previous movement.
     local firstTurn = Turn == 1 or (Turn == 0 and Round == 1)
     local narya = IDs.NaryaDice and getObjectFromGUID(IDs.NaryaDice)
-    if narya and GuideName == "Gandalf the Grey: Keeper of Narya" and (firstTurn or recoveredMovementDice > 0) then
+    if narya and guideID == IDs.Cards.Narya and (firstTurn or recoveredMovementDice > 0) then
         DiceIndex = DiceIndex + 1
         narya.setPositionSmooth(Spots.FreePeoplesDiceBox[DiceIndex], false, true)
     end

@@ -44,7 +44,8 @@ return function(scenario, t)
                     for i = 1, limit do h.enter(game.spawn(cards[i])) end
                     h.warning()
                     h.enter(game.spawn(cards[limit + 1]))
-                    h.warning(("Discard 1 %s Card(s) (In Hand: %d, Limit: %d)"):format(kind, limit + 1, limit))
+                    h.warning(t.ru and ("Сбросьте лишние карты %s (1). В руке %d, лимит %d."):format(
+                        kind == "Event" and "событий" or "фракций", limit + 1, limit) or ("Discard 1 %s Card(s) (In Hand: %d, Limit: %d)"):format(kind, limit + 1, limit))
                     h.leave()
                     h.warning()
                 end
@@ -69,13 +70,13 @@ return function(scenario, t)
         end
         t.click(panel, "Continue", "Continue")
         game.wait(0.1)
-        h.warning("Discard 1 Event")
-        h.warning("Discard 1 Faction")
+        h.warning(t.ru and "карты событий (1)" or "Discard 1 Event")
+        h.warning(t.ru and "карты фракций (1)" or "Discard 1 Faction")
         game.global.call("SetRulesWarnings", { enabled = false })
         h.warning()
         assert(#h.cards == 12)
         game.global.call("SetRulesWarnings", { enabled = true })
-        h.warning("Discard 1 Event")
-        h.warning("Discard 1 Faction")
+        h.warning(t.ru and "карты событий (1)" or "Discard 1 Event")
+        h.warning(t.ru and "карты фракций (1)" or "Discard 1 Faction")
     end)
 end

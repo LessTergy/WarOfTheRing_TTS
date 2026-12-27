@@ -32,6 +32,12 @@ const parameters = new Map([
     ["player", "seatCaption(Params.player)"],
     ["count", "DrawCount"],
     ["cards", "cards"],
+    ["extraEvents", "(EventCount - EventLimit)"],
+    ["extraFactions", "(FactionCount - FactionLimit)"],
+    ["eventCount", "EventCount"],
+    ["eventLimit", "EventLimit"],
+    ["factionCount", "FactionCount"],
+    ["factionLimit", "FactionLimit"],
     ["model", "Template.getName()"],
     ["removed", 'table.concat(removed, "\\n")'],
 ]);
@@ -82,12 +88,11 @@ function expression(value: string, context: string) {
 }
 
 export async function localizePanel(
-    file: string,
+    files: string | string[],
     locales: string,
     language: string,
     groups: string[]
 ) {
-    const source = await fs.readFile(file, "utf8");
     const dictionaries = new Map<string, Map<string, string>>();
     for (const group of groups) {
         for (const locale of ["en", "ru"]) {
@@ -96,40 +101,43 @@ export async function localizePanel(
         }
     }
     const used = new Set<string>();
-    // Keep English expressions executable without profiles. Bound complex expressions
-    // explicitly so their surrounding Lua (including callback names) is never translated.
-    const marker =
-        /--\[\[ui:([\w.]+)\]\]("(?:\\.|[^"\\])*"(?: \.\.\s+(?:"(?:\\.|[^"\\])*"|[\w.]+))*)|--\[\[text:([\w.]+)\]\]([\s\S]*?)--\[\[\/text\]\]/g;
-    const result = source
-        .replace('--[[locale]]"en"', JSON.stringify(language))
-        .replace(marker, (_, shortKey, literal, longKey, expressionText) => {
-            const key: string = shortKey || longKey;
-            const group = key.split(".")[0];
-            const fallback: string = literal || expressionText;
-            const read = (locale: string) => {
-                const name = path.join(locales, group, locale + ".json");
-                const value = dictionaries.get(name)?.get(key);
-                if (!value) throw new Error(name + ": missing " + key);
-                return expression(value, name + ": " + key);
-            };
-            const expected = read("en");
-            const actual = read("ru");
-            const normalized = fallback.replace(/" \.\.\s+"/g, "").replace(/ \.\.\s+/g, " .. ");
-            if (expected.lua !== normalized)
-                throw new Error(
-                    path.join(locales, group, "en.json") + ": " + key + ": differs from " + file
-                );
-            if (actual.names !== expected.names)
-                throw new Error(
-                    path.join(locales, group, "ru.json") + ": " + key + ": parameter mismatch"
-                );
-            used.add(key);
-            return language === "en" ? fallback : actual.lua;
-        });
+    for (const file of typeof files === "string" ? [files] : files) {
+        const source = await fs.readFile(file, "utf8");
+        // Keep English expressions executable without profiles. Bound complex expressions
+        // explicitly so their surrounding Lua (including callback names) is never translated.
+        const marker =
+            /--\[\[ui:([\w.]+)\]\]("(?:\\.|[^"\\])*"(?: \.\.\s+(?:"(?:\\.|[^"\\])*"|[\w.]+))*)|--\[\[text:([\w.]+)\]\]([\s\S]*?)--\[\[\/text\]\]/g;
+        const result = source
+            .replace('--[[locale]]"en"', JSON.stringify(language))
+            .replace(marker, (_, shortKey, literal, longKey, expressionText) => {
+                const key: string = shortKey || longKey;
+                const group = key.split(".")[0];
+                const fallback: string = literal || expressionText;
+                const read = (locale: string) => {
+                    const name = path.join(locales, group, locale + ".json");
+                    const value = dictionaries.get(name)?.get(key);
+                    if (!value) throw new Error(name + ": missing " + key);
+                    return expression(value, name + ": " + key);
+                };
+                const expected = read("en");
+                const actual = read("ru");
+                const normalized = fallback.replace(/" \.\.\s+"/g, "").replace(/ \.\.\s+/g, " .. ");
+                if (expected.lua !== normalized)
+                    throw new Error(
+                        path.join(locales, group, "en.json") + ": " + key + ": differs from " + file
+                    );
+                if (actual.names !== expected.names)
+                    throw new Error(
+                        path.join(locales, group, "ru.json") + ": " + key + ": parameter mismatch"
+                    );
+                used.add(key);
+                return language === "en" ? fallback : actual.lua;
+            });
+        await fs.writeFile(file, result);
+    }
     for (const [name, entries] of Array.from(dictionaries)) {
         for (const key of Array.from(entries.keys())) {
             if (!used.has(key)) throw new Error(name + ": unused " + key);
         }
     }
-    await fs.writeFile(file, result);
 }

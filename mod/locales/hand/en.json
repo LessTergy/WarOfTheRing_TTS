@@ -1,0 +1,15 @@
+[
+    ["hand.take", "Add to Hand"],
+    ["hand.return", "Return Cards"],
+    ["hand.wrong", "Not your hand."],
+    ["hand.battle", "Call to Battle\n Cards"],
+    ["hand.battleShadow", "Call to\nBattle\nCards"],
+    ["hand.events", "Event\nDiscard"],
+    ["hand.factions", "Faction\nDiscard"],
+    ["hand.discard", "Discard"],
+    ["hand.missing", "Unable to find the Discard Pile for this card."],
+    ["hand.freeDeck", "FreePeoples Call to Battle Cards (WoME)"],
+    ["hand.shadowDeck", "Shadow Call to Battle Cards (WoME)"],
+    ["hand.eventLimit", "Discard {extraEvents} Event Card(s) (In Hand: {eventCount}, Limit: {eventLimit})"],
+    ["hand.factionLimit", "\nDiscard {extraFactions} Faction Card(s) (In Hand: {factionCount}, Limit: {factionLimit})"]
+]
