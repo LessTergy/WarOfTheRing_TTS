@@ -7,7 +7,7 @@ local FreePeoplesVP = 0
 local ShadowVP = 0
 local CorruptionTrack = 0
 local FellowshipTrack = 0
-local FreePeoplesHuntDiceCount = 0
+local recoveredMovementDice = 0
 local ShadowHuntDiceCount = 0
 local Round = 0
 
@@ -2135,24 +2135,17 @@ function Phase3_HuntAllocationStep()
         }
     )
     FellowshipCount = #GetFellowshipCompanions()
-    local MinimumAllocation = 0
-    local MaximumAllocation = FellowshipCount
-    if FreePeoplesHuntDiceCount > 0 then
-        MinimumAllocation = 1
-    end
-
-    if MaximumAllocation < 1 then
-        MaximumAllocation = 1
-    end
+    local mustAllocate = recoveredMovementDice > 0
+    local MinimumAllocation = mustAllocate and 1 or 0
+    local MaximumAllocation = math.max(1, FellowshipCount)
 
     local Phase3Text =
         "The Shadow may allocate Action Dice to the Hunt Box.\n(Minimum: " ..
         MinimumAllocation .. ", Maximum: " .. MaximumAllocation .. ")\n"
-    if FreePeoplesHuntDiceCount > 0 then
-        Phase3Text =
-            Phase3Text ..
-            "FreePeoples recovered " .. FreePeoplesHuntDiceCount .. " Action Dice from the previous turn.\n"
-        Phase3Text = Phase3Text .. "so the Shadow must allocate at least 1 in the Hunt Box.\n"
+    if mustAllocate then
+        Phase3Text = Phase3Text .. "The Free Peoples recovered " .. recoveredMovementDice ..
+            (recoveredMovementDice == 1 and " movement die" or " movement dice") .. " from the Hunt Box.\n"
+        Phase3Text = Phase3Text .. "The Shadow must allocate at least one die.\n"
     end
 
     Phase3Text = Phase3Text .. "\nThere are " .. FellowshipCount .. " Companions in the Fellowship.\n"
@@ -2160,7 +2153,7 @@ function Phase3_HuntAllocationStep()
         Phase3Text = Phase3Text .. "The Shadow can always place at least 1 die in the Hunt Box."
     else
         Phase3Text =
-            Phase3Text .. "The the Shadow cannot allocate more than " .. FellowshipCount .. " in the Hunt Box."
+            Phase3Text .. "The Shadow cannot allocate more than " .. FellowshipCount .. " in the Hunt Box."
     end
 
     self.createButton(
@@ -2191,7 +2184,7 @@ function Phase3_HuntAllocationStep()
     HuntBoxShadowDiceArray = {}
     HuntBoxFreePeoplesDiceArray = {}
 
-    if FreePeoplesHuntDiceCount > 0 then
+    if mustAllocate then
         --allocate the first Shadow dice to the hunt box
         local shadowDiceId = IDs.ShadowActionDice[1]
         HuntBoxShadowDiceArray = { shadowDiceId }
@@ -4930,7 +4923,7 @@ function GatherActionDiceCoroutine()
     --Remove any dice in the Dice Box and Used ActionDice areas, then place them in a staging (out) area
     local DiceIndex = 0
     ShadowHuntDiceCount = 0
-    FreePeoplesHuntDiceCount = 0
+    recoveredMovementDice = 0
     --scan shadow used dice area for action dice
     for O, Obj in pairs(
         Physics.cast(
@@ -5201,25 +5194,21 @@ function GatherActionDiceCoroutine()
             DiceIndex < #Spots.FreePeoplesDiceOut and string.find(Obj.hit_object.getDescription(), "Dice;") ~= nil and
             string.find(Obj.hit_object.getDescription(), "FreePeoples;") ~= nil
         then
-            --does the dice have a remove face and gandalf the white is in play?
-            if
-                string.find(Obj.hit_object.getRotationValue(), "Remove") ~= nil and
+            -- Keeper Eyes contribute to the Hunt, but never represent movement (LoME pp. 7–11).
+            local face = tostring(Obj.hit_object.getRotationValue())
+            if not face:find("Eye", 1, true) then
+                recoveredMovementDice = recoveredMovementDice + 1
+            end
+            if face:find("Remove", 1, true) and
                 InPlay({ Name = "Gandalf the White: Emissary from the West", Description = "Character;" })
             then
-                --then eliminate the die
-                printToAll(
-                    "Removing " ..
-                    Obj.hit_object.getName() ..
-                    " from the game. (Gandalf the White is in play, and a [Remove](*) was rolled and chosen."
-                )
+                printToAll("Removing " .. Obj.hit_object.getName() .. " from the game. (Gandalf the White is in play.)")
                 getObjectFromGUID(GraveBagId).putObject(Obj.hit_object)
+            else
+                DiceIndex = DiceIndex + 1
+                Obj.hit_object.setPositionSmooth(Spots.FreePeoplesDiceOut[DiceIndex], false, true)
+                Obj.hit_object.setRotation({ 0, FR, 0 })
             end
-
-            --stage the dice to the outer area
-            DiceIndex = DiceIndex + 1
-            FreePeoplesHuntDiceCount = FreePeoplesHuntDiceCount + 1
-            Obj.hit_object.setPositionSmooth(Spots.FreePeoplesDiceOut[DiceIndex], false, true)
-            Obj.hit_object.setRotation({ 0, FR, 0 })
         end
     end
 
@@ -5322,13 +5311,12 @@ function GatherActionDiceCoroutine()
         end
     end
     coroutine.yield(0)
-    --FP gathers Narya action dice if gandalf the gray (keeper of narya) is the guide during the recover action, and there was at least 1 FP dice in the hunt box, and dice is not removed from game (Narya is in the pool if it is round 1 and Gandalf keeper is the guide)
-    if
-        GuideName == "Gandalf the Grey: Keeper of Narya" and
-        (FreePeoplesHuntDiceCount > 0 and getObjectFromGUID(IDs.NaryaDice) ~= nil or Round == 1)
-    then
+    -- Basic mode advances Round only. The starting guide needs no previous movement.
+    local firstTurn = Turn == 1 or (Turn == 0 and Round == 1)
+    local narya = IDs.NaryaDice and getObjectFromGUID(IDs.NaryaDice)
+    if narya and GuideName == "Gandalf the Grey: Keeper of Narya" and (firstTurn or recoveredMovementDice > 0) then
         DiceIndex = DiceIndex + 1
-        getObjectFromGUID(IDs.NaryaDice).setPositionSmooth(Spots.FreePeoplesDiceBox[DiceIndex], false, true)
+        narya.setPositionSmooth(Spots.FreePeoplesDiceBox[DiceIndex], false, true)
     end
 
     coroutine.yield(0)
@@ -5720,7 +5708,6 @@ end
 
 function AddFreePeopleDiceToHunt(diceObject)
     table.insert(HuntBoxFreePeoplesDiceArray, diceObject.getGUID())
-    FreePeoplesHuntDiceCount = FreePeoplesHuntDiceCount + 1
 end
 
 -- Params: {ID="", Name="",Description=""}

@@ -15,16 +15,16 @@
 
 | Шаг | Что переводит панель дальше |
 | --- | --- |
-| [BeginMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2569) | `ClickBegin` ведёт к выбору игроков. `ClickNoScripting` назначает `KillGamePanel`, выключает автоматизацию через диспетчер и удаляет панель |
-| [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2801) → [ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2936) | Выбор обновляет своё меню. Подтверждение режима убирает лишние зоны рук. Подтверждение дополнений назначает `SetupUnits` |
+| [BeginMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2562) | `ClickBegin` ведёт к выбору игроков. `ClickNoScripting` назначает `KillGamePanel`, выключает автоматизацию через диспетчер и удаляет панель |
+| [PlayersMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2794) → [ExpansionMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2929) | Выбор обновляет своё меню. Подтверждение режима убирает лишние зоны рук. Подтверждение дополнений назначает `SetupUnits` |
 | [SetupUnits](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L522) | Создаются базовые персонажи и армии, обновляются ID. Затем идут меню HftR, TFoE, Древоборода и при LoME стартового проводника. Неактивные варианты пропускаются |
-| [SetupExpansions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3886) | По умолчанию дальше `SetupCompanions`. При LoME добавляется `AlternateCompanionsMenu`. При BotF выбор альтернативных спутников пропускается |
-| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4590) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
+| [SetupExpansions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L3879) | По умолчанию дальше `SetupCompanions`. При LoME добавляется `AlternateCompanionsMenu`. При BotF выбор альтернативных спутников пропускается |
+| [SetupCompanions](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L4583) | Панель собирает Братство, применяет раскладку Compact при её выборе и назначает `SetupCompleteMenu`. При BotF ждёт окончания подготовки в Global |
 | [SetupCompleteMenu](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L533) | Панель перемешивает мешки, четыре колоды событий и при WoME колоды фракций. Сбрасывает `Turn` в 0 и обновляет флаги. `FullScripts` выбирает `StartTurn`, `BasicScripts` выбирает `BasicMenu` |
 
 ## Basic Scripts Only
 
-[Базовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2391) открывается при выборе режима и загрузке описания с `Step:BasicMenu;`. В новой партии счётчик начинается с 0. Сбор кубиков прибавляет один раунд, бросок сохраняет номер. Обе кнопки запускают корутину и через две секунды разрешают панели вернуться в это же меню. Кнопки `+` и `-` корректируют номер вручную. При уменьшении нижняя граница равна 1.
+[Базовое меню](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2384) открывается при выборе режима и загрузке описания с `Step:BasicMenu;`. В новой партии счётчик начинается с 0. Сбор кубиков прибавляет один раунд, бросок сохраняет номер. Обе кнопки запускают корутину и через две секунды разрешают панели вернуться в это же меню. Кнопки `+` и `-` корректируют номер вручную. При уменьшении нижняя граница равна 1.
 
 ## Ход с полной автоматизацией
 
@@ -34,10 +34,10 @@
 | --- | --- |
 | 1. [Phase1_Step](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L777) | `PerformPhase1` запускает `GatherActionDiceCoroutine` и выдаёт карты либо передаёт управление [меню выбора колод](expansions.md#раздача). После выбора идёт `Phase2`. Прямой `Continue` пропускает автоматический сбор и раздачу |
 | 2. [Phase2_FellowshipStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L1916) | Запрашивает `FellowshipMenu` у Global. `Continue` назначает `Phase3`. На первом ходу LoME учитывается отделение спутников и выбор жетонов Тени. BotF исключает их выдачу |
-| 3. [Phase3_HuntAllocationStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2114) | Определяет предел по спутникам и обязательный кубик по `FreePeoplesHuntDiceCount`. Тень завершает распределение вручную и подтверждает переход к `Phase4` |
-| 4. [Phase4_ActionRollStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2210) | `PerformPhase4` запускает `RollActionDiceCoroutine` и ставит таймер на две секунды для освобождения шага. Прямой `Continue` сразу открывает путь к `Phase5` |
-| 5. [Phase5_ActionResolutionStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2273) | Действия, движение и бои выполняют игроки с помощью объектов стола. Кнопка `Continue` назначает `Phase6` |
-| 6. [Phase6_VictoryCheckStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2310) | Выводит треки и очки. Сначала проверяет 10 очков Тени, затем 4 очка Свободных народов. Исход по Кольцу проверяют игроки. Даже после объявления победы `Continue` ведёт к `EndTurn`, затем к `StartTurn` |
+| 3. [Phase3_HuntAllocationStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2114) | Определяет предел по спутникам и обязательный кубик по числу возвращённых кубиков движения (`recoveredMovementDice`). Очи Хранителей не создают обязательного минимума. Тень завершает распределение вручную и подтверждает переход к `Phase4` |
+| 4. [Phase4_ActionRollStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2203) | `PerformPhase4` запускает `RollActionDiceCoroutine` и ставит таймер на две секунды для освобождения шага. Прямой `Continue` сразу открывает путь к `Phase5` |
+| 5. [Phase5_ActionResolutionStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2266) | Действия, движение и бои выполняют игроки с помощью объектов стола. Кнопка `Continue` назначает `Phase6` |
+| 6. [Phase6_VictoryCheckStep](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L2303) | Выводит треки и очки. Сначала проверяет 10 очков Тени, затем 4 очка Свободных народов. Исход по Кольцу проверяют игроки. Даже после объявления победы `Continue` ведёт к `EndTurn`, затем к `StartTurn` |
 
 ### Первый добор BotF
 
@@ -69,6 +69,6 @@
 
 ## Известные расхождения
 
-- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5291) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
+- Если в базовом комплекте не хватает кубика, [сбор](../mod/src/WarOfTheRing/Game_Panel.6158a0.lua#L5280) может остановиться при выводе сообщения об отсутствующем кубике. В нём используется неопределённая переменная `D`.
 
 Наблюдения относятся к исходникам. Результаты ручного воспроизведения ведутся в [основном плане](../REFACTORING_PLAN.md#маршрут).

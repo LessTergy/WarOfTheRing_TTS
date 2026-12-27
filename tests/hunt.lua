@@ -1,6 +1,7 @@
 -- Base rules, pp. 18–19, 37–43. Exercise the pad, the Shadow roller and the bag.
 local padId, zoneId, progressId = "dcf102", "b06145", "6b62ef"
 local shadowRoller, freeRoller = "92a611", "4b6f4c"
+local keeperCard, narya, nenya, vilya = "43b95c", "76c749", "934aa8", "03d817"
 
 return function(scenario, t)
     local function setup(game, save)
@@ -158,30 +159,96 @@ return function(scenario, t)
         assert(not h.marker.position and not h.bearers.position)
     end)
 
-    for _, moved in ipairs({false, true}) do
-        scenario("Hunt allocation without companions, previous move " .. tostring(moved), function(game, save)
+    local function keeperEye(game, save, id)
+        local die = game.objects[id] or game.load(id)
+        for _, face in ipairs(t.find(save.ObjectStates, id).RotationValues) do
+            if face.Value:find("Eye") then
+                function die.getRotationValue() return face.Value end
+                return die
+            end
+        end
+        error("Missing Eye on " .. id)
+    end
+
+    scenario("Keeper Eye adds a Hunt die without lowering the threshold", function(game, save)
+        local h = setup(game, save)
+        h.eyes(1)
+        table.insert(h.contents, keeperEye(game, save, nenya))
+        h.move()
+        assert(h.roller.getVar("ROLL_COUNT") == 2 and h.roller.getVar("ROLL_TO_HIT") == 6)
+    end)
+
+    -- LoME pp. 7–11, 20. Recover dice before testing the actual Phase 3 allocation.
+    local cases = {
+        { name = "base empty" },
+        { name = "base movement", moved = true },
+        { name = "first turn", turn = 1, keeper = true, receive = true },
+        { name = "empty", keeper = true },
+        { name = "Narya Eye", keeper = true, eye = narya },
+        { name = "Nenya Eye + Remove", keeper = true, eye = nenya },
+        { name = "Vilya Eye + Remove", keeper = true, eye = vilya },
+        { name = "movement", keeper = true, moved = true, receive = true },
+        { name = "Narya used for movement", keeper = true, moved = true, useRing = true, receive = true },
+        { name = "movement and Eye", keeper = true, eye = nenya, moved = true, receive = true },
+        { name = "removed Narya on first turn", turn = 1, keeper = true, removed = true },
+        { name = "new guide after movement", keeper = true, changed = true, moved = true },
+        { name = "Eye removed with Gandalf the White", eye = vilya, white = true },
+    }
+    for _, case in ipairs(cases) do
+        scenario("Hunt allocation: " .. case.name, function(game, save)
             t.loadDice(game, save)
             game.load(t.ringBearers)
-            local panel = t.restore(game, "Panel;Round:2;Turn:2;Phase:0;Step:Phase1;Versus:1v1;")
+            local guide = case.keeper and game.load(keeperCard)
+            local ring = case.keeper and not case.removed and game.load(narya)
+            local turn = case.turn or 2
+            local panel = t.restore(game, ("Panel;Round:%d;Turn:%d;Phase:0;Step:Phase1;Versus:1v1;%s")
+                :format(turn, turn, (case.keeper or case.eye) and "LoME;" or ""))
             local ids = game.global.call("GetIDs")
-            local die = game.objects[ids.FreePeoplesActionDice[1]]
-            function die.getRotationValue() return "Character Action" end
-            game.physics.cast = function(params)
-                if moved and params.origin[1] == -31.66 and params.origin[3] == -20.80 then
-                    return {{hit_object = die}}
+            local die = case.useRing and ring or game.objects[ids.FreePeoplesActionDice[1]]
+            function die.getRotationValue() return "Character" end
+            local box = {}
+            if case.eye then table.insert(box, {hit_object = keeperEye(game, save, case.eye)}) end
+            if case.moved then table.insert(box, {hit_object = die}) end
+            local removed
+            if case.white then
+                local units = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
+                game.spawn(t.find(units, "da86b4")).setPosition({4.45, 1.76, 8})
+                game.load("416864").putObject = function(object)
+                    removed = object
+                    game.objects[object.getGUID()] = nil
                 end
+            end
+            game.physics.cast = function(params)
+                if params.origin[1] == -31.66 and params.origin[3] == -20.80 then return box end
+                if guide and params.origin[1] == 32.9 then return {{hit_object = guide}} end
                 return {}
             end
             game.wait(0.1)
+            if case.changed then
+                assert(game.global.call("DetectGuide") == guide.getName())
+                guide = game.load(t.gandalf)
+            end
             t.click(panel, "Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards.", "PerformPhase1")
             game.wait(2)
+            local spots = panel.getTable("Spots")
+            if case.white then
+                assert(removed == box[1].hit_object and not removed.position, "Removed Eye moved back to the table")
+            end
+            local received = false
+            for _, position in ipairs(spots.FreePeoplesDiceBox) do
+                if ring and ring.position == position then received = true end
+            end
             panel.setVar("NextStep", "Phase3")
             panel.setVar("Step", "")
             game.wait(0.1)
+            local moved = case.moved == true
             local expected = moved and "Minimum: 1, Maximum: 1" or "Minimum: 0, Maximum: 1"
-            assert(panel.buttons[2].label:find(expected, 1, true), panel.buttons[2].label)
+            local label = panel.buttons[2].label
+            assert(label:find(expected, 1, true), label)
+            if moved then assert(label:find("recovered 1 ", 1, true), label) end
             local shadow = game.objects[ids.ShadowActionDice[1]]
-            assert((shadow.position == panel.getTable("Spots").ShadowHuntBoxDice[1]) == moved)
+            assert((shadow.position == spots.ShadowHuntBoxDice[1]) == moved)
+            assert(received == (case.receive == true), "Wrong Narya allocation")
         end)
     end
 end
