@@ -1,0 +1,5 @@
+[
+    ["botf.remove", "BotF: could not remove the event. Check the contents of the deck."],
+    ["botf.play", "BotF: could not play the event. Check the contents of the deck."],
+    ["botf.removed", "Removed Event Cards:\n{removed}"]
+]

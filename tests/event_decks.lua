@@ -44,7 +44,12 @@ end
 local function run(globalScript, panelScript, fate, lords, warriors, kings, botf, hunt)
     local env = setmetatable({
         Color = {}, addHotkey = noop,
-        log = noop, printToAll = function(text) assert(not text:find("could not"), text) end,
+        log = function(event)
+            if type(event) == "table" and (event[1] == "botf.remove" or event[1] == "botf.play") then
+                error(table.concat(event, " "))
+            end
+        end,
+        printToAll = noop,
         getObjectFromGUID = function(id) return objects[id] end,
         getAllObjects = function()
             local all = {}

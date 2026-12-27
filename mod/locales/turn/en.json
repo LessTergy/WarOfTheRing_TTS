@@ -1,4 +1,8 @@
 [
+    ["turn.deckFreePeoplesStrategyEventDeck", "Free Peoples Strategy Event Deck"],
+    ["turn.deckShadowCharacterEventDeck", "Shadow Character Event Deck"],
+    ["turn.deckFreePeoplesCharacterEventDeck", "Free Peoples Character Event Deck"],
+    ["turn.deckShadowStrategyEventDeck", "Shadow Strategy Event Deck"],
     ["turn.missingFree", "Uhoh! Can't find Free Peoples Action Dice #{index}!"],
     ["turn.missingGandalf", "Uhoh! Can't find Free Peoples Action Dice #5 (Gandalf the White)!"],
     ["turn.missingAragorn", "Uhoh! Can't find Free Peoples Action Dice #6 (Aragorn)!"],

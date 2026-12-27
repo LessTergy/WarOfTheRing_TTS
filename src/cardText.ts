@@ -1,0 +1,41 @@
+import fs from "fs-extra";
+import path from "path";
+import { SourceObject } from "./objectTree";
+
+// The parent scopes reused GUIDs. A standalone card uses its own GUID as the parent.
+export async function localizeCards(objects: SourceObject[], locales: string, group: string, language: string) {
+    const read = async (locale: string) => {
+        const file = path.join(locales, group, locale + ".json");
+        const result = new Map<string, string>();
+        for (const row of await fs.readJson(file)) {
+            if (!Array.isArray(row) || row.length !== 2 || !/^[a-f0-9]{6}(\/[a-f0-9]{6}\/\d+)?$/.test(row[0]) ||
+                result.has(row[0]) || typeof row[1] !== "string" || !row[1].trim())
+                throw new Error(file + ": invalid or duplicate card " + row[0]);
+            result.set(row[0], row[1]);
+        }
+        return result;
+    };
+    const en = await read("en");
+    const ru = await read("ru");
+    if (en.size !== ru.size) throw new Error(group + ": different dictionary sizes");
+    const changed = new Set<string>();
+    for (const [key, name] of Array.from(en)) {
+        const [deck, guid, card] = key.split("/");
+        const parents = objects.filter(o => o.object.GUID === deck && !o.state &&
+            (deck === guid ? o.object.Name === "Card" : o.object.Name.startsWith("Deck")));
+        const targets = guid && deck !== guid
+            ? objects.filter(o => o.parent === parents[0]?.path && o.object.GUID === guid)
+            : parents;
+        const target = targets[0]?.object;
+        if (!ru.has(key) || parents.length !== 1 || targets.length !== 1 || target.Nickname !== name ||
+            (guid && (target.Name !== "Card" || target.CardID !== Number(card))))
+            throw new Error(group + ": missing or mismatched card " + key + " " + name);
+        if (language === "ru") target.Nickname = ru.get(key)!;
+        changed.add(targets[0].path);
+    }
+    for (const entry of objects) {
+        if (changed.has(entry.parent) && entry.object.Name === "Card" && !changed.has(entry.path))
+            throw new Error(group + ": unlisted card " + entry.path);
+    }
+    return changed;
+}

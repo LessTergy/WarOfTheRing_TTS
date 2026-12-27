@@ -6,12 +6,13 @@ local function RemoveBotFEvents(deckID, ids)
         if ok then
             table.insert(removed, name)
         else
-            printToAll("BotF: could not remove " .. id .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+            log({"botf.remove", deckID, id})
+            printToAll(--[[ui:botf.remove]]"BotF: could not remove the event. Check the contents of the deck.", { 1, 0.4, 0.4 })
         end
         coroutine.yield(0)
     end
     if #removed > 0 then
-        printToAll("Removed Event Cards:\n" .. table.concat(removed, "\n"))
+        printToAll(--[[text:botf.removed]]"Removed Event Cards:\n" .. table.concat(removed, "\n")--[[/text]])
     end
 end
 
@@ -47,7 +48,8 @@ local function SetupBotFEventCards(expansions)
             Position = { x, 1, -6 }, Rotation = { 0, 180, 0 }, Smooth = true
         })
         if not card then
-            printToAll("BotF: could not play " .. id .. " from deck " .. deckID, { 1, 0.4, 0.4 })
+            log({"botf.play", deckID, id})
+            printToAll(--[[ui:botf.play]]"BotF: could not play the event. Check the contents of the deck.", { 1, 0.4, 0.4 })
         end
         coroutine.yield(0)
     end

@@ -701,7 +701,7 @@ function StartTurnStep()
                 {
                     id = IDs.FreePeoplesCharacterEventDeck,
                     position = Spots.FreePeoplesCharacterEventDeck,
-                    name = "Free Peoples Character Event Deck",
+                    name = --[[ui:turn.deckFreePeoplesCharacterEventDeck]]"Free Peoples Character Event Deck",
                     description = "Deck;Event;Character;FreePeoples;"
                 }
             )
@@ -710,7 +710,7 @@ function StartTurnStep()
                 {
                     id = IDs.ShadowCharacterEventDeck,
                     position = Spots.ShadowCharacterEventDeck,
-                    name = "Shadow Character Event Deck",
+                    name = --[[ui:turn.deckShadowCharacterEventDeck]]"Shadow Character Event Deck",
                     description = "Deck;Event;Character;Shadow;"
                 }
             )
@@ -719,7 +719,7 @@ function StartTurnStep()
                 {
                     id = IDs.FreePeoplesStrategyEventDeck,
                     position = Spots.FreePeoplesStrategyEventDeck,
-                    name = "Free Peoples Strategy Event Deck",
+                    name = --[[ui:turn.deckFreePeoplesStrategyEventDeck]]"Free Peoples Strategy Event Deck",
                     description = "Deck;Event;Strategy;FreePeoples;"
                 }
             )
@@ -728,7 +728,7 @@ function StartTurnStep()
                 {
                     id = IDs.ShadowStrategyEventDeck,
                     position = Spots.ShadowStrategyEventDeck,
-                    name = "Shadow Strategy Event Deck",
+                    name = --[[ui:turn.deckShadowStrategyEventDeck]]"Shadow Strategy Event Deck",
                     description = "Deck;Event;Strategy;Shadow;"
                 }
             )

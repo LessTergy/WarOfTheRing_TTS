@@ -1,4 +1,8 @@
 [
+    ["turn.deckFreePeoplesStrategyEventDeck", "Свободные народы — стратегия"],
+    ["turn.deckShadowCharacterEventDeck", "Тень — события персонажей"],
+    ["turn.deckFreePeoplesCharacterEventDeck", "Свободные народы — события персонажей"],
+    ["turn.deckShadowStrategyEventDeck", "Тень — стратегия"],
     ["turn.missingFree", "Не найден кубик действий Свободных народов №{index}. Проверьте стол."],
     ["turn.missingGandalf", "Проверьте кубик №5 Свободных народов (Гэндальф Белый). Он не найден."],
     ["turn.missingAragorn", "Проверьте кубик №6 Свободных народов (Арагорн). Он не найден."],

@@ -33,6 +33,7 @@ const parameters = new Map([
     ["count", "DrawCount"],
     ["cards", "cards"],
     ["model", "Template.getName()"],
+    ["removed", 'table.concat(removed, "\\n")'],
 ]);
 
 function dictionary(file: string, rows: unknown) {

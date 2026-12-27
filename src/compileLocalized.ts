@@ -6,6 +6,7 @@ import { Profile, readProfile, resolveProfile } from "./localization";
 import { objectFolder } from "./objectTree";
 import { localizePanel } from "./panelText";
 import { writeRoleIds } from "./roleIds";
+import { localizeCards } from "./cardText";
 
 export const defaultManifest = "mod/src/WarOfTheRing.json";
 
@@ -40,11 +41,12 @@ export async function withLocalizedSource<T>(
         const staged = path.join(root, path.basename(manifest));
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         await writeRoleIds(root, tree.objects);
+        const cards = await localizeCards(tree.objects, locales, "events", language);
         const data = await fs.readJson(staged);
         data.Save = tree.global.save;
         const changed = new Set(profile.bindings.map(([, guid]) => guid));
         for (const entry of tree.objects) {
-            if (!entry.object.GUID || !changed.has(entry.object.GUID)) continue;
+            if (!cards.has(entry.path) && (!entry.object.GUID || !changed.has(entry.object.GUID))) continue;
             const file = path.join(root, entry.path);
             const record = await fs.readJson(file);
             record.Object = entry.object;
@@ -61,6 +63,7 @@ export async function withLocalizedSource<T>(
         for (const [file, text] of Array.from(scripts)) {
             await fs.writeFile(path.join(root, "includes", file), text);
         }
+        await localizePanel(path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"), locales, language, ["botf"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {
