@@ -5610,20 +5610,20 @@ function RollActionDiceCoroutine()
     end
 
     printToAll(ResultText, { 0.3, 0.3, 1 })
-    --update huntbox again to pick up newly rolled eyes
-    for I = 1, #HuntBoxShadowDiceArray do
-        getObjectFromGUID(HuntBoxShadowDiceArray[I]).setPositionSmooth(Spots.ShadowHuntBoxDice[I], false, true)
-        Global.call("SetDiceFace", { Dice = getObjectFromGUID(HuntBoxShadowDiceArray[I]), Value = "Eye" })
+
+    -- Keep all rolled Eyes visible until players resolve the LoME choice
+    -- and the KoME discard. The Hunt pad reads the dice left in the zone.
+    local function placeEyes(diceIds, positions)
+        for index, id in ipairs(diceIds) do
+            local die = getObjectFromGUID(id)
+            die.setPositionSmooth(positions[index], false, true)
+            -- SetDiceFace also matches the special "Eye + Remove" face.
+            Global.call("SetDiceFace", { Dice = die, Value = "Eye" })
+        end
     end
 
-    for I = 1, #HuntBoxFreePeoplesDiceArray do
-        getObjectFromGUID(HuntBoxFreePeoplesDiceArray[I]).setPositionSmooth(
-            Spots.FreePeoplesHuntBoxDice[I],
-            false,
-            true
-        )
-        Global.call("SetDiceFace", { Dice = getObjectFromGUID(HuntBoxShadowDiceArray[I]), Value = "Eye" })
-    end
+    placeEyes(HuntBoxShadowDiceArray, Spots.ShadowHuntBoxDice)
+    placeEyes(HuntBoxFreePeoplesDiceArray, Spots.FreePeoplesHuntBoxDice)
 
     --line up action dice by type
     local SDI = 0 --shadow dice index

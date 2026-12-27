@@ -4,9 +4,9 @@ local shadowRoller, freeRoller = "92a611", "4b6f4c"
 local keeperCard, narya, nenya, vilya = "43b95c", "76c749", "934aa8", "03d817"
 
 return function(scenario, t)
-    local function setup(game, save)
+    local function setup(game, save, description)
         t.loadDice(game, save)
-        local panel = game.load(t.panelId)
+        local panel = description and t.restore(game, description) or game.load(t.panelId)
         local components = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
         local bearers = game.spawn(t.find(components, "912c22"))
         local marker = game.load(progressId)
@@ -39,6 +39,8 @@ return function(scenario, t)
         return { move = move, eyes = eyes, marker = marker, die = current, bearers = bearers,
             roller = roller, contents = contents, ids = ids, panel = panel }
     end
+
+    dofile("tests/special_dice.lua")(scenario, t, setup)
 
     scenario("Hunt: revealed Fellowship cannot move", function(game, save)
         local h = setup(game, save)
