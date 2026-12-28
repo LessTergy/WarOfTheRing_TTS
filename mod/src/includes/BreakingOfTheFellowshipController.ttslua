@@ -1,4 +1,4 @@
--- luacheck: read globals SeparateCompanionFromFellowship GetIDs RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
+-- luacheck: read globals ShowInformationText SeparateCompanionFromFellowship GetIDs RemoveObjectFromGame LordsOfMiddleEarth WarriorsOfMiddleEarth KingsOfMiddleEarth
 local function RemoveBotFEvents(deckID, ids)
     local removed = {}
     for _, id in ipairs(ids) do
@@ -19,8 +19,8 @@ end
 local function SetupBotFEventCards(expansions)
     local decks = GetIDs()
     if expansions.LoME then
-        RemoveObjectFromGame({ Name = "Balrog Status Counter" })
-        RemoveObjectFromGame({ Name = "(Balrog Die)", Description = "Dice;Action;Balrog;" })
+        RemoveObjectFromGame({ ID = decks.BalrogStatus })
+        RemoveObjectFromGame({ ID = decks.BalrogDice, Description = "Dice;Action;Balrog;" })
         RemoveObjectFromGame({ ID = decks.Cards.Balrog, Description = "Card;" })
     end
     local cards = decks.Cards
@@ -61,7 +61,7 @@ end
 function SetupBreakingOfTheFellowship(expansions)
     expansions = expansions or { LoME = LordsOfMiddleEarth, WoME = WarriorsOfMiddleEarth, KoME = KingsOfMiddleEarth }
     function SetupBotFCoroutine()
-        ShowInformationText("Setting up\nThe Breaking of the Fellowship\nMini-Expansion Content")
+        ShowInformationText(--[[ui:misc.setup]]"Setting up\nThe Breaking of the Fellowship\nMini-Expansion Content")
 
         -- update region info
         Regions["Rivendell"] = {
@@ -1154,43 +1154,43 @@ function SetupBreakingOfTheFellowship(expansions)
         getObjectFromGUID("75a065").setPositionSmooth({ 34.25, 1.01, -7.26 }, false, false)
         PoliticalTrack.Sauron.Level = 0
         PoliticalTrack.Sauron.AtWar = true
-        printToAll("Sauron is at War!", { 1, 1, 0 })
+        printToAll(--[[ui:misc.war0]]"Sauron is at War!", { 1, 1, 0 })
         coroutine.yield(0)
         -- Isengard starts active and at war
         getObjectFromGUID("7f39c1").setPositionSmooth({ 33.2, 1.01, -7.59 }, false, false)
         PoliticalTrack.Isengard.Level = 0
         PoliticalTrack.Isengard.AtWar = true
-        printToAll("Isengard is at War!", { 1, 1, 0 })
+        printToAll(--[[ui:misc.war1]]"Isengard is at War!", { 1, 1, 0 })
         coroutine.yield(0)
         -- Haradrim starts active and at war
         getObjectFromGUID("52aff9").setPositionSmooth({ 35.34, 1.01, -7.59 }, false, false)
         PoliticalTrack.Haradrim.Level = 0
         PoliticalTrack.Haradrim.AtWar = true
-        printToAll("Haradrim are at War!", { 1, 1, 0 })
+        printToAll(--[[ui:misc.war2]]"Haradrim are at War!", { 1, 1, 0 })
         coroutine.yield(0)
         -- elves start active and at war
         getObjectFromGUID("fc2440").setPositionSmooth({ 33.18, 1.01, -5.47 }, false, false)
         PoliticalTrack.Elves.Level = 0
         PoliticalTrack.Elves.AtWar = true
-        printToAll("Elves are at War!", { 1, 1, 0 })
+        printToAll(--[[ui:misc.war3]]"Elves are at War!", { 1, 1, 0 })
         coroutine.yield(0)
         -- gondor start inactive at zone 1
         getObjectFromGUID("8ab5c1").setPositionSmooth({ 33.05, 1.01, -1.91 }, false, false)
         PoliticalTrack.Gondor.Level = 1
         PoliticalTrack.Gondor.AtWar = false
-        printToAll("Gondor starts further down the political track.", { 1, 1, 0 })
+        printToAll(--[[ui:misc.politics0]]"Gondor starts further down the political track.", { 1, 1, 0 })
         coroutine.yield(0)
         -- The North start inactive at zone 2
         getObjectFromGUID("07e059").setPositionSmooth({ 35.34, 1.01, 1.71 }, false, false)
         PoliticalTrack.North.Level = 2
         PoliticalTrack.North.AtWar = false
-        printToAll("The North starts further down the political track.", { 1, 1, 0 })
+        printToAll(--[[ui:misc.politics1]]"The North starts further down the political track.", { 1, 1, 0 })
         coroutine.yield(0)
         -- Dwarves start inactive at zone 2
         getObjectFromGUID("a55f2c").setPositionSmooth({ 33.14, 1.01, 1.72 }, false, false)
         PoliticalTrack.Dwarves.Level = 2
         PoliticalTrack.Dwarves.AtWar = false
-        printToAll("Dwarves start further down the political track.\n", { 1, 1, 0 })
+        printToAll(--[[ui:misc.politics2]]"Dwarves start further down the political track.\n", { 1, 1, 0 })
         coroutine.yield(0)
         -- remove tiles
         printToAll(

@@ -18,15 +18,16 @@ export async function localizeObjects(objects: SourceObject[], locales: string, 
     const en = await read("en");
     const ru = await read("ru");
     if (en.size !== ru.size) throw new Error(group + ": different dictionary sizes");
+    const field = group === "objectHints" ? "Description" : "Nickname";
     const changed = new Set<string>();
     for (const [key, name] of Array.from(en)) {
         if (group !== "cards" && group !== "events") {
             for (const id of key.split("+")) {
                 const matches = objects.filter(o => o.object.GUID === id);
                 const entry = matches[0];
-                if (!ru.has(key) || matches.length !== 1 || changed.has(entry.path) || entry.object.Nickname !== name)
+                if (!ru.has(key) || matches.length !== 1 || changed.has(entry.path) || entry.object[field] !== name)
                     throw new Error(group + ": missing or mismatched model " + id);
-                if (language === "ru") entry.object.Nickname = ru.get(key)!;
+                if (language === "ru") entry.object[field] = ru.get(key)!;
                 changed.add(entry.path);
             }
             continue;

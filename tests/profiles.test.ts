@@ -17,6 +17,7 @@ test("Ring-bearer roles bind once to the correct objects", async () => {
     for (const binding of ["8c377e:205617", "240819:205616"]) {
         assert.throws(() => bindRoles(source.replace("8c377e:205616", binding), tree.objects), /Cards.BalrogOfMoria/);
     }
+    assert.throws(() => bindRoles(source.replace("792f54", "e7073a"), tree.objects), /BalrogStatus/);
     assert.throws(() => bindRoles(source + source, tree.objects), /duplicate role/);
     assert.throws(() => bindRoles(source, tree.objects.filter(o => o !== card)), /Cards.RingBearers/);
     card.object.Name = "Deck";

@@ -31,9 +31,9 @@ function onDrop(player_color)
         getObjectFromGUID("6158a0").setVar("FellowshipTrack", FellowshipTrack)
         if OldValue ~= FellowshipTrack then
             broadcastToAll(
-                player_color ..
+                --[[text:misc.track]]player_color ..
                 " Player set the Fellowship Track from " ..
-                tostring(OldValue) .. " to " .. tostring(FellowshipTrack) .. ".",
+                tostring(OldValue) .. " to " .. tostring(FellowshipTrack) .. "."--[[/text]],
                 { 1, 1, 0 }
             )
         end

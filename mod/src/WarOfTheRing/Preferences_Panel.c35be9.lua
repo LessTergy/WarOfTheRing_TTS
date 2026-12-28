@@ -666,7 +666,7 @@ function TryUpdateSettlementObject(Obj)
     elseif string.find(description, "City;") then
         UpdateSettlementObject(Obj, SettlementsConfigs.City)
         return true
-    elseif Obj.getName() == "Fortification" then
+    elseif Obj.getGMNotes():find("Fortification;", 1, true) then
         UpdateSettlementObject(Obj, SettlementsConfigs.Fortification)
         return true
     end

@@ -12,19 +12,34 @@ const { test, mock } = require("node:test");
 // Keep current edition checks separate from the frozen P2L saves.
 const controls = {
     en: {
-        rest: "2276c3cad0b7c75c1f7fd821739b44f3bb7ef4672941a26c9dd8645cbd87d59b",
+        rest: "6577e2afac1eafa4783278ce76fe1a3006d07d72239e9f77ca741528cdb4da99",
         panel: "c8f571bfd68d5963a654c1d789e8a5099bc6521a14f65845452151d18fb4f0d8",
-        preferences: "917e8579ffdf861f322631e376ef6d1f7af8ae85f4b0dbf0f596bd44d566d7e9"
+        preferences: "147d1937770eb0cb5d71d3979f6200aa8ac066cfcc3b2da4aeec4b72425cb384"
     },
     ru: {
-        rest: "e8bd15640af30445e006972719db3d96adfc1581644dc2f0e7086fb9b5cd3478",
+        rest: "e72968630695fcd4bc76ccdbba7e11620c38005d0fe5d609e1725eb28f120c7b",
         panel: "f6db3f622e45ba0ea06a1646d4d065173a157199de89f98a7df26f9a5776da9b",
-        preferences: "856e955d237c6cfb336dc2bbab782a6b4cda7ec8044bf148f929e01a1f86a13b"
+        preferences: "67550e3c31c3a4632447cd870327fdd73b53734f8daf52c393b951ea22b6432f"
     }
 };
 
 function verifyEdition(language: keyof typeof controls, data: string) {
     const save = JSON.parse(data);
+    if (language === "ru") {
+        const publications = new Map([["0b9dcc", "Reminder v1.10"], ["74ba38", "Almanac"]]);
+        function check(item: any) {
+            const name = item.Nickname || "";
+            if (/[A-Za-z]{2}/.test(name) && !/[А-Яа-яЁё]/.test(name))
+                assert.strictEqual(name, publications.get(item.GUID), "Untranslated name " + item.GUID);
+            assert.ok(!/[a-z]{3} [a-z]{3}/i.test(item.Description || "") || /[А-Яа-яЁё]/.test(item.Description),
+                "Check description " + item.GUID);
+            assert.doesNotMatch(item.LuaScript || "", /--\[\[(?:ui|text):/);
+            (item.ContainedObjects || []).forEach(check);
+            Object.values(item.States || {}).forEach(check);
+        }
+        save.ObjectStates.forEach(check);
+        assert.doesNotMatch(save.LuaScript, /--\[\[(?:ui|text):/);
+    }
     const panel = save.ObjectStates.find((o: { GUID: string }) => o.GUID === "6158a0");
     const prefs = save.ObjectStates.find((o: { GUID: string }) => o.GUID === "c35be9");
     const hash = (value: unknown) =>

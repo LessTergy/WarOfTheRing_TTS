@@ -4,6 +4,8 @@ import { SourceObject } from "./objectTree";
 
 // Paths identify the source assets even when two translated captions are identical.
 const roles = new Map([
+    ["BalrogStatus", ["Balrog_Status_Counter.792f54.json", "Custom_Model"]],
+    ["BalrogDice", ["Dice/Balrog_Die.e7073a.json", "Custom_Model"]],
     ["Cards.RingBearers", ["CharacterCardsBase/The_Ring-bearers_Frodo_&_Samwise.a456d0.208920.json", "Card"]],
     ["RingModels.Flat", ["Components_Bag/CharacterUnits/The_Ring-bearers_2D.json", "Figurine_Custom"]],
     ["RingModels.Solid", ["Components_Bag/CharacterUnits/The_Ring-bearers_3D.json", "Custom_Model"]],

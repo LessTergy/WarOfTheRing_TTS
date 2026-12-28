@@ -3,17 +3,17 @@ function onLoad(save_state)
 
     local buttonSfxArmy = CreateButtonData(-0.5)
     buttonSfxArmy.click_function = "PlaySoundEffect"
-    buttonSfxArmy.tooltip = "Isengard Army sound effect"
+    buttonSfxArmy.tooltip = --[[ui:misc.army]]"Isengard Army sound effect"
     self.createButton(buttonSfxArmy)
 
     local buttonSfxWork = CreateButtonData(0)
     buttonSfxWork.click_function = "PlaySoundEffect2"
-    buttonSfxWork.tooltip = "We have work to do"
+    buttonSfxWork.tooltip = --[[ui:misc.work]]"We have work to do"
     self.createButton(buttonSfxWork)
 
     local buttonSfxDawn = CreateButtonData(0.5)
     buttonSfxDawn.click_function = "PlaySoundEffect3"
-    buttonSfxDawn.tooltip = "No dawn for men"
+    buttonSfxDawn.tooltip = --[[ui:misc.dawn]]"No dawn for men"
     self.createButton(buttonSfxDawn)
 end
 

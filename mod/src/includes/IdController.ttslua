@@ -1,5 +1,7 @@
 -- luacheck: read globals diceRole
 local IDsBase = {
+    BalrogStatus = --[[id:BalrogStatus]]"792f54",
+    BalrogDice = --[[id:BalrogDice]]"e7073a",
     Companions = {},
     Minions = {},
     ShadowActionDice = {},

@@ -10,6 +10,32 @@ require('!/KingsExpansionController')
 require('!/UnitRole')
 -- luacheck: read globals unitRole
 local captions = {
+    ["Elf Elite"] = --[[ui:misc.captionElfElite]]"Elf Elite",
+    ["Gandalf the White: Emissary from the West"] = --[[ui:misc.captionGandalftheWhiteEmissaryfromtheWest]]"Gandalf the White: Emissary from the West",
+    ["Gimli"] = --[[ui:misc.captionGimli]]"Gimli",
+    ["Gollum"] = --[[ui:misc.captionGollum]]"Gollum",
+    ["Isengard Regular"] = --[[ui:misc.captionIsengardRegular]]"Isengard Regular",
+    ["Legolas"] = --[[ui:misc.captionLegolas]]"Legolas",
+    ["Meriadoc"] = --[[ui:misc.captionMeriadoc]]"Meriadoc",
+    ["Nazgûl"] = --[[ui:misc.captionNazgl]]"Nazgûl",
+    ["Peregrin"] = --[[ui:misc.captionPeregrin]]"Peregrin",
+    ["Rohan Elite"] = --[[ui:misc.captionRohanElite]]"Rohan Elite",
+    ["Rohan Leader"] = --[[ui:misc.captionRohanLeader]]"Rohan Leader",
+    ["Saruman: Corrupted Wizard"] = --[[ui:misc.captionSarumanCorruptedWizard]]"Saruman: Corrupted Wizard",
+    ["Sauron Elite"] = --[[ui:misc.captionSauronElite]]"Sauron Elite",
+    ["Sauron Regular"] = --[[ui:misc.captionSauronRegular]]"Sauron Regular",
+    ["Southron/Easterling Elite"] = --[[ui:misc.captionSouthronEasterlingElite]]"Southron/Easterling Elite",
+    ["Southron/Easterling Regular"] = --[[ui:misc.captionSouthronEasterlingRegular]]"Southron/Easterling Regular",
+    ["Strider"] = --[[ui:misc.captionStrider]]"Strider",
+    ["The Ring-bearers"] = --[[ui:misc.captionTheRingbearers]]"The Ring-bearers",
+    ["out of play"] = --[[ui:misc.captionoutofplay]]"out of play",
+    ["Free Peoples"] = --[[ui:misc.captionFreePeoples]]"Free Peoples",
+    ["Blue"] = --[[ui:misc.captionBlue]]"Blue",
+    ["Red"] = --[[ui:misc.captionRed]]"Red",
+    ["Yellow"] = --[[ui:misc.captionYellow]]"Yellow",
+    ["Green"] = --[[ui:misc.captionGreen]]"Green",
+    ["Black"] = --[[ui:misc.captionBlack]]"Black",
+    ["Grey"] = --[[ui:misc.captionGrey]]"Grey",
     ["Andrast"] = --[[ui:regions.Andrast]]"Andrast",
     ["Anfalas"] = --[[ui:regions.Anfalas]]"Anfalas",
     ["Angmar"] = --[[ui:regions.Angmar]]"Angmar",
@@ -629,7 +655,7 @@ function onObjectSearchEnd(Object, PlayerColor)
         printToAll(--[[ui:hunt.shuffle]]"Shuffling Hunt Pool")
     elseif Object.getGUID() == "043c9c" then
         Object.shuffle()
-        printToAll("Shuffling Companion Random Pool")
+        printToAll(--[[ui:misc.shuffle]]"Shuffling Companion Random Pool")
     end
 end
 
@@ -724,7 +750,7 @@ function CheckHandLimit(Params)
             {
                 click_function = "Nothing",
                 function_owner = Global,
-                label = "HAND LIMIT EXCEEDED!",
+                label = --[[ui:misc.hand]]"HAND LIMIT EXCEEDED!",
                 position = { 0.002, 0, 3.002 },
                 scale = { 0.25, 1, 1 },
                 rotation = { 0, 180, 0 },
@@ -752,7 +778,7 @@ function CheckHandLimit(Params)
             {
                 click_function = "Nothing",
                 function_owner = Global,
-                label = "HAND LIMIT EXCEEDED!",
+                label = --[[ui:misc.hand]]"HAND LIMIT EXCEEDED!",
                 position = { 0, 0.002, 3 },
                 scale = { 0.25, 1, 1 },
                 rotation = { 0, 180, 0 },
@@ -868,7 +894,7 @@ function PositionUnit(Params)
             -- print("Found:",Obj.getName(),";'",Obj.getGMNotes(),"'")
             if Obj.getGMNotes() == "Region:" .. Params.FromLocation .. ";" then
                 printToAll(
-                    "Moving " .. Params.Name .. " from " .. Params.FromLocation .. " to " .. Params.ToLocation .. "."
+                    --[[text:misc.move]]"Moving " .. mapCaption(Params.Name) .. " from " .. mapCaption(Params.FromLocation) .. " to " .. mapCaption(Params.ToLocation) .. "."--[[/text]]
                 )
                 if Params.Smooth then
                     Obj.setPositionSmooth(Params.Position, false, false)
@@ -891,7 +917,7 @@ function PositionUnit(Params)
 
     if not Result then
         printToAll(
-            "Failed to move " .. Params.Name .. " from " .. Params.FromLocation .. " to " .. Params.ToLocation .. "!",
+            --[[text:misc.failed]]"Failed to move " .. mapCaption(Params.Name) .. " from " .. mapCaption(Params.FromLocation) .. " to " .. mapCaption(Params.ToLocation) .. "!"--[[/text]],
             { 1, 0.75, 0.5 }
         )
     end
@@ -914,11 +940,11 @@ function MoveUnit(UnitName, ID1, ID2, ID3, ID4, FromLocation, ToLocation, ToPosi
     end
 
     if UnitObj ~= nil then
-        printToAll("Moving " .. UnitName .. " from " .. FromLocation .. " to " .. ToLocation .. ".")
+        printToAll(--[[text:misc.moveUnit]]"Moving " .. mapCaption(UnitName) .. " from " .. mapCaption(FromLocation) .. " to " .. mapCaption(ToLocation) .. "."--[[/text]])
         UnitObj.setPositionSmooth(ToPosition, false, true)
         UnitObj.setGMNotes("Region:" .. ToLocation .. ";")
     else -- uhoh, could not find unit
-        printToAll("Failed to move " .. UnitName .. " from " .. FromLocation .. " to " .. ToLocation .. "!")
+        printToAll(--[[text:misc.failUnit]]"Failed to move " .. mapCaption(UnitName) .. " from " .. mapCaption(FromLocation) .. " to " .. mapCaption(ToLocation) .. "!"--[[/text]])
     end
 end
 
@@ -1069,7 +1095,7 @@ function UnitEvent(Params)
                             if not getObjectFromGUID("abe1b3").call("CheckCorruptionVictory") then
                                 -- ring destroyed!
                                 broadcastToAll(
-                                    "Free Peoples Victory Detected!\n(The One Ring was destroyed)",
+                                    --[[ui:misc.light]]"Free Peoples Victory Detected!\n(The One Ring was destroyed)",
                                     { 1, 1, 0 }
                                 )
                                 PlaySound({ ID = 39 })
@@ -1169,7 +1195,7 @@ function UnitEvent(Params)
                                 -- what type of unit?
                                 if role == "Saruman" then
                                     if Region ~= "Orthanc" then
-                                        broadcastToAll("Warning: Saruman can never leave Orthanc.", { 1, 1, 0 })
+                                        broadcastToAll(--[[ui:misc.stay]]"Warning: Saruman can never leave Orthanc.", { 1, 1, 0 })
                                     end
                                 elseif
                                     unitRole(Params.UnitObj.getDescription()) == "Nazgul" or
@@ -1195,9 +1221,9 @@ function UnitEvent(Params)
                                     then
                                         AllyArmyCount = AllyArmyCount + 1 -- include this unit in the stack count.
                                         if Params.Color ~= nil then
-                                            printToAll("(Army Stack Count: " .. AllyArmyCount .. ")", movementTextColor(Params.Color))
+                                            printToAll(--[[text:misc.stack]]"(Army Stack Count: " .. AllyArmyCount .. ")"--[[/text]], movementTextColor(Params.Color))
                                         else
-                                            printToAll("(Army Stack Count: " .. AllyArmyCount .. ")")
+                                            printToAll(--[[text:misc.stack]]"(Army Stack Count: " .. AllyArmyCount .. ")"--[[/text]])
                                         end
                                     end
 
@@ -1213,10 +1239,7 @@ function UnitEvent(Params)
                                         -- entered a different nation, and not at war?
                                         if not PoliticalTrack[UnitNation].AtWar then
                                             broadcastToAll(
-                                                "Warning: A " ..
-                                                UnitNation ..
-                                                " Unit entered another nation (" ..
-                                                RegionNation .. "), but is not yet At War.",
+                                                --[[text:misc.border]]"Warning: A " .. mapCaption(UnitNation) .. " Unit entered another nation (" .. mapCaption(RegionNation) .. "), but is not yet At War."--[[/text]],
                                                 { 1, 1, 0 }
                                             )
                                         elseif not PoliticalTrack[RegionNation].Active then
@@ -1231,7 +1254,7 @@ function UnitEvent(Params)
                                                 Regions[Region].Side == "Shadow"
                                             then
                                                 broadcastToAll(
-                                                    "Reminder: Entering an opposing Nation's border usually Activates them.",
+                                                    --[[ui:misc.activation]]"Reminder: Entering an opposing Nation's border usually Activates them.",
                                                     { 1, 1, 0 }
                                                 )
                                             end
@@ -1269,7 +1292,7 @@ function UnitEvent(Params)
                 if Params.Color ~= nil then
                     printToAll(
                         --[[text:fellowship.playerMove]]"\n" ..
-                        Params.Color ..
+                        mapCaption(Params.Color) ..
                         " Player moved " ..
                         Params.UnitObj.getName() .. " from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]],
                         movementTextColor(Params.Color)
@@ -1330,7 +1353,7 @@ function ArmyEvent(Params)
                 if Params.Color ~= nil then
                     printToAll(
                         --[[text:army.playerMove]]"\n" ..
-                        Params.Color ..
+                        mapCaption(Params.Color) ..
                         " Player moved " ..
                         Params.ArmyObj.getName() .. " from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]],
                         movementTextColor(Params.Color)
@@ -1557,7 +1580,7 @@ function StrongholdMenu(StrongholdObj)
             {
                 click_function = "StrongholdMenu",
                 function_owner = Global,
-                label = "Besieged",
+                label = --[[ui:misc.siege]]"Besieged",
                 position = { 0, 1.5, 0 },
                 rotation = { 270, 0, 0 },
                 scale = { 1, 1, 1 },
@@ -2974,16 +2997,14 @@ function RollActionDice(Side)
         printToAll("-- -- -- ", DiceColor)
         if #Dice.Action[Side].RolledTable == 1 then
             Dice.Action[Side].ResultText =
-                SideName ..
-                " Player rolled an Action Die: [" ..
-                getObjectFromGUID(Dice.Action[Side].RolledTable[1]).getRotationValue() .. "]"
+                --[[text:misc.one]]mapCaption(SideName) .. " Player rolled an Action Die: [" .. diceCaption(getObjectFromGUID(Dice.Action[Side].RolledTable[1]).getRotationValue()) .. "]"--[[/text]]
             UpdateDiceStats({ Result = Dice.Action[Side].ResultTable[1], Type = "Action", Side = Side })
         else
             Dice.Action[Side].ResultText =
-                SideName .. " Player rolled " .. #Dice.Action[Side].RolledTable .. " Action Dice:\n"
+                --[[text:misc.batch]]mapCaption(SideName) .. " Player rolled " .. #Dice.Action[Side].RolledTable .. " Action Dice:\n"--[[/text]]
             for R = 1, #Dice.Action[Side].ResultTable do
                 Dice.Action[Side].ResultText =
-                    Dice.Action[Side].ResultText .. "[" .. Dice.Action[Side].ResultTable[R] .. "]  "
+                    Dice.Action[Side].ResultText .. "[" .. diceCaption(Dice.Action[Side].ResultTable[R]) .. "]  "
                 UpdateDiceStats({ Result = Dice.Action[Side].ResultTable[R], Type = "Action", Side = Side })
             end
         end
@@ -3028,7 +3049,7 @@ function ReportDiceStats(PanelObj, PlayerColor)
     if not PlayerColor or PlayerColor == "" or PlayerColor == "Grey" or not Player[PlayerColor] then return end
     if not Player[PlayerColor].seated then
         -- this player color is not seated.
-        printToAll(PlayerColor .. " Player is not seated.")
+        printToAll(--[[text:misc.seat]]mapCaption(PlayerColor) .. " Player is not seated."--[[/text]])
     else -- print to player color only
         printToColor("-- -- -- ", PlayerColor, { 0.4, 0.4, 1 })
         printToColor(--[[ui:stats.combatFP]]"Free Peoples Combat Dice Stats:", PlayerColor, { 0.4, 0.4, 1 })
@@ -4004,7 +4025,7 @@ function SetMute(params)
     if cube then
         cube.setDescription(Mute and "SoundCube;Muted;" or "SoundCube;")
     else
-        printToAll("Sound Cube is missing so sounds are Muted.")
+        printToAll(--[[ui:misc.sound]]"Sound Cube is missing so sounds are Muted.")
     end
 
     local preferences = getObjectFromGUID("c35be9")

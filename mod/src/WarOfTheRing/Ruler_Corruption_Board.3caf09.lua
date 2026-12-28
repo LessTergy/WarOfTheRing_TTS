@@ -82,7 +82,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0.5, 0.5, 0.5 },
         tooltip =
-        "This Ruler is neither Awake nor Corrupt."
+        --[[ui:misc.neutral]]"This Ruler is neither Awake nor Corrupt."
     })
     self.createButton({
         click_function = "GrayDain",
@@ -95,7 +95,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0.5, 0.5, 0.5 },
         tooltip =
-        "This Ruler is neither Awake nor Corrupt."
+        --[[ui:misc.neutral]]"This Ruler is neither Awake nor Corrupt."
     })
     self.createButton({
         click_function = "GrayDenethor",
@@ -108,7 +108,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0.5, 0.5, 0.5 },
         tooltip =
-        "This Ruler is neither Awake nor Corrupt."
+        --[[ui:misc.neutral]]"This Ruler is neither Awake nor Corrupt."
     })
     self.createButton({
         click_function = "GrayTheoden",
@@ -121,7 +121,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0.5, 0.5, 0.5 },
         tooltip =
-        "This Ruler is neither Awake nor Corrupt."
+        --[[ui:misc.neutral]]"This Ruler is neither Awake nor Corrupt."
     })
     self.createButton({
         click_function = "GrayThranduil",
@@ -134,7 +134,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0.5, 0.5, 0.5 },
         tooltip =
-        "This Ruler is neither Awake nor Corrupt."
+        --[[ui:misc.neutral]]"This Ruler is neither Awake nor Corrupt."
     })
     self.createButton({
         click_function = "WhiteBrand",
@@ -147,7 +147,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 1, 1, 1 },
         tooltip =
-        "Awaken this Ruler."
+        --[[ui:misc.wake]]"Awaken this Ruler."
     })
     self.createButton({
         click_function = "WhiteDain",
@@ -160,7 +160,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 1, 1, 1 },
         tooltip =
-        "Awaken this Ruler."
+        --[[ui:misc.wake]]"Awaken this Ruler."
     })
     self.createButton({
         click_function = "WhiteDenethor",
@@ -173,7 +173,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 1, 1, 1 },
         tooltip =
-        "Awaken this Ruler."
+        --[[ui:misc.wake]]"Awaken this Ruler."
     })
     self.createButton({
         click_function = "WhiteTheoden",
@@ -186,7 +186,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 1, 1, 1 },
         tooltip =
-        "Awaken this Ruler."
+        --[[ui:misc.wake]]"Awaken this Ruler."
     })
     self.createButton({
         click_function = "WhiteThranduil",
@@ -199,7 +199,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 1, 1, 1 },
         tooltip =
-        "Awaken this Ruler."
+        --[[ui:misc.wake]]"Awaken this Ruler."
     })
     self.createButton({
         click_function = "BlackBrand",
@@ -212,7 +212,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0, 0, 0 },
         tooltip =
-        "Corrupt this Ruler."
+        --[[ui:misc.darken]]"Corrupt this Ruler."
     })
     self.createButton({
         click_function = "BlackDain",
@@ -225,7 +225,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0, 0, 0 },
         tooltip =
-        "Corrupt this Ruler."
+        --[[ui:misc.darken]]"Corrupt this Ruler."
     })
     self.createButton({
         click_function = "BlackDenethor",
@@ -238,7 +238,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0, 0, 0 },
         tooltip =
-        "Corrupt this Ruler."
+        --[[ui:misc.darken]]"Corrupt this Ruler."
     })
     self.createButton({
         click_function = "BlackTheoden",
@@ -251,7 +251,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0, 0, 0 },
         tooltip =
-        "Corrupt this Ruler."
+        --[[ui:misc.darken]]"Corrupt this Ruler."
     })
     self.createButton({
         click_function = "BlackThranduil",
@@ -264,7 +264,7 @@ function RefreshPanel()
         font_size = 100,
         color = { 0, 0, 0 },
         tooltip =
-        "Corrupt this Ruler."
+        --[[ui:misc.darken]]"Corrupt this Ruler."
     })
     --draw tile button
     self.createButton({

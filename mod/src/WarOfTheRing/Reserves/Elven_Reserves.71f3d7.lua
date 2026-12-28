@@ -11,7 +11,7 @@ function onLoad(save_state)
         width = 250,
         height = 250,
         font_size = 250,
-        tooltip = "Play sound effect"
+        tooltip = --[[ui:misc.effect]]"Play sound effect"
     })
 end
 

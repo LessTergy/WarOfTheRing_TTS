@@ -11,7 +11,7 @@ end
 function CheckCorruptionVictory()
     local won = corruption() == 12
     if won and not victoryAnnounced then
-        broadcastToAll("Shadow Victory Detected!\n(Corruption of the Ring-bearers)", { 1, 1, 0 })
+        broadcastToAll(--[[ui:misc.dark]]"Shadow Victory Detected!\n(Corruption of the Ring-bearers)", { 1, 1, 0 })
         Global.call("PlaySound", { ID = 38 })
     end
     victoryAnnounced = won
@@ -35,7 +35,7 @@ function onDrop(player_color)
         if panel then panel.setVar("CorruptionTrack", value) end
         if previous ~= value then
             broadcastToAll(
-                player_color .. " Player moved the Corruption Counter from " .. previous .. " to " .. value .. ".",
+                --[[text:misc.corrupt]]player_color .. " Player moved the Corruption Counter from " .. previous .. " to " .. value .. "."--[[/text]],
                 { 1, 1, 0 })
         end
     end, 0.5)

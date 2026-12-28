@@ -15,7 +15,7 @@
         },
         "Nickname": "Fortification",
         "Description": "In a region containing a Fortification, during the first round of Combat only, the attacker hits on a result of 6 (instead of 5+). After the first Combat round, normal rules apply.",
-        "GMNotes": "",
+        "GMNotes": "Fortification;",
         "AltLookAngle": {
             "x": 0,
             "y": 0,

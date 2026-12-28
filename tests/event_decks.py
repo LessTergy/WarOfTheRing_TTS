@@ -82,7 +82,8 @@ for rename, *flags in product([True, False], repeat=7):
     table = lua.execute(fixture)
     for guid, item in objects.items():
         name = item.get("Nickname", "")
-        if rename and (item["Name"].startswith("Deck") or "Card;Event;" in item.get("Description", "")):
+        if rename and (guid in {"792f54", "e7073a"} or item["Name"].startswith("Deck")
+                       or "Card;Event;" in item.get("Description", "")):
             name = ""
         table.add(guid, item["Name"], name, item.get("Description", ""))
         if item["Name"].startswith("Deck"):
