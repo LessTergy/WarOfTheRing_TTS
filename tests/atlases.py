@@ -52,6 +52,30 @@ class AtlasTests(unittest.TestCase):
                 self.assertGreater(image.getpixel((84, 50))[0], 240)
                 self.assertGreater(image.getpixel((84, 150))[2], 240)
 
+    def test_unrecognized_artwork_is_not_patched(self):
+        for number in atlas.card_corrections.CHECKS:
+            with self.assertRaisesRegex(ValueError, "Artboard .* changed"):
+                atlas.card_corrections.patch_stream(number, b"new layout")
+
+    def test_base_card_proofs(self):
+        folder = atlas.OUTPUT / "standard"
+        if not (folder / "freeStrategy.json").exists():
+            self.skipTest("Run npm run atlases -- all first")
+        for group, slot, page, phrase in [
+            ("freeStrategy", "2", 27, "или атаковать их."),
+            ("freeCharacters", "21", 22, "или спутник участвует в битве."),
+            ("shadowCharacters", "10", 83, "приносит хотя бы 1 попадание"),
+        ]:
+            card = atlas.read(folder / (group + ".json"))["slots"][slot]
+            self.assertEqual(card["page"], page)
+            proof = atlas.pdf.PdfDocument(folder / card["proof"])
+            try:
+                self.assertEqual(len(proof), 1)
+                text = proof[0].get_textpage().get_text_bounded()
+                self.assertIn(phrase, " ".join(text.split()))
+            finally:
+                proof.close()
+
     def test_current_ru_manifest(self):
         pages = atlas.read(Path(atlas.__file__).with_name("atlas_pages.json"))
         cards = atlas.catalog(atlas.read(atlas.ROOT / "dist/ru/WarOfTheRing.json"),

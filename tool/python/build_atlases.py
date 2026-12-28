@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pypdfium2==5.13.0", "pillow==13.0.0"]
+# dependencies = ["pypdfium2==5.13.0", "pillow==13.0.0", "pypdf==6.21.4"]
 # ///
 """Render Russian face atlases from PDF-compatible Illustrator artboards."""
 import argparse
@@ -12,6 +12,8 @@ from tempfile import TemporaryDirectory
 
 import pypdfium2 as pdf
 from PIL import Image
+
+import card_corrections
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
@@ -102,7 +104,7 @@ def template_path(folder, name, url):
 
 
 def render(doc, card, size):
-    page = doc[card["page"] - 1]
+    page = doc[0 if "proof" in card else card["page"] - 1]
     try:
         w, h = page.get_size()
         text = page.get_textpage()
@@ -144,7 +146,7 @@ def build(name, atlas, docs, templates, stage, promos):
         if not 0.53 < size[0] / size[1] < 0.58:
             raise ValueError(f"Unexpected card proportions: {size}")
         for slot, card in sorted(cards.items()):
-            tile = render(docs[card["file"]], card, size)
+            tile = render(docs[card.get("proof", card["file"])], card, size)
             image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
             tile.close()
         image.save(stage / f"{name}.jpg", quality=96, subsampling=0)
@@ -188,6 +190,15 @@ def main():
                 raise ValueError(f"Artboard count changed: {file}")
             docs[file] = doc
         for name in names:
+            for card in atlases[name]["cards"].values():
+                file, page = card["file"], card["page"]
+                if file == card_corrections.BASE and page in card_corrections.CHECKS:
+                    proof = f"card-{card['id']}.pdf"
+                    data = card_corrections.export(args.source / file, docs[file], page)
+                    (Path(tmp) / proof).write_bytes(data)
+                    docs[proof] = pdf.PdfDocument(data)
+                    stack.callback(docs[proof].close)
+                    card["proof"] = proof
             build(name, atlases[name], docs, templates, Path(tmp), args.promos)
         for file in Path(tmp).iterdir():
             file.replace(dest / file.name)
