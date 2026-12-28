@@ -14,7 +14,7 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
-from card_png import card_path, export_community
+from card_png import card_path, export_community, render_factions
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
@@ -164,7 +164,7 @@ def build(name, atlas, docs, templates, stage, promos):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("atlas", nargs="+", help="Atlas names without atlas. prefix, or all")
+    parser.add_argument("atlas", nargs="+", help="Atlas names without atlas. prefix, factionCards alone, or all")
     parser.add_argument("--source", type=Path, default=Path.home() / "OneDrive/Desktop/WotR Illustrator Cards")
     parser.add_argument("--save", type=Path, default=ROOT / "dist/ru/WarOfTheRing.json")
     parser.add_argument("--templates", type=Path)
@@ -173,11 +173,12 @@ def main():
     args = parser.parse_args()
     if args.community_dir and args.community_dir.exists():
         parser.error("Choose a new --community-dir to preserve earlier exports")
+    factions_only = args.atlas == ["factionCards"]
     pages = read(Path(__file__).with_name("atlas_pages.json"))
-    atlases = catalog(read(args.save), read(ROOT / "mod/locales/ru.json"), pages)
-    names = sorted(atlases) if args.atlas == ["all"] else sorted(set(args.atlas))
+    atlases = {} if factions_only else catalog(read(args.save), read(ROOT / "mod/locales/ru.json"), pages)
+    names = sorted(atlases) if args.atlas == ["all"] or factions_only else sorted(set(args.atlas))
     if not set(names) <= atlases.keys():
-        parser.error("Choose all or: " + ", ".join(sorted(atlases)))
+        parser.error("Choose all, factionCards or: " + ", ".join(sorted(atlases)))
     if args.promos and not PROMOS.keys() <= set(names):
         parser.error("--promos requires both freeFactions and shadowFactions")
     templates = args.templates
@@ -192,6 +193,8 @@ def main():
     dest.mkdir(parents=True, exist_ok=True)
     files = {c["file"] for name in names for c in atlases[name]["cards"].values()}
     with TemporaryDirectory(dir=dest) as tmp, ExitStack() as stack:
+        if factions_only or args.atlas == ["all"]:
+            render_factions(args.source, Path(tmp) / "cards")
         docs = {}
         for file in sorted(files):
             doc = pdf.PdfDocument(args.source / file)
@@ -211,7 +214,7 @@ def main():
                     card["proof"] = proof
             build(name, atlases[name], docs, templates, Path(tmp), args.promos)
         if args.community_dir:
-            export_community(Path(tmp) / "cards", args.community_dir)
+            export_community(Path(tmp) / "cards", args.community_dir, factions_only=factions_only)
         for file in Path(tmp).rglob("*"):
             if file.is_file():
                 target = dest / file.relative_to(tmp)

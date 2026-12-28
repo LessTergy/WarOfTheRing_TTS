@@ -1,5 +1,6 @@
 """Name individual Russian card images using printed Illustrator metadata."""
 import ctypes
+from contextlib import closing
 import re
 from pathlib import Path
 
@@ -71,13 +72,65 @@ def card_path(atlas, card, footer, text, height):
     return Path("cards", edition, stem + ".png")
 
 
-def export_community(cards, destination):
+FACTION_SOURCE = "Factions Warriors of Middle-earth.ai"
+FACTION_DIR = Path("WoME", "Фракции")
+FACTION_CODES = {
+    "Выводок Шелоб": "ТФ", "Горцы Дунланда": "ТФ", "Пираты Умбара": "ТФ",
+    "Энты Фангорна": "СФ", "Орлы Мглистых гор": "СФ", "Мертвецы Дунхарга": "СФ",
+}
+
+
+def faction_sides(doc):
+    """Match the two faces by heading. Only the bottom carries the printed number."""
+    pairs = {}
+    for index in range(len(doc)):
+        with closing(doc[index]) as page, closing(page.get_textpage()) as text:
+            height = page.get_height()
+            heading = " ".join(text.get_text_bounded(bottom=height * .83).split())
+            title = heading.partition(" (")[0]
+            footer = text.get_text_bounded(top=height * .09).strip()
+        match = re.fullmatch(r"WM\s+([123])/3", footer)
+        if title not in FACTION_CODES or (footer and not match):
+            raise ValueError(f"Unknown faction artboard {index+1}: {heading}, {footer}")
+        number = int(match[1]) if match else 0
+        faces = pairs.setdefault(title, {})
+        if bool(number) in faces:
+            raise ValueError(f"Duplicate faction face: {title}")
+        faces[bool(number)] = (index, number)
+    if pairs.keys() != FACTION_CODES.keys() or any(len(f) != 2 for f in pairs.values()):
+        raise ValueError("Incomplete faction pairs")
+    used = set()
+    for title, faces in pairs.items():
+        code, number = FACTION_CODES[title], faces[True][1]
+        if (code, number) in used:
+            raise ValueError(f"Duplicate faction number: {code} {number}")
+        used.add((code, number))
+        for bottom, (index, _) in faces.items():
+            side = "Низ" if bottom else "Верх"
+            yield index, f"{code}_{number:02d}_{title.replace(' ', '_')}_{side}.png"
+
+
+def render_factions(source, cards):
+    folder = cards / FACTION_DIR
+    folder.mkdir(parents=True)
+    with closing(pdf.PdfDocument(source / FACTION_SOURCE)) as doc:
+        for index, name in faction_sides(doc):
+            with closing(doc[index]) as page, closing(page.render(scale=300 / 72)) as bitmap:
+                with bitmap.to_pil() as image:
+                    image.save(folder / name, compress_level=3)
+    print("factionCards: 6 pairs, 12 PNGs at 300 dpi")
+
+
+def export_community(cards, destination, *, factions_only=False):
     """Publish only the current build's PNGs, never overwrite a previous export."""
     destination.mkdir()
     count = 0
-    for source in sorted(cards.glob("*/*.png")):
-        folder = destination / COMMUNITY_FOLDERS[source.parent.name]
-        folder.mkdir(exist_ok=True)
+    for source in sorted(cards.rglob("*.png")):
+        folder = destination
+        if not factions_only:
+            edition, *subdirs = source.parent.relative_to(cards).parts
+            folder = destination.joinpath(COMMUNITY_FOLDERS[edition], *subdirs)
+            folder.mkdir(parents=True, exist_ok=True)
         target = folder / source.name
         data = source.read_bytes()
         with target.open("xb") as stream:

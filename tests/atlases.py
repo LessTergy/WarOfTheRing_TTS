@@ -79,6 +79,36 @@ class AtlasTests(unittest.TestCase):
                 card_png.export_community(cards, dest)
             self.assertTrue(target.exists())
 
+    def test_faction_export(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cards = root / "cards"
+            folder = cards / card_png.FACTION_DIR
+            folder.mkdir(parents=True)
+            name = "ТФ_03_Выводок_Шелоб_Верх.png"
+            Image.new("RGB", (4, 3)).save(folder / name)
+            card_png.export_community(cards, root / "all")
+            card_png.export_community(cards, root / "only", factions_only=True)
+            self.assertEqual((root / "all" / "Войны" / "Фракции" / name).read_bytes(),
+                             (root / "only" / name).read_bytes())
+
+    def test_faction_pairs(self):
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            list(card_png.faction_sides([]))
+        folder = atlas.OUTPUT / "standard" / "cards" / card_png.FACTION_DIR
+        if not folder.exists():
+            self.skipTest("Run npm run atlases -- factionCards first")
+        for code in ("СФ", "ТФ"):
+            for number in range(1, 4):
+                files = list(folder.glob(f"{code}_{number:02d}_*.png"))
+                self.assertEqual(len(files), 2)
+                self.assertEqual({f.stem.split("_")[-1] for f in files}, {"Верх", "Низ"})
+                self.assertEqual(len({f.stem.rsplit("_", 1)[0] for f in files}), 1)
+                for file in files:
+                    with Image.open(file) as png:
+                        self.assertEqual(png.size, (1583, 1418))
+                        png.verify()
+
     def test_card_paths(self):
         card = dict(file=atlas.card_corrections.BASE, page=27, title="Сила Тома Бомбадила")
         with patch.object(card_png, "battle_title", return_value="Выгодная позиция"):
