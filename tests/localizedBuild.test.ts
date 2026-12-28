@@ -27,18 +27,18 @@ function verifyEdition(language: keyof typeof controls, data: string) {
     const save = JSON.parse(data);
     if (language === "ru") {
         const publications = new Map([["0b9dcc", "Reminder v1.10"], ["74ba38", "Almanac"]]);
-        function check(item: any) {
+        const check = (item: any) => {
             const name = item.Nickname || "";
             if (/[A-Za-z]{2}/.test(name) && !/[А-Яа-яЁё]/.test(name))
                 assert.strictEqual(name, publications.get(item.GUID), "Untranslated name " + item.GUID);
             assert.ok(!/[a-z]{3} [a-z]{3}/i.test(item.Description || "") || /[А-Яа-яЁё]/.test(item.Description),
                 "Check description " + item.GUID);
-            assert.doesNotMatch(item.LuaScript || "", /--\[\[(?:ui|text):/);
+            assert.ok(!/--\[\[(?:ui|text):/.test(item.LuaScript || ""));
             (item.ContainedObjects || []).forEach(check);
             Object.values(item.States || {}).forEach(check);
-        }
+        };
         save.ObjectStates.forEach(check);
-        assert.doesNotMatch(save.LuaScript, /--\[\[(?:ui|text):/);
+        assert.ok(!/--\[\[(?:ui|text):/.test(save.LuaScript));
     }
     const panel = save.ObjectStates.find((o: { GUID: string }) => o.GUID === "6158a0");
     const prefs = save.ObjectStates.find((o: { GUID: string }) => o.GUID === "c35be9");
@@ -110,6 +110,29 @@ test("localized builds isolate sources, editions and failed writes", async () =>
         assert.ok(read("en") === en && read("ru") === ru);
         assert.strictEqual(snapshot(mod), original);
 
+        // One label has four consumers on each roller, including the reversed side.
+        const statsFile = path.join(mod, "locales/stats/ru.json");
+        const initialStats = await fs.readFile(statsFile, "utf8");
+        const stats: string[][] = JSON.parse(initialStats);
+        const label = stats.find(row => row[0] === "stats.free")!;
+        const oldLabel = label[1];
+        label[1] = "Проверка СН";
+        await fs.writeJson(statsFile, stats);
+        await build("ru");
+        const expectedRollers = JSON.parse(ru);
+        for (const id of ["92a611", "4b6f4c"]) {
+            const roller = expectedRollers.ObjectStates.find((o: { GUID: string }) => o.GUID === id);
+            const parts = roller.LuaScript.split(oldLabel);
+            assert.strictEqual(parts.length, 5);
+            roller.LuaScript = parts.join(label[1]);
+        }
+        assert.deepStrictEqual(JSON.parse(read("ru")), expectedRollers);
+        await build("en");
+        assert.strictEqual(read("en"), en);
+        await fs.writeFile(statsFile, initialStats);
+        await build("ru");
+        assert.strictEqual(read("ru"), ru);
+
         const previous = snapshot(dist);
         const dictionary = path.join(mod, "locales/panel/ru.json");
         const originalText = await fs.readFile(dictionary, "utf8");
@@ -139,7 +162,7 @@ test("localized builds isolate sources, editions and failed writes", async () =>
 
         const board = path.join(mod, "src/WarOfTheRing/Map.034932.json");
         const data = await fs.readJson(board);
-        data.Object.Description = "shared test value";
+        data.Object.Description = "shared-test-value";
         await fs.writeJson(board, data);
         const profile = path.join(mod, "locales/ru.json");
         const rows: [string, string | number][] = await fs.readJson(profile);
@@ -153,7 +176,7 @@ test("localized builds isolate sources, editions and failed writes", async () =>
             await build(lang);
             const expected = JSON.parse(baseline);
             const map = expected.ObjectStates.find((o: { GUID: string }) => o.GUID === "034932");
-            map.Description = "shared test value";
+            map.Description = "shared-test-value";
             if (lang === "ru") map.Transform.posZ = 0.321;
             assert.deepStrictEqual(JSON.parse(read(lang)), expected);
             assert.throws(() => verifyEdition(lang as keyof typeof controls, read(lang)), /outside panel script/);

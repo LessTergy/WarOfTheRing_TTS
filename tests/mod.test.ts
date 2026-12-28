@@ -85,7 +85,8 @@ async function verifyTree(manifest: string, objects: ObjectState[]) {
     const balrog = /\bBalrogOfMoriaCard\s*=\s*"([0-9a-f]{6})"/.exec(controller);
     assert.ok(balrog, "Missing BalrogOfMoriaCard in IdController");
     const card = tree.byGuid.get(balrog[1])?.[0];
-    assert.strictEqual(card?.object.Nickname, "Balrog of Moria");
+    assert.strictEqual(card?.object.CardID, 205616, "Balrog of Moria");
+    assert.strictEqual(card?.parent, tree.byGuid.get("8c377e")?.[0].path);
     assert.strictEqual(card?.object.Name, "Card");
     console.info(`Tree: ${index} objects, ${tree.byGuid.size} unique GUIDs`);
 }

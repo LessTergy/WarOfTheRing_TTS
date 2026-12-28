@@ -133,7 +133,13 @@ async function checkEdition(edition: Edition, file: string, english?: Save) {
         const marker = "----#include !/" + name.replace(/\.ttslua$/, "");
         const parts = baseScripts.join("\n").split(marker);
         assert.strictEqual(parts.length, 3, name);
-        const source = localizePositions(name, parts[1], (key) => profile.values.get(key) as number);
+        // The frozen module used the name as its first field, before roles were introduced.
+        const title = 'Name = "Thranduil: King of the Woodland Realm"';
+        const role = 'Role = "Thranduil"';
+        const legacy = name === "CharacterSpawnController.ttslua";
+        const input = legacy ? parts[1].replace(title, role) : parts[1];
+        const positioned = localizePositions(name, input, (key) => profile.values.get(key) as number);
+        const source = legacy ? positioned.replace(role, title) : positioned;
         assert.ok(
             scripts.some((script) => script.includes(lua(source))),
             edition + " " + name
