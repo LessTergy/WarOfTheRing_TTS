@@ -17,8 +17,8 @@ const controls = {
         preferences: "ab7a01aad6bbc3a6166103cf16c047b367098df0000ffeb9eccb9f033b6eeb91"
     },
     ru: {
-        rest: "4bba01bf517fc8f14b18473aa761c717a13509d904674c12f7f5d7fc87304827",
-        panel: "5cb405980937d9be735dbec9f9e98505b5a0a63626210babb668dd17f4fa476a",
+        rest: "059b26691c5085e273b7821eb2dd4cb0e901bbb8db2af329980d256b5c7fa5c6",
+        panel: "45af0c99153a35be04e72ba6faa9c3f938948ea5dff208b6897c0157deeea0ba",
         preferences: "14f396168b2b23dc08a37035b77d3480eae260c00dbd4dc203f44c7cc7cf1dbf"
     }
 };
@@ -50,6 +50,25 @@ function verifyEdition(language: keyof typeof controls, data: string) {
     delete panel.LuaScript;
     assert.strictEqual(hash(save), controls[language].rest, language + " outside panel script");
 }
+
+test("Russian companion choices match the corresponding card titles", () => {
+    const labels = (group: string, language: string) =>
+        new Map<string, string>(fs.readJsonSync(path.join("mod", "locales", group, language + ".json")));
+    const cards = labels("cards", "ru");
+    const choices = labels("setup", "ru");
+    const originals = labels("cards", "en");
+    let checked = 0;
+    for (const [key, name] of Array.from(labels("setup", "en"))) {
+        const title = name.replace(/\*$/, "");
+        const matches = Array.from(originals).filter(([, value]) => value === title);
+        if (!matches.length) continue;
+        for (const [id] of matches) {
+            assert.strictEqual(choices.get(key), cards.get(id) + name.slice(title.length), key + " / " + id);
+        }
+        checked++;
+    }
+    assert.strictEqual(checked, 14);
+});
 
 function snapshot(root: string) {
     const hash = createHash("sha256");

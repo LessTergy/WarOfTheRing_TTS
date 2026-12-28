@@ -156,7 +156,7 @@ local captions = {
     ["Rolling Action Dice"] = "Бросок кубиков",
     ["Full Scripted Turns"] = "Полный режим", ["Basic Scripts Only"] = "Базовый режим",
     ["Continue"] = "Далее", ["Included: New Cities"] = "Вкл. Новые города",
-    ["Gimli: Son of Gloin"] = "Гимли — сын Глоина", ["Gimli: Dwarven Lord*"] = "Гимли — владыка гномов*",
+    ["Gimli: Son of Gloin"] = "Гимли — Сын Глоина", ["Gimli: Dwarven Lord*"] = "Гимли — Владыка гномов*",
 }
 
 local function button(panel, label)

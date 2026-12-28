@@ -15,9 +15,9 @@ return function(scenario, t)
         game.wait(0.1)
         t.click(panel, "Continue", "TreebeardMenuNext")
         for _, guide in ipairs({
-            {"ChooseKeeperOfNarya", "Gandalf the Grey: Keeper of Narya*", "Гэндальф Серый — хранитель Нарьи*"},
-            {"ChooseRangerOfTheNorth", "Strider: Ranger of the North", "Бродяжник — следопыт Севера"},
-            {"ChooseDunadan", "Strider: Dunadan*", "Бродяжник — дунадан*"},
+            {"ChooseKeeperOfNarya", "Gandalf the Grey: Keeper of Narya*", "Гэндальф Серый — Хранитель Нарья*"},
+            {"ChooseRangerOfTheNorth", "Strider: Ranger of the North", "Странник — Следопыт Севера"},
+            {"ChooseDunadan", "Strider: Dunadan*", "Странник — Дунадан*"},
             {"ChooseTheGreyWanderer", "Gandalf the Grey: The Grey Wanderer", "Гэндальф Серый — Серый Странник"},
         }) do
             game.wait(0.1)
