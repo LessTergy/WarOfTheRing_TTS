@@ -14,7 +14,7 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
-from card_png import card_path
+from card_png import card_path, export_community
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
@@ -169,7 +169,10 @@ def main():
     parser.add_argument("--save", type=Path, default=ROOT / "dist/ru/WarOfTheRing.json")
     parser.add_argument("--templates", type=Path)
     parser.add_argument("--promos", action="store_true", help="Stage WoME promo images in slot 20")
+    parser.add_argument("--community-dir", type=Path, help="Export PNGs to a new community folder")
     args = parser.parse_args()
+    if args.community_dir and args.community_dir.exists():
+        parser.error("Choose a new --community-dir to preserve earlier exports")
     pages = read(Path(__file__).with_name("atlas_pages.json"))
     atlases = catalog(read(args.save), read(ROOT / "mod/locales/ru.json"), pages)
     names = sorted(atlases) if args.atlas == ["all"] else sorted(set(args.atlas))
@@ -207,6 +210,8 @@ def main():
                     stack.callback(docs[proof].close)
                     card["proof"] = proof
             build(name, atlases[name], docs, templates, Path(tmp), args.promos)
+        if args.community_dir:
+            export_community(Path(tmp) / "cards", args.community_dir)
         for file in Path(tmp).rglob("*"):
             if file.is_file():
                 target = dest / file.relative_to(tmp)

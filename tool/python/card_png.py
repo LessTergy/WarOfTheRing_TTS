@@ -12,6 +12,11 @@ EDITIONS = {
     "Kings of Middle-earth.ai": "KoME",
     "The Fate of Erebor.ai": "TFoE",
 }
+# Match the existing folder names on the community drive.
+COMMUNITY_FOLDERS = {
+    "Base": "База", "LoME": "Владыки", "WoME": "Войны",
+    "KoME": "Короли", "TFoE": "Судьба Эребора",
+}
 EVENTS = {
     "freeStrategy": "СС", "shadowStrategy": "ТС",
     "freeCharacters": "СГ", "shadowCharacters": "ТГ",
@@ -64,3 +69,20 @@ def card_path(atlas, card, footer, text, height):
         parts.append("Промо")
     stem = re.sub(r"[\W_]+", "_", "_".join(parts)).strip("_")
     return Path("cards", edition, stem + ".png")
+
+
+def export_community(cards, destination):
+    """Publish only the current build's PNGs, never overwrite a previous export."""
+    destination.mkdir()
+    count = 0
+    for source in sorted(cards.glob("*/*.png")):
+        folder = destination / COMMUNITY_FOLDERS[source.parent.name]
+        folder.mkdir(exist_ok=True)
+        target = folder / source.name
+        data = source.read_bytes()
+        with target.open("xb") as stream:
+            stream.write(data)
+        if target.read_bytes() != data:
+            raise OSError(f"PNG verification failed: {target}")
+        count += 1
+    print(f"Verified {count} PNGs in {destination}")

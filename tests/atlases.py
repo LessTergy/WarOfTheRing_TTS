@@ -60,6 +60,25 @@ class AtlasTests(unittest.TestCase):
                 self.assertGreater(image.getpixel((84, 50))[0], 240)
                 self.assertGreater(image.getpixel((84, 150))[2], 240)
 
+    def test_community_export(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cards = root / "cards"
+            dest = root / "community"
+            for edition in card_png.COMMUNITY_FOLDERS:
+                folder = cards / edition
+                folder.mkdir(parents=True)
+                Image.new("RGB", (2, 3)).save(folder / "карта.png")
+                (folder / "report.json").write_text("{}")
+            card_png.export_community(cards, dest)
+            self.assertEqual(len(list(dest.rglob("*.png"))), 5)
+            self.assertFalse(list(dest.rglob("*.json")))
+            target = dest / "Войны" / "карта.png"
+            self.assertEqual(target.read_bytes(), (cards / "WoME" / target.name).read_bytes())
+            with self.assertRaises(FileExistsError):
+                card_png.export_community(cards, dest)
+            self.assertTrue(target.exists())
+
     def test_card_paths(self):
         card = dict(file=atlas.card_corrections.BASE, page=27, title="Сила Тома Бомбадила")
         with patch.object(card_png, "battle_title", return_value="Выгодная позиция"):
