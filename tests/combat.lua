@@ -251,6 +251,7 @@ return function(scenario, t)
             game.load("976dbc")
             if case.shadow then marker.setRotation({0, 0, 180}) end
             marker.call("onLoad")
+            marker.setName("custom control marker")
             city.call("onLoad")
             local function click(object, handler)
                 for _, button in ipairs(object.buttons) do
@@ -269,7 +270,7 @@ return function(scenario, t)
             if case.six then
                 local extra = add(gondor, true)
                 click(city, "StartSiege")
-                assert(game.messages[#game.messages]:find("more than 5 Army Units (6)", 1, true))
+                assert(game.messages[#game.messages]:find(t.ru and "не более 5 отрядов (сейчас 6)" or "more than 5 Army Units (6)", 1, true))
                 assert(city.getDescription() == "Stronghold;")
                 for _, unit in ipairs(units) do assert(unit.getGMNotes() == "Region:Minas Tirith;") end
                 extra.setGMNotes("")
@@ -288,7 +289,7 @@ return function(scenario, t)
                 local enemy = add(case.enemy, true)
                 click(box, "EndSiege")
                 assert(city.getDescription() == "Stronghold;Besieged;", "Exited with enemy present")
-                assert(game.messages[#game.messages]:find("Enemy Army Units are still present (1)", 1, true))
+                assert(game.messages[#game.messages]:find(t.ru and "вражеские отряды (1)" or "Enemy Army Units are still present (1)", 1, true))
                 enemy.setGMNotes("Region:Osgiliath;")
             end
             click(city, "EndSiege")

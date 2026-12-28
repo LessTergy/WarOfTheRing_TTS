@@ -1,0 +1,21 @@
+[
+    ["map.taken", "\n{site} is under {owner} control (Conquered)."],
+    ["map.freed", "\n{site} is under {owner} control (Unconquered)."],
+    ["map.active", "{people}: Activated!"],
+    ["map.inactive", "{people}: no longer Active."],
+    ["map.war", "{people} is At War on the Political Track."],
+    ["map.atWar", "{people} at War!"],
+    ["map.warn", "Warning: {people} was set to At-War, but was not Active yet."],
+    ["map.level", "{people} moved on the Political Track from {oldLevel} to {newLevel}."],
+    ["map.end", "End Siege: {castle}"],
+    ["map.endTip", "End Siege\n({castle})"],
+    ["map.start", "Besiege: {castle}"],
+    ["map.startTip", "Retreat into Siege\n({castle})"],
+    ["map.full", "No available Shadow Strongholds."],
+    ["map.none", "Not Sieged."],
+    ["map.empty", "There are no Units to Retreat into Siege at {origin}."],
+    ["map.limit", "Cannot Retreat into Siege at {origin} because there are more than 5 Army Units ({armyCount})."],
+    ["map.enemy", "Cannot End Siege of {city}, because Enemy Army Units are still present ({enemies})."],
+    ["map.stack", "Warning: Army stacking limit of 10 exceeded at {site}."],
+    ["map.nazgul", "Reminder: Nazgul cannot enter a Region with a Stronghold controlled by the Free Peoples unless it is besieged."]
+]

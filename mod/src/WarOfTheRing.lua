@@ -1,11 +1,240 @@
 require('!/MapController')
 require('!/IdController')
+-- luacheck: globals Regions
 -- luacheck: read globals GetIDs IDsBase isRingFigure figureRole
 require('!/BreakingOfTheFellowshipController')
 require('!/FateOfEreborExpansionController')
 require('!/KingsExpansionController')
 require('!/UnitRole')
 -- luacheck: read globals unitRole
+local captions = {
+    ["Andrast"] = --[[ui:regions.Andrast]]"Andrast",
+    ["Anfalas"] = --[[ui:regions.Anfalas]]"Anfalas",
+    ["Angmar"] = --[[ui:regions.Angmar]]"Angmar",
+    ["Arnor"] = --[[ui:regions.Arnor]]"Arnor",
+    ["Ash Mountains"] = --[[ui:regions.AshMountains]]"Ash Mountains",
+    ["Barad~Dur"] = --[[ui:regions.BaradDur]]"Barad~Dur",
+    ["Bree"] = --[[ui:regions.Bree]]"Bree",
+    ["Buchland"] = --[[ui:regions.Buchland]]"Buchland",
+    ["Cardolan"] = --[[ui:regions.Cardolan]]"Cardolan",
+    ["Carrock"] = --[[ui:regions.Carrock]]"Carrock",
+    ["Crack of Doom"] = --[[ui:regions.CrackofDoom]]"Crack of Doom",
+    ["Dagorlad"] = --[[ui:regions.Dagorlad]]"Dagorlad",
+    ["Dale"] = --[[ui:regions.Dale]]"Dale",
+    ["Dead Marshes"] = --[[ui:regions.DeadMarshes]]"Dead Marshes",
+    ["Dimrill Dale"] = --[[ui:regions.DimrillDale]]"Dimrill Dale",
+    ["Dol Amroth"] = --[[ui:regions.DolAmroth]]"Dol Amroth",
+    ["Dol Guldur"] = --[[ui:regions.DolGuldur]]"Dol Guldur",
+    ["Druadan Forest"] = --[[ui:regions.DruadanForest]]"Druadan Forest",
+    ["Druwaith Iaur"] = --[[ui:regions.DruwaithIaur]]"Druwaith Iaur",
+    ["Eagles' Eyrie"] = --[[ui:regions.EaglesEyrie]]"Eagles' Eyrie",
+    ["East Harondor"] = --[[ui:regions.EastHarondor]]"East Harondor",
+    ["East Rhun"] = --[[ui:regions.EastRhun]]"East Rhun",
+    ["Eastemnet"] = --[[ui:regions.Eastemnet]]"Eastemnet",
+    ["Eastern Brown Lands"] = --[[ui:regions.EasternBrownLands]]"Eastern Brown Lands",
+    ["Eastern Emyn Muil"] = --[[ui:regions.EasternEmynMuil]]"Eastern Emyn Muil",
+    ["Eastern Mirkwood"] = --[[ui:regions.EasternMirkwood]]"Eastern Mirkwood",
+    ["Edoras"] = --[[ui:regions.Edoras]]"Edoras",
+    ["Enedwaith"] = --[[ui:regions.Enedwaith]]"Enedwaith",
+    ["Erebor"] = --[[ui:regions.Erebor]]"Erebor",
+    ["Erech"] = --[[ui:regions.Erech]]"Erech",
+    ["Ered Luin"] = --[[ui:regions.EredLuin]]"Ered Luin",
+    ["Ettenmoors"] = --[[ui:regions.Ettenmoors]]"Ettenmoors",
+    ["Evendim"] = --[[ui:regions.Evendim]]"Evendim",
+    ["Fangorn"] = --[[ui:regions.Fangorn]]"Fangorn",
+    ["Far Harad"] = --[[ui:regions.FarHarad]]"Far Harad",
+    ["Folde"] = --[[ui:regions.Folde]]"Folde",
+    ["Fords of Bruinen"] = --[[ui:regions.FordsofBruinen]]"Fords of Bruinen",
+    ["Fords of Isen"] = --[[ui:regions.FordsofIsen]]"Fords of Isen",
+    ["Forlindon"] = --[[ui:regions.Forlindon]]"Forlindon",
+    ["Gap of Rohan"] = --[[ui:regions.GapofRohan]]"Gap of Rohan",
+    ["Gladden Fields"] = --[[ui:regions.GladdenFields]]"Gladden Fields",
+    ["Goblin's Gate"] = --[[ui:regions.GoblinsGate]]"Goblin's Gate",
+    ["Gorgoroth"] = --[[ui:regions.Gorgoroth]]"Gorgoroth",
+    ["Grey Havens"] = --[[ui:regions.GreyHavens]]"Grey Havens",
+    ["Harlindon"] = --[[ui:regions.Harlindon]]"Harlindon",
+    ["Helm's Deep"] = --[[ui:regions.HelmsDeep]]"Helm's Deep",
+    ["High Pass"] = --[[ui:regions.HighPass]]"High Pass",
+    ["Hollin"] = --[[ui:regions.Hollin]]"Hollin",
+    ["Iron Hills"] = --[[ui:regions.IronHills]]"Iron Hills",
+    ["Khand"] = --[[ui:regions.Khand]]"Khand",
+    ["Lamedon"] = --[[ui:regions.Lamedon]]"Lamedon",
+    ["Lorien"] = --[[ui:regions.Lorien]]"Lorien",
+    ["Lossarnach"] = --[[ui:regions.Lossarnach]]"Lossarnach",
+    ["Minas Morgul"] = --[[ui:regions.MinasMorgul]]"Minas Morgul",
+    ["Minas Tirith"] = --[[ui:regions.MinasTirith]]"Minas Tirith",
+    ["Minbiriath"] = --[[ui:regions.Minbiriath]]"Minbiriath",
+    ["Morannon"] = --[[ui:regions.Morannon]]"Morannon",
+    ["Moria"] = --[[ui:regions.Moria]]"Moria",
+    ["Mount Doom 1"] = --[[ui:regions.MountDoom1]]"Mount Doom 1",
+    ["Mount Doom 2"] = --[[ui:regions.MountDoom2]]"Mount Doom 2",
+    ["Mount Doom 3"] = --[[ui:regions.MountDoom3]]"Mount Doom 3",
+    ["Mount Doom 4"] = --[[ui:regions.MountDoom4]]"Mount Doom 4",
+    ["Mount Doom 5"] = --[[ui:regions.MountDoom5]]"Mount Doom 5",
+    ["Mount Gram"] = --[[ui:regions.MountGram]]"Mount Gram",
+    ["Mount Gundabad"] = --[[ui:regions.MountGundabad]]"Mount Gundabad",
+    ["Narrows of the Forest"] = --[[ui:regions.NarrowsoftheForest]]"Narrows of the Forest",
+    ["Near Harad"] = --[[ui:regions.NearHarad]]"Near Harad",
+    ["Noman-Lands"] = --[[ui:regions.NomanLands]]"Noman-Lands",
+    ["North Anduin Vale"] = --[[ui:regions.NorthAnduinVale]]"North Anduin Vale",
+    ["North Downs"] = --[[ui:regions.NorthDowns]]"North Downs",
+    ["North Dunland"] = --[[ui:regions.NorthDunland]]"North Dunland",
+    ["North Ered Luin"] = --[[ui:regions.NorthEredLuin]]"North Ered Luin",
+    ["North Ithilien"] = --[[ui:regions.NorthIthilien]]"North Ithilien",
+    ["North Rhun"] = --[[ui:regions.NorthRhun]]"North Rhun",
+    ["Northern Dorwinion"] = --[[ui:regions.NorthernDorwinion]]"Northern Dorwinion",
+    ["Northern Mirkwood"] = --[[ui:regions.NorthernMirkwood]]"Northern Mirkwood",
+    ["Northern Rhovanion"] = --[[ui:regions.NorthernRhovanion]]"Northern Rhovanion",
+    ["Nurn"] = --[[ui:regions.Nurn]]"Nurn",
+    ["Old Ford"] = --[[ui:regions.OldFord]]"Old Ford",
+    ["Old Forest"] = --[[ui:regions.OldForest]]"Old Forest",
+    ["Old Forest Road"] = --[[ui:regions.OldForestRoad]]"Old Forest Road",
+    ["Orthanc"] = --[[ui:regions.Orthanc]]"Orthanc",
+    ["Osgiliath"] = --[[ui:regions.Osgiliath]]"Osgiliath",
+    ["Parth Celebrant"] = --[[ui:regions.ParthCelebrant]]"Parth Celebrant",
+    ["Pelargir"] = --[[ui:regions.Pelargir]]"Pelargir",
+    ["Rhosgobel"] = --[[ui:regions.Rhosgobel]]"Rhosgobel",
+    ["Rivendell"] = --[[ui:regions.Rivendell]]"Rivendell",
+    ["South Andium Vale"] = --[[ui:regions.SouthAndiumVale]]"South Andium Vale",
+    ["South Downs"] = --[[ui:regions.SouthDowns]]"South Downs",
+    ["South Dunland"] = --[[ui:regions.SouthDunland]]"South Dunland",
+    ["South Ered Luin"] = --[[ui:regions.SouthEredLuin]]"South Ered Luin",
+    ["South Ithilien"] = --[[ui:regions.SouthIthilien]]"South Ithilien",
+    ["South Rhun"] = --[[ui:regions.SouthRhun]]"South Rhun",
+    ["Southern Dorwinion"] = --[[ui:regions.SouthernDorwinion]]"Southern Dorwinion",
+    ["Southern Murkwood"] = --[[ui:regions.SouthernMurkwood]]"Southern Murkwood",
+    ["Southern Rhovanion"] = --[[ui:regions.SouthernRhovanion]]"Southern Rhovanion",
+    ["Tharbad"] = --[[ui:regions.Tharbad]]"Tharbad",
+    ["The Shire"] = --[[ui:regions.TheShire]]"The Shire",
+    ["Tower Hills"] = --[[ui:regions.TowerHills]]"Tower Hills",
+    ["Trollshaws"] = --[[ui:regions.Trollshaws]]"Trollshaws",
+    ["Umbar"] = --[[ui:regions.Umbar]]"Umbar",
+    ["Vale of the Carnen"] = --[[ui:regions.ValeoftheCarnen]]"Vale of the Carnen",
+    ["Vale of the Celduin"] = --[[ui:regions.ValeoftheCelduin]]"Vale of the Celduin",
+    ["Weather Hills"] = --[[ui:regions.WeatherHills]]"Weather Hills",
+    ["West Harondor"] = --[[ui:regions.WestHarondor]]"West Harondor",
+    ["Westemnet"] = --[[ui:regions.Westemnet]]"Westemnet",
+    ["Western Brown Lands"] = --[[ui:regions.WesternBrownLands]]"Western Brown Lands",
+    ["Western Emyn Muil"] = --[[ui:regions.WesternEmynMuil]]"Western Emyn Muil",
+    ["Western Mirkwood"] = --[[ui:regions.WesternMirkwood]]"Western Mirkwood",
+    ["Withered Heath"] = --[[ui:regions.WitheredHeath]]"Withered Heath",
+    ["Woodland Realm"] = --[[ui:regions.WoodlandRealm]]"Woodland Realm",
+    ["Army 1 Free Peoples"] = --[[ui:regions.Army1FreePeoples]]"Army 1 Free Peoples",
+    ["Army 1 Shadow"] = --[[ui:regions.Army1Shadow]]"Army 1 Shadow",
+    ["Army 2 Free Peoples"] = --[[ui:regions.Army2FreePeoples]]"Army 2 Free Peoples",
+    ["Army 2 Shadow"] = --[[ui:regions.Army2Shadow]]"Army 2 Shadow",
+    ["Army 3 Free Peoples"] = --[[ui:regions.Army3FreePeoples]]"Army 3 Free Peoples",
+    ["Army 3 Shadow"] = --[[ui:regions.Army3Shadow]]"Army 3 Shadow",
+    ["Dol Amroth Stronghold"] = --[[ui:regions.DolAmrothStronghold]]"Dol Amroth Stronghold",
+    ["Erebor Stronghold"] = --[[ui:regions.EreborStronghold]]"Erebor Stronghold",
+    ["Grey Havens Stronghold"] = --[[ui:regions.GreyHavensStronghold]]"Grey Havens Stronghold",
+    ["Helm's Deep Stronghold"] = --[[ui:regions.HelmsDeepStronghold]]"Helm's Deep Stronghold",
+    ["Lorien Stronghold"] = --[[ui:regions.LorienStronghold]]"Lorien Stronghold",
+    ["Minas Tirith Stronghold"] = --[[ui:regions.MinasTirithStronghold]]"Minas Tirith Stronghold",
+    ["Rivendell Stronghold"] = --[[ui:regions.RivendellStronghold]]"Rivendell Stronghold",
+    ["Woodland Realm Stronghold"] = --[[ui:regions.WoodlandRealmStronghold]]"Woodland Realm Stronghold",
+    ["Shadow Stronghold 1"] = --[[ui:regions.ShadowStronghold1]]"Shadow Stronghold 1",
+    ["Shadow Stronghold 2"] = --[[ui:regions.ShadowStronghold2]]"Shadow Stronghold 2",
+    ["Dwarven Reinforcements"] = --[[ui:regions.DwarvenReinforcements]]"Dwarven Reinforcements",
+    ["Elven Reinforcements"] = --[[ui:regions.ElvenReinforcements]]"Elven Reinforcements",
+    ["Gondor Reinforcements"] = --[[ui:regions.GondorReinforcements]]"Gondor Reinforcements",
+    ["North Reinforcements"] = --[[ui:regions.NorthReinforcements]]"North Reinforcements",
+    ["Rohan Reinforcements"] = --[[ui:regions.RohanReinforcements]]"Rohan Reinforcements",
+    ["Haradrim Reinforcements"] = --[[ui:regions.HaradrimReinforcements]]"Haradrim Reinforcements",
+    ["Isengard Reinforcements"] = --[[ui:regions.IsengardReinforcements]]"Isengard Reinforcements",
+    ["Nazgul Reinforcements"] = --[[ui:regions.NazgulReinforcements]]"Nazgul Reinforcements",
+    ["Sauron Reinforcements"] = --[[ui:regions.SauronReinforcements]]"Sauron Reinforcements",
+    ["Fellowship Box"] = --[[ui:regions.FellowshipBox]]"Fellowship Box",
+    ["(Unknown Region)"] = --[[ui:regions.UnknownRegion]]"(Unknown Region)",
+    ["Dwarves"] = --[[ui:regions.Dwarves]]"Dwarves",
+    ["Elves"] = --[[ui:regions.Elves]]"Elves",
+    ["Gondor"] = --[[ui:regions.Gondor]]"Gondor",
+    ["Haradrim"] = --[[ui:regions.Haradrim]]"Haradrim",
+    ["Isengard"] = --[[ui:regions.Isengard]]"Isengard",
+    ["North"] = --[[ui:regions.North]]"North",
+    ["Rohan"] = --[[ui:regions.Rohan]]"Rohan",
+    ["Sauron"] = --[[ui:regions.Sauron]]"Sauron",
+    ["Shadow"] = --[[ui:regions.Shadow]]"Shadow",
+    ["FreePeoples"] = --[[ui:regions.FreePeoples]]"FreePeoples",
+}
+
+local function mapCaption(key)
+    return captions[key] or key
+end
+
+-- A control marker can move. Its current region takes precedence over its starting location.
+local startingRegions = {
+    ["7d50c0"] = "Erebor Stronghold",
+    ["c9bcd7"] = "Helm's Deep Stronghold",
+    ["e9e0b5"] = "Angmar",
+    ["6289d0"] = "Barad~Dur",
+    ["8f175c"] = "Dale",
+    ["701895"] = "Dol Amroth",
+    ["0d58c8"] = "Dol Guldur",
+    ["4eba26"] = "Edoras",
+    ["db77a1"] = "Erebor",
+    ["aba559"] = "Far Harad",
+    ["655fed"] = "Grey Havens",
+    ["ef398b"] = "Helm's Deep",
+    ["0da6ee"] = "Lorien",
+    ["a619a1"] = "Minas Morgul",
+    ["3c44c9"] = "Minas Tirith",
+    ["48da62"] = "Morannon",
+    ["7dd40b"] = "Moria",
+    ["8f9669"] = "Mount Gundabad",
+    ["b3b00f"] = "Orthanc",
+    ["47fb19"] = "Pelargir",
+    ["375b9f"] = "Rivendell",
+    ["9dac33"] = "The Shire",
+    ["598848"] = "Umbar",
+    ["8083d7"] = "Woodland Realm",
+    ["4a4ad0"] = "Angmar",
+    ["4b6325"] = "Barad~Dur",
+    ["8387e2"] = "Bree",
+    ["bd93a8"] = "Carrock",
+    ["189a1d"] = "Dale",
+    ["1533a6"] = "Dol Amroth",
+    ["0dc5a3"] = "Dol Guldur",
+    ["f8deb4"] = "Edoras",
+    ["d39196"] = "Erebor",
+    ["29981e"] = "Ered Luin",
+    ["491fee"] = "Far Harad",
+    ["3d8fc0"] = "Folde",
+    ["82c274"] = "Grey Havens",
+    ["04cc5c"] = "Helm's Deep",
+    ["492ce6"] = "Iron Hills",
+    ["493e63"] = "Lamedon",
+    ["e6a2e7"] = "Lorien",
+    ["2b8659"] = "Lossarnach",
+    ["d223d7"] = "Minas Morgul",
+    ["0b11f6"] = "Minas Tirith",
+    ["6c8b46"] = "Morannon",
+    ["7f4611"] = "Moria",
+    ["0826a6"] = "Mount Gundabad",
+    ["6b6283"] = "Near Harad",
+    ["df288e"] = "North Dunland",
+    ["00bec1"] = "North Rhun",
+    ["6823dc"] = "Nurn",
+    ["b236a8"] = "Orthanc",
+    ["e51a43"] = "Pelargir",
+    ["cd5313"] = "Rivendell",
+    ["f57210"] = "South Dunland",
+    ["1d784f"] = "South Rhun",
+    ["826de5"] = "The Shire",
+    ["0171e3"] = "Umbar",
+    ["5dc562"] = "Westemnet",
+    ["e0771f"] = "Woodland Realm",
+    ["55e47b"] = "Erebor",
+    ["011a2a"] = "Helm's Deep",
+    ["c537fa"] = "Ered Luin",
+    ["7318b5"] = "Iron Hills",
+    ["2df5ce"] = "South Rhun",
+}
+
+local function settlementRegion(obj)
+    return ReadTag({ Text = obj.getGMNotes(), Var = "Region", Default = startingRegions[obj.getGUID()] or "" })
+end
+
 HuntBoxZoneID = "b06145"
 
 GamePanelID = "6158a0"
@@ -949,7 +1178,7 @@ function UnitEvent(Params)
                                         AllyArmyCount < 1
                                     then
                                         printToAll(
-                                            "Reminder: Nazgul cannot enter a Region with a Stronghold controlled by the Free Peoples unless it is besieged.",
+                                            --[[ui:map.nazgul]]"Reminder: Nazgul cannot enter a Region with a Stronghold controlled by the Free Peoples unless it is besieged.",
                                             { 1, 1, 0 }
                                         )
                                     end
@@ -970,7 +1199,7 @@ function UnitEvent(Params)
 
                                     if AllyArmyCount > 10 then
                                         broadcastToAll(
-                                            "Warning: Army stacking limit of 10 exceeded at " .. Region .. ".",
+                                            --[[text:map.stack]]"Warning: Army stacking limit of 10 exceeded at " .. mapCaption(Region) .. "."--[[/text]],
                                             { 1, 1, 0 }
                                         )
                                     end
@@ -1038,12 +1267,12 @@ function UnitEvent(Params)
                         --[[text:fellowship.playerMove]]"\n" ..
                         Params.Color ..
                         " Player moved " ..
-                        Params.UnitObj.getName() .. " from " .. LastRegion .. " to " .. Region .. "."--[[/text]],
+                        Params.UnitObj.getName() .. " from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]],
                         movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
-                        --[[text:fellowship.move]]"\n" .. Params.UnitObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."--[[/text]]
+                        --[[text:fellowship.move]]"\n" .. Params.UnitObj.getName() .. " moved from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]]
                     )
                 end
             end
@@ -1099,12 +1328,12 @@ function ArmyEvent(Params)
                         --[[text:army.playerMove]]"\n" ..
                         Params.Color ..
                         " Player moved " ..
-                        Params.ArmyObj.getName() .. " from " .. LastRegion .. " to " .. Region .. "."--[[/text]],
+                        Params.ArmyObj.getName() .. " from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]],
                         movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
-                        --[[text:army.move]]"\n" .. Params.ArmyObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."--[[/text]]
+                        --[[text:army.move]]"\n" .. Params.ArmyObj.getName() .. " moved from " .. mapCaption(LastRegion) .. " to " .. mapCaption(Region) .. "."--[[/text]]
                     )
                 end
             end
@@ -1127,11 +1356,12 @@ function SettlementControlMarkerEvent(Params)
         return
     end
 
-    Params.MarkerObj.setName(Region)
+    Params.MarkerObj.setName(mapCaption(Region))
     Params.MarkerObj.setDescription(
         "SettlementControlMarker;" .. Regions[Region].Settlement .. ";" .. Regions[Region].Side .. ";"
     )
     Regions[Region].Control = GetControlMarkerSide(Params.MarkerObj)
+    Params.MarkerObj.setGMNotes("Region:" .. Region .. ";Control:" .. Regions[Region].Control .. ";")
 
     if Params.Event == "Pickup" then
         Params.MarkerObj.setVar("PickedUp", true)
@@ -1146,10 +1376,10 @@ function SettlementControlMarkerEvent(Params)
             -- unconquered?
             if Regions[Region].Control == Regions[Region].Side then
                 printToAll(
-                    "\n" .. Region .. " is under " .. Regions[Region].Control .. " control (Unconquered)."
+                    --[[text:map.freed]]"\n" .. mapCaption(Region) .. " is under " .. mapCaption(Regions[Region].Control) .. " control (Unconquered)."--[[/text]]
                 )
             else
-                printToAll("\n" .. Region .. " is under " .. Regions[Region].Control .. " control (Conquered).")
+                printToAll(--[[text:map.taken]]"\n" .. mapCaption(Region) .. " is under " .. mapCaption(Regions[Region].Control) .. " control (Conquered)."--[[/text]])
             end
 
             UpdateHelmsDeepControl(Region)
@@ -1159,7 +1389,6 @@ function SettlementControlMarkerEvent(Params)
         end
     end
 
-    Params.MarkerObj.setGMNotes("Region:" .. Region .. ";Control:" .. Regions[Region].Control .. ";")
 end
 
 function GetControlMarkerSide(ControlMarkerObject)
@@ -1177,15 +1406,11 @@ function CalculateVictoryPoints()
     VictoryPoints.Shadow = 0
     for SCM, SCMObj in pairs(getAllObjects()) do
         if string.find(SCMObj.getDescription(), "SettlementControlMarker;") ~= nil then
-            -- if under shadow control
-            if Regions[SCMObj.getName()].Control == "Shadow" then
-                if Regions[SCMObj.getName()].Control == "Shadow" and Regions[SCMObj.getName()].Side == "FreePeoples" then
-                    VictoryPoints.Shadow = VictoryPoints.Shadow + Regions[SCMObj.getName()].Points
-                end
-            else -- must be FreePeoples controlled
-                if Regions[SCMObj.getName()].Control == "FreePeoples" and Regions[SCMObj.getName()].Side == "Shadow" then
-                    VictoryPoints.FreePeoples = VictoryPoints.FreePeoples + Regions[SCMObj.getName()].Points
-                end
+            local region = Regions[settlementRegion(SCMObj)]
+            if region and region.Control == "Shadow" and region.Side == "FreePeoples" then
+                VictoryPoints.Shadow = VictoryPoints.Shadow + region.Points
+            elseif region and region.Control == "FreePeoples" and region.Side == "Shadow" then
+                VictoryPoints.FreePeoples = VictoryPoints.FreePeoples + region.Points
             end
         end
     end
@@ -1248,9 +1473,9 @@ function PoliticalTokenEvent(Params)
             state.Active = active
             if event ~= "Load" then
                 if active then
-                    printToAll(nation .. ": Activated!", color)
+                    printToAll(--[[text:map.active]]mapCaption(nation) .. ": Activated!"--[[/text]], color)
                 else
-                    printToAll(nation .. ": no longer Active.")
+                    printToAll(--[[text:map.inactive]]mapCaption(nation) .. ": no longer Active."--[[/text]])
                 end
             end
         end
@@ -1266,15 +1491,15 @@ function PoliticalTokenEvent(Params)
     state.Level = politicalLevel(token.getPosition().z)
     state.AtWar = state.Level == 0
     if event == "Load" then
-        if state.AtWar then printToAll(nation .. " is At War on the Political Track.", color) end
+        if state.AtWar then printToAll(--[[text:map.war]]mapCaption(nation) .. " is At War on the Political Track."--[[/text]], color) end
     elseif state.AtWar then
-        printToAll(nation .. " at War!")
+        printToAll(--[[text:map.atWar]]mapCaption(nation) .. " at War!"--[[/text]])
         if not state.Active then
-            broadcastToAll("Warning: " .. nation .. " was set to At-War, but was not Active yet.", { 1, 1, 0 })
+            broadcastToAll(--[[text:map.warn]]"Warning: " .. mapCaption(nation) .. " was set to At-War, but was not Active yet."--[[/text]], { 1, 1, 0 })
         end
         if previous ~= state.Level then PlaySound({ ID = warSounds[nation] }) end
     elseif previous ~= state.Level then
-        printToAll(nation .. " moved on the Political Track from " .. previous .. " to " .. state.Level .. ".")
+        printToAll(--[[text:map.level]]mapCaption(nation) .. " moved on the Political Track from " .. previous .. " to " .. state.Level .. "."--[[/text]])
     end
 end
 
@@ -1339,12 +1564,12 @@ function StrongholdMenu(StrongholdObj)
             }
         )
         FuncName = "EndSiege"
-        ButtonLabel = "End Siege: " .. StrongholdObj.getName()
-        ToolTip = "End Siege\n(" .. StrongholdObj.getName() .. ")"
+        ButtonLabel = --[[text:map.end]]"End Siege: " .. StrongholdObj.getName()--[[/text]]
+        ToolTip = --[[text:map.endTip]]"End Siege\n(" .. StrongholdObj.getName() .. ")"--[[/text]]
     else
         FuncName = "StartSiege"
-        ButtonLabel = "Besiege: " .. StrongholdObj.getName()
-        ToolTip = "Retreat into Siege\n(" .. StrongholdObj.getName() .. ")"
+        ButtonLabel = --[[text:map.start]]"Besiege: " .. StrongholdObj.getName()--[[/text]]
+        ToolTip = --[[text:map.startTip]]"Retreat into Siege\n(" .. StrongholdObj.getName() .. ")"--[[/text]]
     end
 
     StrongholdObj.createButton(
@@ -1378,7 +1603,7 @@ function StrongholdMenu(StrongholdObj)
                 color = { 1, 1, 1, 0.8 }
             }
         )
-        if string.find(DstObj.getDescription(), "Shadow;") ~= nil and StrongholdObj.getName() ~= "Erebor" then
+        if string.find(DstObj.getDescription(), "Shadow;") ~= nil and settlementRegion(StrongholdObj) ~= "Erebor" then
             DstObj.createButton(
                 {
                     click_function = "StrongholdMenu",
@@ -1440,7 +1665,7 @@ function StartSiege(StrongholdObject)
                         { -29.5, 1.5, -15.2 }
                     }
                 else -- none available
-                    printToAll("No available Shadow Strongholds.", { 1, 1, 0 })
+                    printToAll(--[[ui:map.full]]"No available Shadow Strongholds.", { 1, 1, 0 })
                 end
             end
         end
@@ -1458,8 +1683,8 @@ function StartSiege(StrongholdObject)
             -- which size controls the stronghold? (look for the matching marker).
             for _, Obj in pairs(getAllObjects()) do
                 if
-                    Obj.getName() == OriginObject.getName() and
-                    string.find(Obj.getDescription(), "SettlementControlMarker;") ~= nil
+                    string.find(Obj.getDescription(), "SettlementControlMarker;") ~= nil and
+                    settlementRegion(Obj) == settlementRegion(OriginObject)
                 then
                     Side = GetControlMarkerSide(Obj)
                     break
@@ -1472,8 +1697,8 @@ function StartSiege(StrongholdObject)
                 for _, Obj in pairs(getAllObjects()) do
                     -- is object in the correct region?
                     if
-                        string.find(Obj.getGMNotes(), "Region:" .. OriginObject.getName() .. ";") ~= nil or
-                        string.find(Obj.getGMNotes(), "Region:" .. OriginObject.getName() .. " Stronghold;") ~= nil
+                        string.find(Obj.getGMNotes(), "Region:" .. settlementRegion(OriginObject) .. ";") ~= nil or
+                        string.find(Obj.getGMNotes(), "Region:" .. settlementRegion(OriginObject) .. " Stronghold;") ~= nil
                     then
                         -- is object on the correct side?
                         if string.find(Obj.getDescription(), Side .. ";") ~= nil then
@@ -1497,7 +1722,7 @@ function StartSiege(StrongholdObject)
 
                 -- must be 5 or less army units
                 if #Units <= 0 then
-                    printToAll("There are no Units to Retreat into Siege at " .. OriginObject.getName() .. ".",
+                    printToAll(--[[text:map.empty]]"There are no Units to Retreat into Siege at " .. OriginObject.getName() .. "."--[[/text]],
                         { 1, 1, 0 })
                 elseif ArmyCount <= 5 then
                     local Height = 1.5
@@ -1523,13 +1748,13 @@ function StartSiege(StrongholdObject)
                         if
                             string.find(
                                 unit.getGMNotes(),
-                                "Region:" .. OriginObject.getName() .. " Stronghold;"
+                                "Region:" .. settlementRegion(OriginObject) .. " Stronghold;"
                             ) == nil
                         then
                             -- change Region to Stronghold Box and update return info
                             unit.setGMNotes(
                                 "Region:" ..
-                                OriginObject.getName() ..
+                                settlementRegion(OriginObject) ..
                                 " Stronghold;PX:" ..
                                 string.format("%.3f", origin.x) ..
                                 ";PZ:" ..
@@ -1546,13 +1771,13 @@ function StartSiege(StrongholdObject)
                     DestinationObject.setGMNotes(OriginObject.getGUID())
                 else -- too many army units.
                     printToAll(
-                        "Cannot Retreat into Siege at " ..
-                        OriginObject.getName() .. " because there are more than 5 Army Units (" .. ArmyCount .. ").",
+                        --[[text:map.limit]]"Cannot Retreat into Siege at " ..
+                        OriginObject.getName() .. " because there are more than 5 Army Units (" .. ArmyCount .. ")."--[[/text]],
                         { 1, 1, 0 }
                     )
                 end
             else -- could not determine which side controls the stronghold
-                print("Uhoh! Cannot find the Settlement Control Marker for: " .. OriginObject.getName() .. "!")
+                print("Uhoh! Cannot find the Settlement Control Marker for: " .. settlementRegion(OriginObject) .. "!")
             end -- if side?
             StrongholdMenu(OriginObject)
         end
@@ -1603,7 +1828,7 @@ function EndSiege(StrongholdObj)
                         { -29.5, 1.5, -15.2 }
                     }
                 else -- none available
-                    printToAll("Not Sieged.", { 1, 1, 0 })
+                    printToAll(--[[ui:map.none]]"Not Sieged.", { 1, 1, 0 })
                 end
             end
         end
@@ -1617,8 +1842,8 @@ function EndSiege(StrongholdObj)
             for O, Obj in pairs(getAllObjects()) do
                 -- look for marker and units
                 if
-                    Obj.getName() == SrcObj.getName() and
-                    string.find(Obj.getDescription(), "SettlementControlMarker;") ~= nil
+                    string.find(Obj.getDescription(), "SettlementControlMarker;") ~= nil and
+                    settlementRegion(Obj) == settlementRegion(SrcObj)
                 then
                     Side = GetControlMarkerSide(Obj)
                     break
@@ -1633,17 +1858,17 @@ function EndSiege(StrongholdObj)
                     if string.find(Obj.getGMNotes(), "Region:Shadow Stronghold 1;") ~= nil then
                         Obj.setGMNotes(
                             "Region:" ..
-                            getObjectFromGUID(getObjectFromGUID("f994cb").getGMNotes()).getName() .. " Stronghold;"
+                            settlementRegion(getObjectFromGUID(getObjectFromGUID("f994cb").getGMNotes())) .. " Stronghold;"
                         )
                     elseif string.find(Obj.getGMNotes(), "Region:Shadow Stronghold 2;") ~= nil then
                         Obj.setGMNotes(
                             "Region:" ..
-                            getObjectFromGUID(getObjectFromGUID("f84976").getGMNotes()).getName() .. " Stronghold;"
+                            settlementRegion(getObjectFromGUID(getObjectFromGUID("f84976").getGMNotes())) .. " Stronghold;"
                         )
                     end
 
                     -- what is the object's region?
-                    if string.find(Obj.getGMNotes(), "Region:" .. SrcObj.getName() .. " Stronghold;") ~= nil then
+                    if string.find(Obj.getGMNotes(), "Region:" .. settlementRegion(SrcObj) .. " Stronghold;") ~= nil then
                         -- sieged unit?
                         if
                             string.find(Obj.getDescription(), "Regular;") ~= nil or
@@ -1654,7 +1879,7 @@ function EndSiege(StrongholdObj)
                         then
                             table.insert(SiegedUnits, Obj.getGUID())
                         end
-                    elseif string.find(Obj.getGMNotes(), "Region:" .. SrcObj.getName() .. ";") ~= nil then
+                    elseif string.find(Obj.getGMNotes(), "Region:" .. settlementRegion(SrcObj) .. ";") ~= nil then
                         -- enemy army unit?
                         if
                             string.find(Obj.getDescription(), Side .. ";") == nil and
@@ -1671,8 +1896,8 @@ function EndSiege(StrongholdObj)
                     SrcObj.setDescription("Stronghold;")
                 elseif #EnemyUnits > 0 then
                     printToAll(
-                        "Cannot End Siege of " ..
-                        SrcObj.getName() .. ", because Enemy Army Units are still present (" .. #EnemyUnits .. ").",
+                        --[[text:map.enemy]]"Cannot End Siege of " ..
+                        SrcObj.getName() .. ", because Enemy Army Units are still present (" .. #EnemyUnits .. ")."--[[/text]],
                         { 1, 1, 0 }
                     )
                 else -- move sieged units back to board
@@ -1697,18 +1922,18 @@ function EndSiege(StrongholdObj)
                             )
                         end
 
-                        getObjectFromGUID(SiegedUnits[U]).setGMNotes("Region:" .. SrcObj.getName() .. ";")
+                        getObjectFromGUID(SiegedUnits[U]).setGMNotes("Region:" .. settlementRegion(SrcObj) .. ";")
                     end
 
                     -- shadow stronghold?
-                    if string.find(DstObj.getDescription(), "Shadow;") ~= nil and SrcObj.getName() ~= "Erebor" then
+                    if string.find(DstObj.getDescription(), "Shadow;") ~= nil and settlementRegion(SrcObj) ~= "Erebor" then
                         DstObj.setGMNotes("")
                         SrcObj.setGMNotes("")
                         DstObj.clearButtons()
                     end
                 end
             else
-                print("Uhoh! Cannot find the Settlement Control Marker for: " .. SrcObj.getName() .. "!")
+                print("Uhoh! Cannot find the Settlement Control Marker for: " .. settlementRegion(SrcObj) .. "!")
             end
 
             coroutine.yield(0)
@@ -2546,7 +2771,7 @@ function SeparateCardFromFellowship(CardObj)
     printToAll(
         --[[text:fellowship.depart]]CardObj.getName() ..
         " separated from the Fellowship at " ..
-        SeparateRegion .. ".\n(Fellowship Track was at: " .. FellowshipTrack .. ")."--[[/text]],
+        mapCaption(SeparateRegion) .. ".\n(Fellowship Track was at: " .. FellowshipTrack .. ")."--[[/text]],
         { 0.4, 0.4, 1 }
     )
     if Guide == CardObj.getGUID() then
@@ -3671,7 +3896,7 @@ function printArmyInfo(side_to_count, info)
     end
 
     printToAll(--[[text:army.header]]"━━━━  " .. side .. " ARMY INFO  ━━━━"--[[/text]], colour)
-    printToAll(--[[text:army.location]]"Location: " .. info.max_loc_name--[[/text]], colour)
+    printToAll(--[[text:army.location]]"Location: " .. mapCaption(info.max_loc_name)--[[/text]], colour)
     printToAll(
         --[[text:army.composition]]"R/E/L: " .. info.regulars .. "/" .. info.elites .. "/" .. info.leaders .. "      Size: " .. (info.regulars + info.elites) .. "/10"--[[/text]],
         colour
@@ -3688,7 +3913,7 @@ function printArmyInfo(side_to_count, info)
     if (info.number_of_locs >= 3) then
         printToAll(--[[ui:army.several]]"Warning: Selection contains units in multiple locations", WARNING_COLOUR)
     elseif (info.max_loc_name ~= info.min_loc_name) then
-        printToAll(--[[text:army.second]]"Warning: Selection also contains units in " .. info.min_loc_name--[[/text]], WARNING_COLOUR)
+        printToAll(--[[text:army.second]]"Warning: Selection also contains units in " .. mapCaption(info.min_loc_name)--[[/text]], WARNING_COLOUR)
     end
 
     -- Fill out notes section
