@@ -472,6 +472,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
         for _, Obj in pairs(AllObjects) do
             local NewObj = nil
             local position = nil
+            local current
 
             if Obj == nil then
                 goto continue
@@ -481,7 +482,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
                 goto continue
             end
 
-            local current = roles[Obj.getGUID()] or Obj.getDescription():match("Role:(%w+);")
+            current = roles[Obj.getGUID()] or Obj.getDescription():match("Role:(%w+);")
             if role ~= current or (not role and (not unit or unitRole(Obj.getDescription()) ~= unit)) then
                 goto continue
             end

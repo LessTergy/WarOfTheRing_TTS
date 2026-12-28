@@ -14,12 +14,12 @@ const controls = {
     en: {
         rest: "6577e2afac1eafa4783278ce76fe1a3006d07d72239e9f77ca741528cdb4da99",
         panel: "c8f571bfd68d5963a654c1d789e8a5099bc6521a14f65845452151d18fb4f0d8",
-        preferences: "147d1937770eb0cb5d71d3979f6200aa8ac066cfcc3b2da4aeec4b72425cb384"
+        preferences: "ab7a01aad6bbc3a6166103cf16c047b367098df0000ffeb9eccb9f033b6eeb91"
     },
     ru: {
         rest: "feb497795accb2bdcaf75f256841db0d0762cf13da4b04b25a59fb18b406a949",
         panel: "f6db3f622e45ba0ea06a1646d4d065173a157199de89f98a7df26f9a5776da9b",
-        preferences: "67550e3c31c3a4632447cd870327fdd73b53734f8daf52c393b951ea22b6432f"
+        preferences: "468baa1e2c7a9b313b784f99fc016de0d91347debee2f9da945c13e36fc93b18"
     }
 };
 
