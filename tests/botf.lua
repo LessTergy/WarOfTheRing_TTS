@@ -33,6 +33,14 @@ return function(scenario, t)
         game.load(removed).putObject = function(obj) game.objects[obj.getGUID()] = nil end
         game.physics.cast = function() return {} end
         local wizard, minion = leaders(game, save)
+        local templates = t.find(save.ObjectStates, components).ContainedObjects
+        local riders = {}
+        for i = 1, 5 do
+            local model = t.find(templates, i % 2 == 0 and "891798" or "8ffd8c")
+            riders[i] = game.spawn(setmetatable({GUID = "abc00" .. i}, {__index = model}))
+            riders[i].setName("renamed")
+            riders[i].setGMNotes(i == 1 and "Region:Barad~Dur;" or "Region:Nazgul Reinforcements;")
+        end
         local companions = {t.gandalf, "02f2cc", "6098c7", "a0deb9", "78f279", "dd1dde", "fcbc2d"}
         for _, id in ipairs(companions) do
             local card = game.load(id)
@@ -51,6 +59,14 @@ return function(scenario, t)
         for _ = 1, 600 do
             if damage.position then break end
             game.tick()
+        end
+        assert(riders[1].getGMNotes() == "Region:Eastemnet;")
+        local expected = {["North Ithilien"] = true, Dagorlad = true, ["North Rhun"] = true,
+            ["Nazgul Reinforcements"] = true}
+        for i = 2, 5 do
+            local region = riders[i].getGMNotes():match("^Region:(.+);$")
+            assert(expected[region], riders[i].getGMNotes())
+            expected[region] = nil
         end
         assert(wizard.getGMNotes() == "Region:Lorien;" and minion.getGMNotes() == "Region:Orthanc;")
         assert(marker.position and math.floor((marker.getPosition().x - 5) / 1.58) == 0)

@@ -534,6 +534,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Nazgul from Barad~Dur to Eastemnet
         PositionUnit(
             {
+                Unit = "Nazgul",
                 Name = "Nazgûl",
                 FromLocation = "Barad~Dur",
                 ToLocation = "Eastemnet",
@@ -671,6 +672,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Nazgul from Reserves to North Ithilian
         PositionUnit(
             {
+                Unit = "Nazgul",
                 Name = "Nazgûl",
                 FromLocation = "Nazgul Reinforcements",
                 ToLocation = "North Ithilien",
@@ -709,6 +711,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Nazgul from Reserves to Dagorlad
         PositionUnit(
             {
+                Unit = "Nazgul",
                 Name = "Nazgûl",
                 FromLocation = "Nazgul Reinforcements",
                 ToLocation = "Dagorlad",
@@ -721,6 +724,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Nazgul from Reserves to North Rhun
         PositionUnit(
             {
+                Unit = "Nazgul",
                 Name = "Nazgûl",
                 FromLocation = "Nazgul Reinforcements",
                 ToLocation = "North Rhun",
