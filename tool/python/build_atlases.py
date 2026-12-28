@@ -14,6 +14,7 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
+from card_png import card_path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
@@ -103,7 +104,7 @@ def template_path(folder, name, url):
     raise FileNotFoundError(f"No cached RU atlas for {name}. Supply --templates with {local.name}")
 
 
-def render(doc, card, size):
+def render(doc, card, size, atlas):
     page = doc[0 if "proof" in card else card["page"] - 1]
     try:
         w, h = page.get_size()
@@ -111,6 +112,7 @@ def render(doc, card, size):
         try:
             heading = text.get_text_bounded(bottom=h * 0.79)
             footer = text.get_text_bounded(top=h * 0.09)
+            path = card_path(atlas, card, footer, text, h)
         finally:
             text.close()
         if normalize(card["title"]) not in normalize(heading):
@@ -121,7 +123,7 @@ def render(doc, card, size):
             raise ValueError(f"Wrong Treebeard variant: {footer}")
         bitmap = page.render(scale=max(size[0] / w, size[1] / h))
         try:
-            return bitmap.to_pil().resize(size, Image.Resampling.LANCZOS)
+            return bitmap.to_pil().resize(size, Image.Resampling.LANCZOS), path
         finally:
             bitmap.close()
     finally:
@@ -146,9 +148,14 @@ def build(name, atlas, docs, templates, stage, promos):
         if not 0.53 < size[0] / size[1] < 0.58:
             raise ValueError(f"Unexpected card proportions: {size}")
         for slot, card in sorted(cards.items()):
-            tile = render(docs[card.get("proof", card["file"])], card, size)
-            image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
-            tile.close()
+            tile, path = render(docs[card.get("proof", card["file"])], card, size, name)
+            with tile:
+                target = stage / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as stream:
+                    tile.save(stream, format="PNG", compress_level=3)
+                card["png"] = path.as_posix()
+                image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
         image.save(stage / f"{name}.jpg", quality=96, subsampling=0)
     report = dict(grid=[cols, rows], tile=size, slots=cards)
     (stage / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
@@ -200,8 +207,11 @@ def main():
                     stack.callback(docs[proof].close)
                     card["proof"] = proof
             build(name, atlases[name], docs, templates, Path(tmp), args.promos)
-        for file in Path(tmp).iterdir():
-            file.replace(dest / file.name)
+        for file in Path(tmp).rglob("*"):
+            if file.is_file():
+                target = dest / file.relative_to(tmp)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                file.replace(target)
     print(dest)
 
 

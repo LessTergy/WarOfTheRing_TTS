@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import build_atlases as atlas
+import card_png
 from PIL import Image
 
 
@@ -38,8 +39,9 @@ class AtlasTests(unittest.TestCase):
             self.catalog()
 
     def test_layout_and_hidden_face(self):
-        def tile(doc, card, size):
-            return Image.new("RGB", size, "red" if card["page"] == 1 else "green")
+        def tile(doc, card, size, name):
+            return Image.new("RGB", size, "red" if card["page"] == 1 else "green"), Path(
+                "cards", "Base", f"{card['page']}.png")
 
         with TemporaryDirectory() as tmp, patch.object(atlas, "render", tile):
             folder = Path(tmp)
@@ -47,10 +49,32 @@ class AtlasTests(unittest.TestCase):
             out.mkdir()
             Image.new("RGB", (112, 200), "blue").save(folder / "sample.jpg")
             atlas.build("sample", self.catalog(), {"sample.ai": None}, folder, out, False)
+            self.assertEqual(len(list(out.rglob("*.png"))), 2)
+            card = atlas.read(out / "sample.json")["slots"]["1"]
+            with Image.open(out / card["png"]) as png:
+                self.assertEqual(png.format, "PNG")
+                self.assertEqual(png.size, (56, 100))
+                self.assertEqual(png.getpixel((0, 0)), (255, 0, 0))
             with Image.open(out / "sample.jpg") as image:
                 self.assertGreater(image.getpixel((28, 50))[1], 120)
                 self.assertGreater(image.getpixel((84, 50))[0], 240)
                 self.assertGreater(image.getpixel((84, 150))[2], 240)
+
+    def test_card_paths(self):
+        card = dict(file=atlas.card_corrections.BASE, page=27, title="Сила Тома Бомбадила")
+        with patch.object(card_png, "battle_title", return_value="Выгодная позиция"):
+            path = card_png.card_path("freeStrategy", card, "3/24\n3", None, 340)
+            self.assertEqual(path.as_posix(), "cards/Base/СС_03_Сила_Тома_Бомбадила_Выгодная_позиция.png")
+        with patch.object(card_png, "battle_title", return_value=""):
+            with self.assertRaisesRegex(ValueError, "Missing combat"):
+                card_png.card_path("freeStrategy", card, "3/24", None, 340)
+        card.update(file=atlas.WOME, page=34, title="Древобород — Пастырь деревьев")
+        for footer, suffix in [("WM 1/1", ""), ("PROMO 1", "_Промо")]:
+            path = card_png.card_path("companions", card, footer, None, 340)
+            self.assertEqual(path.name, f"СП_01_Древобород_Пастырь_деревьев{suffix}.png")
+        self.assertEqual(card_png.prefix("companions", 1, "5"), "ТП")
+        self.assertEqual(card_png.prefix("fateOfErebor", 4, "24"), "СГ")
+        self.assertEqual(card_png.prefix("fateOfErebor", 8, "24"), "ТС")
 
     def test_unrecognized_artwork_is_not_patched(self):
         for number in atlas.card_corrections.CHECKS:
