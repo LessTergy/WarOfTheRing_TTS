@@ -4,7 +4,7 @@ import path from "path";
 import { compileSaveFile } from "./index";
 import { Profile, readProfile, resolveProfile } from "./localization";
 import { objectFolder } from "./objectTree";
-import { localizePanel } from "./panelText";
+import { localizePanel, rollXml } from "./panelText";
 import { writeRoleIds } from "./roleIds";
 import { localizeObjects } from "./cardText";
 
@@ -67,7 +67,18 @@ export async function withLocalizedSource<T>(
         for (const [file, text] of Array.from(scripts)) {
             await fs.writeFile(path.join(root, "includes", file), text);
         }
+        const rollers = ["Combat_Roll_Panel.4b6f4c", "Combat_Hunt_Roll_Panel.92a611"];
+        const panels = new Map<string, string>();
+        for (const file of rollers) {
+            panels.set(file.split(".")[1], await fs.readFile(path.join(objects, file + ".xml"), "utf8"));
+        }
+        const translated = rollXml(panels, await fs.readJson(path.join(locales, "rollXml/en.json")),
+            await fs.readJson(path.join(locales, "rollXml/ru.json")), language);
+        for (const file of rollers) {
+            await fs.writeFile(path.join(objects, file + ".xml"), translated.get(file.split(".")[1])!);
+        }
         const handScripts = [
+            ...rollers.map(file => file + ".lua"),
             "Free_Peoples_Used_Dice_Area.028249.lua",
             "Shadow_Used_Dice_Area.9a38bc.lua",
             "Fellowship_Progress_Counter.6b62ef.lua",
@@ -88,7 +99,7 @@ export async function withLocalizedSource<T>(
             path.join(objects, "Ruler_Corruption_Board.3caf09.lua"),
             path.join(objects, "Hunt_Pool.002387.lua"),
             ...handScripts,
-        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt", "army", "regions", "map", "faces"]);
+        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt", "army", "regions", "map", "faces", "stats"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {

@@ -82,7 +82,7 @@ const parameters = new Map([
     ["removed", 'table.concat(removed, "\\n")'],
 ]);
 
-function dictionary(file: string, rows: unknown) {
+function dictionary(file: string, rows: unknown, keyPattern = /^[a-z]+\.[a-zA-Z][a-zA-Z0-9]*$/) {
     if (!Array.isArray(rows)) throw new Error(file + ": expected key/text pairs");
     const entries = new Map<string, string>();
     for (const row of rows) {
@@ -92,7 +92,7 @@ function dictionary(file: string, rows: unknown) {
             !Array.isArray(row) ||
             row.length !== 2 ||
             typeof key !== "string" ||
-            !/^[a-z]+\.[a-zA-Z][a-zA-Z0-9]*$/.test(key)
+            !keyPattern.test(key)
         )
             throw new Error(error + ": invalid entry");
         if (entries.has(key)) throw new Error(error + ": duplicate key");
@@ -180,4 +180,29 @@ export async function localizePanel(
             if (!used.has(key)) throw new Error(name + ": unused " + key);
         }
     }
+}
+
+// Only direct text nodes in the two roll panels are translatable.
+export function rollXml(panels: Map<string, string>, english: unknown, russian: unknown, language: string) {
+    const pattern = /^[a-f0-9]{6}\.\w+\.text$/;
+    const en = dictionary("rollXml/en", english, pattern);
+    const ru = dictionary("rollXml/ru", russian, pattern);
+    const result = new Map<string, string>();
+    const seen = new Set<string>();
+    for (const [owner, xml] of Array.from(panels)) {
+        const node = /<(Text|Button)\b([^<>]*)>([^<>]*)<\/\1>/g;
+        result.set(owner, xml.replace(node, (original, tag, attributes, value) => {
+            const id = attributes.match(/\bid="([^"]+)"/)?.[1];
+            const key = owner + "." + id + ".text";
+            if (!en.has(key) && !/[a-z]/i.test(value)) return original;
+            if (!id || seen.has(key) || en.get(key) !== value || !ru.has(key))
+                throw new Error("Missing, duplicate or mismatched XML target " + key);
+            seen.add(key);
+            if (language === "en") return original;
+            const text = ru.get(key)!.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return "<" + tag + attributes + ">" + text + "</" + tag + ">";
+        }));
+    }
+    if (seen.size !== en.size || seen.size !== ru.size) throw new Error("Unused XML target");
+    return result;
 }

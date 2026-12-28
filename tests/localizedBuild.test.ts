@@ -5,19 +5,19 @@ import os from "os";
 import path from "path";
 import { compileLocalized } from "../src/compileLocalized";
 import { readProfile, resolveProfile } from "../src/localization";
-import { localizePanel } from "../src/panelText";
+import { localizePanel, rollXml } from "../src/panelText";
 
 const { test, mock } = require("node:test");
 
 // Keep current edition checks separate from the frozen P2L saves.
 const controls = {
     en: {
-        rest: "59b1cdd8d5ed59537a1f16be5d9880b365e632effe9de3dc5c5d7e8555d86d3e",
+        rest: "2276c3cad0b7c75c1f7fd821739b44f3bb7ef4672941a26c9dd8645cbd87d59b",
         panel: "c8f571bfd68d5963a654c1d789e8a5099bc6521a14f65845452151d18fb4f0d8",
         preferences: "917e8579ffdf861f322631e376ef6d1f7af8ae85f4b0dbf0f596bd44d566d7e9"
     },
     ru: {
-        rest: "3d5175d6be4f26d89aae0415438879b95f48434abfff22fb961b228d3d383741",
+        rest: "e8bd15640af30445e006972719db3d96adfc1581644dc2f0e7086fb9b5cd3478",
         panel: "f6db3f622e45ba0ea06a1646d4d065173a157199de89f98a7df26f9a5776da9b",
         preferences: "856e955d237c6cfb336dc2bbab782a6b4cda7ec8044bf148f929e01a1f86a13b"
     }
@@ -82,8 +82,10 @@ test("localized builds isolate sources, editions and failed writes", async () =>
                 assert.strictEqual(manifest.Save.GameMode, gameMode, "default Game Name");
             }
             const scripts = [save, ...save.ObjectStates].map((o) => (o.LuaScript || "").replace(/\r\n/g, "\n"));
+            const map = new Map<string, string>(await fs.readJson(path.join(mod, "locales/map", language + ".json")));
             for (const [name, source] of Array.from(result.scripts)) {
-                const expected = source.replace(/\r\n/g, "\n").trim();
+                const expected = source.replace(/\r\n/g, "\n").trim().replace(
+                    /--\[\[ui:(map\.\w+)\]\]"[^"]*"/g, (_, key) => JSON.stringify(map.get(key)));
                 assert.ok(scripts.some((script) => script.includes(expected)), language + " " + name);
             }
         }
@@ -161,4 +163,17 @@ test("panel strings escape Lua literals without interpreting player data", async
     } finally {
         await fs.remove(root);
     }
+});
+
+test("roll panel text is scoped, escaped and preserves callbacks", () => {
+    const node = '<Button id="roll" onClick="uiRoll">ROLL</Button>';
+    const panels = new Map([["4b6f4c", node], ["92a611", node]]);
+    const en = [["4b6f4c.roll.text", "ROLL"], ["92a611.roll.text", "ROLL"]];
+    const ru = [["4b6f4c.roll.text", 'А & <Б> "В"'], ["92a611.roll.text", "Г"]];
+    const result = rollXml(panels, en, ru, "ru");
+    assert.strictEqual(result.get("4b6f4c"), node.replace("ROLL", 'А &amp; &lt;Б&gt; "В"'));
+    assert.strictEqual(result.get("92a611"), node.replace("ROLL", "Г"));
+    assert.deepStrictEqual(rollXml(panels, en, ru, "en"), panels);
+    assert.throws(() => rollXml(new Map([["4b6f4c", node]]), en, ru, "ru"), /Unused/);
+    assert.throws(() => rollXml(new Map([["4b6f4c", node + node]]), en, ru, "ru"), /duplicate/);
 });

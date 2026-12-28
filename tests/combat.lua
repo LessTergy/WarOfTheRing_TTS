@@ -126,7 +126,7 @@ return function(scenario, t)
         sa.call("uiShowStats")
         assert(#lines == 0)
         fp.call("uiShowStats", players.Black)
-        assert(table.concat(lines):find("Zero Combat Rolls"))
+        assert(table.concat(lines):find(t.ru and "Боевых бросков ещё нет" or "Zero Combat Rolls"))
         game.global.call("UpdateDiceStats", {Type = "Combat", Side = "FreePeoples", Result = 1})
         game.global.call("UpdateDiceStats", {Type = "Combat", Side = "Shadow", Result = 6})
         players.Blue.seated = true

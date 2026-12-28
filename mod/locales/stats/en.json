@@ -1,0 +1,10 @@
+[
+    ["stats.free", "FP HITS"],
+    ["stats.dark", "SA HITS"],
+    ["stats.combatFP", "Free Peoples Combat Dice Stats:"],
+    ["stats.combatSA", "Shadow Combat Dice Stats:"],
+    ["stats.actionFP", "Free Peoples Action Dice Stats:"],
+    ["stats.actionSA", "Shadow Action Dice Stats:"],
+    ["stats.noCombat", "  (Zero Combat Rolls)."],
+    ["stats.noAction", "  (Zero Action Rolls)."]
+]

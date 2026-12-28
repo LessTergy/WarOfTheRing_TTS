@@ -113,18 +113,18 @@ function onLoad(save_state)
         COLOURS = COLOURS_SA
         FRIENDLY_HIT_COLOUR = FP_HIT_COLOUR
         ENEMY_HIT_COLOUR = SA_HIT_COLOUR
-        self.UI.setAttribute('txtGeneralHitsEnemyDesc', 'text', 'FP HITS')
-        self.UI.setAttribute('txtGeneralHitsFriendlyDesc', 'text', 'SA HITS')
-        self.UI.setAttribute('txtCombatHitsEnemyDesc', 'text', 'FP HITS')
-        self.UI.setAttribute('txtCombatHitsFriendlyDesc', 'text', 'SA HITS')
+        self.UI.setAttribute('txtGeneralHitsEnemyDesc', 'text', --[[ui:stats.free]]"FP HITS")
+        self.UI.setAttribute('txtGeneralHitsFriendlyDesc', 'text', --[[ui:stats.dark]]"SA HITS")
+        self.UI.setAttribute('txtCombatHitsEnemyDesc', 'text', --[[ui:stats.free]]"FP HITS")
+        self.UI.setAttribute('txtCombatHitsFriendlyDesc', 'text', --[[ui:stats.dark]]"SA HITS")
     else
         COLOURS = COLOURS_FP
         FRIENDLY_HIT_COLOUR = SA_HIT_COLOUR
         ENEMY_HIT_COLOUR = FP_HIT_COLOUR
-        self.UI.setAttribute('txtGeneralHitsEnemyDesc', 'text', 'SA HITS')
-        self.UI.setAttribute('txtGeneralHitsFriendlyDesc', 'text', 'FP HITS')
-        self.UI.setAttribute('txtCombatHitsEnemyDesc', 'text', 'SA HITS')
-        self.UI.setAttribute('txtCombatHitsFriendlyDesc', 'text', 'FP HITS')
+        self.UI.setAttribute('txtGeneralHitsEnemyDesc', 'text', --[[ui:stats.dark]]"SA HITS")
+        self.UI.setAttribute('txtGeneralHitsFriendlyDesc', 'text', --[[ui:stats.free]]"FP HITS")
+        self.UI.setAttribute('txtCombatHitsEnemyDesc', 'text', --[[ui:stats.dark]]"SA HITS")
+        self.UI.setAttribute('txtCombatHitsFriendlyDesc', 'text', --[[ui:stats.free]]"FP HITS")
     end
 
     CURRENT_PANEL = ''

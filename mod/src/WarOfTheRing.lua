@@ -3031,7 +3031,7 @@ function ReportDiceStats(PanelObj, PlayerColor)
         printToAll(PlayerColor .. " Player is not seated.")
     else -- print to player color only
         printToColor("-- -- -- ", PlayerColor, { 0.4, 0.4, 1 })
-        printToColor("Free Peoples Combat Dice Stats:", PlayerColor, { 0.4, 0.4, 1 })
+        printToColor(--[[ui:stats.combatFP]]"Free Peoples Combat Dice Stats:", PlayerColor, { 0.4, 0.4, 1 })
         if Dice.Stats.Combat.FreePeoples.RollCount > 0 then
             for I = 1, 6 do
                 printToColor(
@@ -3051,11 +3051,11 @@ function ReportDiceStats(PanelObj, PlayerColor)
                 )
             end
         else -- no combat rolls yet.
-            printToColor("  (Zero Combat Rolls).", PlayerColor, { 0.4, 0.4, 1 })
+            printToColor(--[[ui:stats.noCombat]]"  (Zero Combat Rolls).", PlayerColor, { 0.4, 0.4, 1 })
         end
 
         printToColor("-- -- -- ", PlayerColor, { 1, 0.4, 0.4 })
-        printToColor("Shadow Combat Dice Stats:", PlayerColor, { 1, 0.4, 0.4 })
+        printToColor(--[[ui:stats.combatSA]]"Shadow Combat Dice Stats:", PlayerColor, { 1, 0.4, 0.4 })
         if Dice.Stats.Combat.Shadow.RollCount > 0 then
             for I = 1, 6 do
                 printToColor(
@@ -3074,16 +3074,16 @@ function ReportDiceStats(PanelObj, PlayerColor)
                 )
             end
         else -- no combat rolls yet.
-            printToColor("  (Zero Combat Rolls).", PlayerColor, { 1, 0.4, 0.4 })
+            printToColor(--[[ui:stats.noCombat]]"  (Zero Combat Rolls).", PlayerColor, { 1, 0.4, 0.4 })
         end
 
         printToColor("-- -- -- ", PlayerColor, { 0.4, 0.4, 1 })
-        printToColor("Free Peoples Action Dice Stats:", PlayerColor, { 0.4, 0.4, 1 })
+        printToColor(--[[ui:stats.actionFP]]"Free Peoples Action Dice Stats:", PlayerColor, { 0.4, 0.4, 1 })
         if Dice.Stats.Action.FreePeoples.RollCount > 0 then
             for Face, Count in pairs(Dice.Stats.Action.FreePeoples.Results) do
                 printToColor(
                     " " ..
-                    Face ..
+                    diceCaption(Face) ..
                     ": " ..
                     string.format("%.1f", 100 * Count / Dice.Stats.Action.FreePeoples.RollCount) ..
                     "% (" .. Count .. "/" .. Dice.Stats.Action.FreePeoples.RollCount .. ")",
@@ -3092,16 +3092,16 @@ function ReportDiceStats(PanelObj, PlayerColor)
                 )
             end
         else -- no combat rolls yet.
-            printToColor("  (Zero Action Rolls).", PlayerColor, { 0.4, 0.4, 1 })
+            printToColor(--[[ui:stats.noAction]]"  (Zero Action Rolls).", PlayerColor, { 0.4, 0.4, 1 })
         end
 
         printToColor("-- -- -- ", PlayerColor, { 1, 0.4, 0.4 })
-        printToColor("Shadow Action Dice Stats:", PlayerColor, { 1, 0.4, 0.4 })
+        printToColor(--[[ui:stats.actionSA]]"Shadow Action Dice Stats:", PlayerColor, { 1, 0.4, 0.4 })
         if Dice.Stats.Action.Shadow.RollCount > 0 then
             for Face, Count in pairs(Dice.Stats.Action.Shadow.Results) do
                 printToColor(
                     " " ..
-                    Face ..
+                    diceCaption(Face) ..
                     ": " ..
                     string.format("%.1f", 100 * Count / Dice.Stats.Action.Shadow.RollCount) ..
                     "% (" .. Count .. "/" .. Dice.Stats.Action.Shadow.RollCount .. ")",
@@ -3110,7 +3110,7 @@ function ReportDiceStats(PanelObj, PlayerColor)
                 )
             end
         else -- no combat rolls yet.
-            printToColor("  (Zero Action Rolls).", PlayerColor, { 1, 0.4, 0.4 })
+            printToColor(--[[ui:stats.noAction]]"  (Zero Action Rolls).", PlayerColor, { 1, 0.4, 0.4 })
         end
 
         -- print blank line for spacing
