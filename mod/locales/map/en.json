@@ -1,4 +1,8 @@
 [
+    ["map.lost", "Helm's Deep has been corrupted to a Shadow Stronghold."],
+    ["map.restored", "Helm's Deep has been restored to a Free People's Stronghold."],
+    ["map.fate", "Setting up The Fate of Erebor mini expansion"],
+    ["map.dwarves", "  Dwarves are Active on the Political Track"],
     ["map.taken", "\n{site} is under {owner} control (Conquered)."],
     ["map.freed", "\n{site} is under {owner} control (Unconquered)."],
     ["map.active", "{people}: Activated!"],

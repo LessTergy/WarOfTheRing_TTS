@@ -79,6 +79,8 @@ export async function withLocalizedSource<T>(
         ].map(file => path.join(objects, file));
         await localizePanel([
             path.join(root, "WarOfTheRing.lua"),
+            path.join(root, "includes/KingsExpansionController.ttslua"),
+            path.join(root, "includes/FateOfEreborExpansionController.ttslua"),
             path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"),
             path.join(objects, "Ruler_Corruption_Board.3caf09.lua"),
             path.join(objects, "Hunt_Pool.002387.lua"),

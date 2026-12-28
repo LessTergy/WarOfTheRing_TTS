@@ -17,7 +17,7 @@ const controls = {
         preferences: "917e8579ffdf861f322631e376ef6d1f7af8ae85f4b0dbf0f596bd44d566d7e9"
     },
     ru: {
-        rest: "c37d29d51e2329d4669804973ac7e9799a29cacab065ab60ee8929e396c3e323",
+        rest: "8325ad45cb39b14f418da755db941526ba81a36823acaca65cf7e1ef86e57d25",
         panel: "e717260600654a898c1f86c7f03f2a0e76709291e1c37b322c626835311a29f6",
         preferences: "856e955d237c6cfb336dc2bbab782a6b4cda7ec8044bf148f929e01a1f86a13b"
     }

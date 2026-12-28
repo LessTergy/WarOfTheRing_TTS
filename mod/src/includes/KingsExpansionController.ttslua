@@ -71,7 +71,7 @@ function CorruptHelmsDeep()
         coroutine.yield(0)
 
         -- announce corruption of helms deep
-        printToAll("Helm's Deep has been corrupted to a Shadow Stronghold.", { 1, 1, 0 })
+        printToAll(--[[ui:map.lost]]"Helm's Deep has been corrupted to a Shadow Stronghold.", { 1, 1, 0 })
         return 1
     end
 
@@ -120,7 +120,7 @@ function RestoreHelmsDeep()
         SetTokenRotation(helmsDeepControlMarker, true)
         coroutine.yield(0)
 
-        printToAll("Helm's Deep has been restored to a Free People's Stronghold.", { 1, 1, 0 })
+        printToAll(--[[ui:map.restored]]"Helm's Deep has been restored to a Free People's Stronghold.", { 1, 1, 0 })
         return 1
     end
 

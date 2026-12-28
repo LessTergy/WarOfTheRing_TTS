@@ -9,7 +9,7 @@ local ironHillsControlMarkerPosition = { 21.45, 9, 21.3 }
 
 function SetupTheFateOfErebor()
     function SetupTFoECoroutine()
-        printToAll("Setting up The Fate of Erebor mini expansion")
+        printToAll(--[[ui:map.fate]]"Setting up The Fate of Erebor mini expansion")
         local OverlayToken = getObjectFromGUID(TFoERegionOverlayID)
 
         if OverlayToken ~= nil then
@@ -61,7 +61,7 @@ function SetupTheFateOfErebor()
             -- activate dwarves political counter
             local dwarvesPoliticalToken = getObjectFromGUID("a55f2c")
             if dwarvesPoliticalToken ~= nil then
-                printToAll("  Dwarves are Active on the Political Track")
+                printToAll(--[[ui:map.dwarves]]"  Dwarves are Active on the Political Track")
                 SetTokenRotation(dwarvesPoliticalToken, true)
                 PoliticalTrack.Dwarves.Active = true
             end
