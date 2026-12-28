@@ -147,10 +147,10 @@ local captions = {
     ["Phase 2) Fellowship Phase"] = "Фаза 2. Братство",
     ["Perform Phase 1:\nRecover Action Dice and\nDraw Event Cards."] = "Выполнить фазу 1\nСобрать кубики\nи раздать карты",
     ["Perform Phase 4:\nRoll Action Dice."] = "Выполнить фазу 4\nБросить кубики",
-    ["Draw\nCharacter\nEvent\nCard"] = "Взять\nкарту\nперсонажа",
-    ["Draw\nStrategy\nEvent\nCard"] = "Взять\nкарту\nстратегии",
-    ["Move Nazgul and Minions (Shadow Token)"] = "Передвинуть назгулов и приспешников",
-    ["Advance a Shadow Nation on the\nPolitical Track (Shadow Token)"] = "Продвинуть народ Тени\nпо политическому треку",
+    ["Draw\nCharacter\nEvent\nCard"] = "Взять из\nгероич.\nколоды",
+    ["Draw\nStrategy\nEvent\nCard"] = "Взять из\nстратег.\nколоды",
+    ["Move Nazgul and Minions (Shadow Token)"] = "Передвинуть назгулов и прислужников",
+    ["Advance a Shadow Nation on the\nPolitical Track (Shadow Token)"] = "Продвинуть народ Тьмы\nпо шкале политики",
     ["Basic Scripts:"] = "Базовый режим", ["Gather Action Dice"] = "Собрать кубики",
     ["Roll Action Dice"] = "Бросить кубики", ["Gathering Action Dice"] = "Сбор кубиков",
     ["Rolling Action Dice"] = "Бросок кубиков",
@@ -389,7 +389,7 @@ local function drawCard(game, save)
         deckid = characterDeck, player = "Red", count = 1, deckname = "Character Event",
     })
     assert(#hand == 1 and hand[1] == cruelWeather)
-    assert(game.messages[1] == (russian and "Игрок (красный) берёт 1 карту персонажа." or "Red player draws 1 Character Event card."))
+    assert(game.messages[1] == (russian and "Игрок (красный) берёт 1 карту героического события." or "Red player draws 1 Character Event card."))
 end
 
 local function playDie(game)
@@ -406,7 +406,7 @@ local function playDie(game)
     area.call("onCollisionEnter", collision)
     area.call("onCollisionEnter", collision)
     assert(notes == "Played;")
-    assert(#game.messages == 1 and game.messages[1] == (russian and "\nТень использует — Око custom." or "\nShadow played: Eye custom."))
+    assert(#game.messages == 1 and game.messages[1] == (russian and "\nТьма использует — Око custom." or "\nShadow played: Eye custom."))
 end
 
 local function gatherCompanions(game)
@@ -498,7 +498,7 @@ return function(save, language)
             local count = case[1]
             dealt, message = 0, nil
             panel.call("DrawFromDeck", {deckid = characterDeck, player = "Red", count = count, deckname = "Strategy Event"})
-            local expected = russian and ("Игрок (красный) берёт " .. count .. " " .. case[2] .. " стратегии.")
+            local expected = russian and ("Игрок (красный) берёт " .. count .. " " .. case[2] .. (case[2] == "карту" and " стратегического события." or " стратегических событий."))
                 or ("Red player draws " .. count .. " Strategy Event " .. (count == 1 and "card." or "cards."))
             assert(dealt == count and message == expected, message)
         end
@@ -523,7 +523,7 @@ return function(save, language)
         expectBasicMenu(panel, 2)
         assert(#warnings == 2, table.concat(warnings, " "))
         assert(warnings[1]:find(russian and "Свободных народов №2" or "Free Peoples Action Dice #2", 1, true))
-        assert(warnings[2]:find(russian and "Тени №4" or "Shadow Action Dice #4", 1, true))
+        assert(warnings[2]:find(russian and "Тьмы №4" or "Shadow Action Dice #4", 1, true))
     end)
     scenario("Roll returns to BasicMenu", function(game, data) basicDice(game, data, false) end)
     local helpers = { newTable = newTable, panelId = panelId, find = find, button = button, click = click, restore = restore,

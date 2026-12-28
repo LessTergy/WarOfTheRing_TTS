@@ -98,8 +98,8 @@ for (const locale of ["en", "ru"]) {
         for (const [id, english, russian] of [
             ["c6a821", "Free Peoples (Gondor)", "Свободные народы (Гондор)"],
             ["a3fdbb", "Free Peoples (Rohan)", "Свободные народы (Рохан)"],
-            ["c2de22", "Shadow (The Witch-King)", "Тень (Король-чародей)"],
-            ["039537", "Shadow (Saruman)", "Тень (Саруман)"],
+            ["c2de22", "Shadow (The Witch-King)", "Тьма (Король-чародей)"],
+            ["039537", "Shadow (Saruman)", "Тьма (Саруман)"],
         ]) {
             const label = tree.byGuid.get(id)![0].object.Text as { Text: string };
             assert.strictEqual(label.Text, ru ? russian : english, id);

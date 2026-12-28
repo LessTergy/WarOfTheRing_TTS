@@ -11,7 +11,7 @@ local free = {
 return function(scenario, t)
     local function prologue(game, award, compact)
         local names = {
-            SPT1 = "Тень — политика", SPT2 = "Тень — назгулы и приспешники",
+            SPT1 = "Тьма — политика", SPT2 = "Тьма — назгулы и прислужники",
             FPT1 = "Свободные народы — политика", FPT2 = "Свободные народы — карта события",
         }
         local panel = t.restore(game, "Panel;Round:1;Turn:1;Phase:0;Step:HuntForTheRingMenu;Versus:1v1;HftR;LoME;"
@@ -31,7 +31,7 @@ return function(scenario, t)
         end
         select(shadow, award.sa, "Red")
         select(free, award.fp, "Blue")
-        local summary = t.ru and "Жетоны Тени — %d, Свободных народов — %d" or "Shadow has %d tokens. Free Peoples has %d tokens."
+        local summary = t.ru and "Жетоны Тьмы — %d, Свободных народов — %d" or "Shadow has %d tokens. Free Peoples has %d tokens."
         t.button(panel, summary:format(#award.sa, #award.fp))
         t.click(panel, "Continue", "Continue")
         assert(panel.getVar("NextStep") == "TheFateOfEreborMenu")

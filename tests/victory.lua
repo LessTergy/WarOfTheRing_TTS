@@ -124,13 +124,13 @@ return function(scenario, t)
             game.wait(0.2)
             assert(game.global.getVar("Phase") == 6)
             local label = panel.buttons[1].label
-            local shadow = t.ru and "Очки Тени — %d из 10" or "Shadow Victory Points: %d of 10"
+            local shadow = t.ru and "Очки Тьмы — %d из 10" or "Shadow Victory Points: %d of 10"
             local free = t.ru and "Очки Свободных народов — %d из 4" or "Free Peoples Victory Points: %d of 4"
             assert(label:find(shadow:format(case[1]), 1, true), label)
             assert(label:find(free:format(case[2]), 1, true), label)
             assert(count(game, t.ru and "Военная победа" or "Military Victory Detected") == (case[3] and 1 or 0))
             if case[3] then
-                local side = case[3] == "Shadow" and "Тени" or "Свободных народов"
+                local side = case[3] == "Shadow" and "Тьмы" or "Свободных народов"
                 assert(count(game, t.ru and "Военная победа " .. side or case[3] .. " Military Victory Detected") == 1)
             end
             assert(#sounds == (case[4] and 1 or 0) and sounds[1] == case[4])
@@ -162,7 +162,7 @@ return function(scenario, t)
             bearers.setPosition({25.1, 1, -8.6})
             bearers.call("onDrop", "Blue")
             assert(game.global.getVar("Phase") == 5)
-            assert(count(game, t.ru and (corrupt and "Победа Тени" or "Победа Свободных Народов")
+            assert(count(game, t.ru and (corrupt and "Победа Тьмы" or "Победа Свободных народов")
                 or (corrupt and "Shadow Victory Detected" or "Free Peoples Victory Detected")) == 1)
             marker.call("onCollisionEnter", {})
             assert(count(game, t.ru and "Победа " or "Victory Detected") == 1 and #sounds == 1 and sounds[1] == (corrupt and 38 or 39))
@@ -202,7 +202,7 @@ return function(scenario, t)
             game.wait(0.6)
             assert(#sounds == (i == 3 and 2 or 1))
         end
-        assert(count(game, t.ru and "Победа Тени" or "Shadow Victory Detected") == 2)
+        assert(count(game, t.ru and "Победа Тьмы" or "Shadow Victory Detected") == 2)
     end)
 
     for _, collisionFirst in ipairs({true, false}) do
@@ -213,7 +213,7 @@ return function(scenario, t)
             marker.setPosition({24.26, 1, 24.15})
             if collisionFirst then marker.call("onCollisionEnter", {}) end
             marker.call("onDrop", "Red")
-            assert(count(game, t.ru and "Победа Тени" or "Shadow Victory Detected") == 1, "Missing immediate Shadow victory")
+            assert(count(game, t.ru and "Победа Тьмы" or "Shadow Victory Detected") == 1, "Missing immediate Shadow victory")
             marker.call("onCollisionEnter", {})
             marker.call("onCollisionEnter", {})
             game.wait(0.6)

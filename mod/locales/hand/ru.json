@@ -2,14 +2,14 @@
     ["hand.take", "Взять в руку"],
     ["hand.return", "Вернуть"],
     ["hand.wrong", "Это карты другой стороны."],
-    ["hand.battle", "Призыв\nк бою"],
-    ["hand.battleShadow", "Призыв\nк бою"],
+    ["hand.battle", "Призыв\nк битве"],
+    ["hand.battleShadow", "Призыв\nк битве"],
     ["hand.events", "Сброс\nсобытий"],
     ["hand.factions", "Сброс\nфракций"],
     ["hand.discard", "Сбросить"],
     ["hand.missing", "Стопка сброса не найдена. Положите карту в сброс своей стороны."],
-    ["hand.freeDeck", "Свободные народы — призыв к бою (WoME)"],
-    ["hand.shadowDeck", "Тень — призыв к бою (WoME)"],
+    ["hand.freeDeck", "Свободные народы — призыв к битве (WoME)"],
+    ["hand.shadowDeck", "Тьма — призыв к битве (WoME)"],
     ["hand.eventLimit", "Сбросьте лишние карты событий ({extraEvents}). В руке {eventCount}, лимит {eventLimit}."],
     ["hand.factionLimit", "\nСбросьте лишние карты фракций ({extraFactions}). В руке {factionCount}, лимит {factionLimit}."]
 ]

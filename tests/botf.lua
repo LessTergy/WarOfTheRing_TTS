@@ -12,7 +12,7 @@ return function(scenario, t)
         Red = "Король-чародей (красный)", Yellow = "Саруман (жёлтый)"}
     local function drawMessage(color, kind)
         if t.ru then
-            local cards = {Character = "персонажа", Strategy = "стратегии", Faction = "фракции"}
+            local cards = {Character = "героического события", Strategy = "стратегического события", Faction = "фракции"}
             return "Игрок (" .. colors[color] .. ") берёт 1 карту " .. cards[kind] .. "."
         end
         return color .. " player draws 1 " .. kind .. (kind == "Faction" and " card." or " Event card.")
@@ -368,9 +368,9 @@ return function(scenario, t)
                     if mode == "2v2" then
                         local marker = game.objects[fpLeader].getPosition()
                         assert(marker.x == (turn == 2 and 31.5 or -18) and marker.z == 65.6, "Wrong FP leader")
-                        announced(t.ru and "Ведущий игрок Свободных народов — " .. leaderNames[fp] or "(" .. fp .. ") has the Free Peoples Leading Player Token.")
+                        announced(t.ru and "Лидер стороны Свободных народов — " .. leaderNames[fp] or "(" .. fp .. ") has the Free Peoples Leading Player Token.")
                     end
-                    if mode ~= "1v1" then announced(t.ru and "Ведущий игрок Тени — " .. leaderNames[sh] or "(" .. sh .. ") has the Shadow Leading Player Token.") end
+                    if mode ~= "1v1" then announced(t.ru and "Лидер стороны Тьмы — " .. leaderNames[sh] or "(" .. sh .. ") has the Shadow Leading Player Token.") end
                     assert(#factions == (wome and turn * 2 or 0))
                     if wome then
                         assert(factions[turn * 2 - 1] == "FP" .. fp and factions[turn * 2] == "SH" .. sh)

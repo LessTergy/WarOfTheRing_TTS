@@ -33,7 +33,7 @@ return function(scenario, t)
         {"LoME", "Lords of Middle-Earth", "Владыки Средиземья"},
         {"WoME", "Warriors of Middle-Earth", "Воины Средиземья"},
         {"KoME", "Kings of Middle-Earth", "Короли Средиземья"},
-        {"BotF", "The Breaking of the Fellowship", "Распад Братства"},
+        {"BotF", "The Breaking of the Fellowship", "Раскол Братства"},
         {"HftR", "The Hunt for the Ring", "Охота за Кольцом"},
         {"TFoE", "The Fate of Erebor", "Судьба Эребора"},
     }

@@ -17,9 +17,9 @@ const controls = {
         preferences: "ab7a01aad6bbc3a6166103cf16c047b367098df0000ffeb9eccb9f033b6eeb91"
     },
     ru: {
-        rest: "eca4d2cbb96f892fbb93065a527f42f4f305a4a7a9ecb67a82c358df898820dc",
-        panel: "f6db3f622e45ba0ea06a1646d4d065173a157199de89f98a7df26f9a5776da9b",
-        preferences: "468baa1e2c7a9b313b784f99fc016de0d91347debee2f9da945c13e36fc93b18"
+        rest: "4bba01bf517fc8f14b18473aa761c717a13509d904674c12f7f5d7fc87304827",
+        panel: "5cb405980937d9be735dbec9f9e98505b5a0a63626210babb668dd17f4fa476a",
+        preferences: "14f396168b2b23dc08a37035b77d3480eae260c00dbd4dc203f44c7cc7cf1dbf"
     }
 };
 

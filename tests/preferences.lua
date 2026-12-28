@@ -152,7 +152,7 @@ return function(scenario, t)
 
     scenario("Preferences: localized captions, layout and button bindings", function(game)
         local panel = setup(game)
-        local headings = t.ru and {"Настройки", "Армии", "Персонажи", "Фракции", "Назгулы",
+        local headings = t.ru and {"Настройки", "Войска", "Персонажи", "Фракции", "Назгулы",
             "Роковая гора", "Поселения", "Кубики", "Звук", "Крик назгула", "Предупреждения"}
             or {"Preferences", "Armies", "Characters", "Factions", "Nazgûl",
             "Mount Doom", "Settlements", "Dice", "Sound effects", "Nazgûl scream", "Rule warnings"}

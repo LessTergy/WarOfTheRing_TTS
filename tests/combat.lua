@@ -86,7 +86,7 @@ return function(scenario, t)
         game.global.getVar("Player")[color].getSelectedObjects = function() return selected end
         game.global.call("countSelectedUnits", color)
         local report = table.concat(game.messages, "\n", start)
-        assert(report:find((t.ru and "Обычные / элитные / предводители — %d/%d/%d " or "R/E/L: %d/%d/%d "):format(size - elites, elites, leadership), 1, true), report)
+        assert(report:find((t.ru and "Обычные / элитные / лидеры — %d/%d/%d " or "R/E/L: %d/%d/%d "):format(size - elites, elites, leadership), 1, true), report)
         assert(report:find((t.ru and "Сила — %d    Лидерство — %d" or "Strength: %d    Leadership: %d"):format(size, leadership), 1, true), report)
         assert(panel.getVar("CURRENT_PANEL") == "Combat")
         assert(panel.getVar("ROLL_COUNT") == math.min(size, 5))
@@ -108,7 +108,7 @@ return function(scenario, t)
         assert(sa.getVar("CURRENT_PANEL") == "")
         add(isengard)
         local report = count(game, selected, "Black", sa, 1, 1, 0)
-        assert(report:find(t.ru and "предводители — 1/0/0 " or "R/E/L: 1/0/0 ", 1, true))
+        assert(report:find(t.ru and "лидеры — 1/0/0 " or "R/E/L: 1/0/0 ", 1, true))
         count(game, selected, "Blue", fp, 1, 0, 0)
     end)
 
@@ -154,7 +154,7 @@ return function(scenario, t)
                 local bonus = wizard and mode ~= "1v1"
                 local leadership = wizard and (bonus and 2 or 1) or 0
                 local report = count(game, selected, "Red", sa, 2, 2, leadership)
-                assert((report:find(t.ru and "южане и истерлинги" or "Southron/Easterling", 1, true) ~= nil) == bonus)
+                assert((report:find(t.ru and "харадримы и истерлинги" or "Southron/Easterling", 1, true) ~= nil) == bonus)
                 count(game, selected, "Blue", fp, 1, 0, 1)
                 game.global.getTable("PLAYER_SETTINGS").Blue.target_friendly_units = false
                 count(game, selected, "Blue", sa, 2, 2, leadership)
@@ -208,7 +208,7 @@ return function(scenario, t)
                 condition = function(callback, ready) assert(ready()) callback() end,
             })
             panel.call("onLoad")
-            local fp, sa = t.ru and "УД. СН" or "FP HITS", t.ru and "УД. ТЕНИ" or "SA HITS"
+            local fp, sa = t.ru and "УД. СН" or "FP HITS", t.ru and "УД. ТЬМЫ" or "SA HITS"
             local function labels()
                 for _, tab in ipairs({"Combat", "General"}) do
                     assert(attrs["txt" .. tab .. "HitsFriendlyDesc.text"] == (shadow and sa or fp))
