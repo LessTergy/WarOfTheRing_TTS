@@ -382,6 +382,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elf Elite from Elven Reinforcements to Rivendell
         PositionUnit(
             {
+                Unit = "ElvesElite",
                 Name = "Elf Elite",
                 FromLocation = "Elven Reinforcements",
                 ToLocation = "Rivendell",
@@ -394,6 +395,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elf Elite from Reserves to Woodland Realm
         PositionUnit(
             {
+                Unit = "ElvesElite",
                 Name = "Elf Elite",
                 FromLocation = "Elven Reinforcements",
                 ToLocation = "Woodland Realm",
@@ -406,6 +408,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Rohan Elite from Reserves to Westemnet
         PositionUnit(
             {
+                Unit = "RohanElite",
                 Name = "Rohan Elite",
                 FromLocation = "Rohan Reinforcements",
                 ToLocation = "Westemnet",
@@ -418,6 +421,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Rohan Leader from Reserves to Wesemnet
         PositionUnit(
             {
+                Unit = "RohanLeader",
                 Name = "Rohan Leader",
                 FromLocation = "Rohan Reinforcements",
                 ToLocation = "Westemnet",
@@ -430,6 +434,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 4 Isengard Regulars from Reserves to Gap of Rohan
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "Isengard Reinforcements",
                 ToLocation = "Gap of Rohan",
@@ -441,6 +446,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "Isengard Reinforcements",
                 ToLocation = "Gap of Rohan",
@@ -452,6 +458,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "Isengard Reinforcements",
                 ToLocation = "Gap of Rohan",
@@ -463,6 +470,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "Isengard Reinforcements",
                 ToLocation = "Gap of Rohan",
@@ -475,6 +483,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Isengard Regular from North Dunland to Gap of Rohan
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "North Dunland",
                 ToLocation = "Gap of Rohan",
@@ -487,6 +496,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Isengard Regular from South Dunland to Gap of Rohan
         PositionUnit(
             {
+                Unit = "IsengardRegular",
                 Name = "Isengard Regular",
                 FromLocation = "South Dunland",
                 ToLocation = "Gap of Rohan",
@@ -499,6 +509,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 2 Sauron Regulars out of Nurn to Reserves
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Nurn",
                 ToLocation = "Sauron Reinforcements",
@@ -510,6 +521,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Nurn",
                 ToLocation = "Sauron Reinforcements",
@@ -534,6 +546,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Regular from Barad~Dur to Gorgoroth
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Barad~Dur",
                 ToLocation = "Gorgoroth",
@@ -546,6 +559,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Regular from Barad~Dur to North Ithilien
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Barad~Dur",
                 ToLocation = "North Ithilien",
@@ -558,6 +572,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 2 Sauron Regulars from Barad~Dur to Mount Gundabad
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Barad~Dur",
                 ToLocation = "Mount Gundabad",
@@ -569,6 +584,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Barad~Dur",
                 ToLocation = "Mount Gundabad",
@@ -581,6 +597,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Elite from Barad~Dur to Minas Morgul
         PositionUnit(
             {
+                Unit = "SauronElite",
                 Name = "Sauron Elite",
                 FromLocation = "Barad~Dur",
                 ToLocation = "Minas Morgul",
@@ -592,6 +609,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 4 Sauron Regular from Morannon to North Ithilien
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Morannon",
                 ToLocation = "North Ithilien",
@@ -603,6 +621,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Morannon",
                 ToLocation = "North Ithilien",
@@ -614,6 +633,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Morannon",
                 ToLocation = "North Ithilien",
@@ -625,6 +645,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "SauronRegular",
                 Name = "Sauron Regular",
                 FromLocation = "Morannon",
                 ToLocation = "North Ithilien",
@@ -637,6 +658,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Elite from Reserves to North Ithilian
         PositionUnit(
             {
+                Unit = "SauronElite",
                 Name = "Sauron Elite",
                 FromLocation = "Sauron Reinforcements",
                 ToLocation = "North Ithilien",
@@ -661,6 +683,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Elite from Reserves to Morannon
         PositionUnit(
             {
+                Unit = "SauronElite",
                 Name = "Sauron Elite",
                 FromLocation = "Sauron Reinforcements",
                 ToLocation = "Morannon",
@@ -673,6 +696,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Sauron Elite from Reserves to Moria
         PositionUnit(
             {
+                Unit = "SauronElite",
                 Name = "Sauron Elite",
                 FromLocation = "Sauron Reinforcements",
                 ToLocation = "Moria",
@@ -709,6 +733,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elite from South Rhun to Dagorlad
         PositionUnit(
             {
+                Unit = "HaradrimElite",
                 Name = "Southron/Easterling Elite",
                 FromLocation = "South Rhun",
                 ToLocation = "Dagorlad",
@@ -721,6 +746,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 3 Regulars from South Rhun to Dagorlad
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "South Rhun",
                 ToLocation = "Dagorlad",
@@ -732,6 +758,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "South Rhun",
                 ToLocation = "Dagorlad",
@@ -743,6 +770,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "South Rhun",
                 ToLocation = "Dagorlad",
@@ -755,6 +783,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 2 Regulars from Reserves to Dagorlad
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "Dagorlad",
@@ -766,6 +795,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "Dagorlad",
@@ -778,6 +808,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elite from Reserves to North Rhun
         PositionUnit(
             {
+                Unit = "HaradrimElite",
                 Name = "Southron/Easterling Elite",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "North Rhun",
@@ -790,6 +821,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 2 Regulars from Reserves to North Rhun
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "North Rhun",
@@ -801,6 +833,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "North Rhun",
@@ -813,6 +846,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elite from Far Harad to South Ithilien
         PositionUnit(
             {
+                Unit = "HaradrimElite",
                 Name = "Southron/Easterling Elite",
                 FromLocation = "Far Harad",
                 ToLocation = "South Ithilien",
@@ -825,6 +859,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 3 Regulars from Far Harad to South Ithilien
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Far Harad",
                 ToLocation = "South Ithilien",
@@ -836,6 +871,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Far Harad",
                 ToLocation = "South Ithilien",
@@ -847,6 +883,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Far Harad",
                 ToLocation = "South Ithilien",
@@ -859,6 +896,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elite from Near Harad to West Harondor
         PositionUnit(
             {
+                Unit = "HaradrimElite",
                 Name = "Southron/Easterling Elite",
                 FromLocation = "Near Harad",
                 ToLocation = "West Harondor",
@@ -871,6 +909,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 3 Regulars from Near Harad to West Harondor
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Near Harad",
                 ToLocation = "West Harondor",
@@ -882,6 +921,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Near Harad",
                 ToLocation = "West Harondor",
@@ -893,6 +933,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Near Harad",
                 ToLocation = "West Harondor",
@@ -905,6 +946,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 1 Elite from Reserves to Umbar. a7f52b {11.65, 1.00, -22.88}
         PositionUnit(
             {
+                Unit = "HaradrimElite",
                 Name = "Southron/Easterling Elite",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "Umbar",
@@ -917,6 +959,7 @@ function SetupBreakingOfTheFellowship(expansions)
         -- move 2 Regulars from Reserves to Umbar. 67a57b,9adaed {9.18, 0.99, -22.73},{10.18, 0.99, -22.73}
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "Umbar",
@@ -928,6 +971,7 @@ function SetupBreakingOfTheFellowship(expansions)
 
         PositionUnit(
             {
+                Unit = "HaradrimRegular",
                 Name = "Southron/Easterling Regular",
                 FromLocation = "Haradrim Reinforcements",
                 ToLocation = "Umbar",

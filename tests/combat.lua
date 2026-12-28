@@ -3,6 +3,57 @@ local isengard, southron, saruman = "3a354c", "1a4eba", "d2697c"
 local gondor, leader = "1bd323", "4c9061"
 
 return function(scenario, t)
+    scenario("Models: equal captions, distinct nations and Nazgul bases", function(game, save)
+        local panel = game.load(t.panelId)
+        local bag = game.load("0e5fd1")
+        local templates = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
+        local items = {}
+        for _, obj in ipairs(templates) do
+            table.insert(items, 1, {guid = obj.GUID, description = obj.Description, name = "same"})
+        end
+        function bag.getObjects() return items end
+        function bag.takeObject(params)
+            local obj = game.spawn(t.find(templates, params.guid))
+            obj.setName("same")
+            function obj.setLock() end
+            return obj
+        end
+        local get = panel.getVar("GetUnitFromComponentBag")
+        local elf = get(bag, {Unit = "ElvesRegular", Name = "same"}, "3D")
+        local dwarf = get(bag, {Unit = "DwarvesRegular", Name = "same"}, "3D")
+        assert(elf.getGUID() == "2d13d4" and dwarf.getGUID() == "1ea068")
+        assert(get(bag, {Unit = "Nazgul", Name = "same"}, "Marble").getGUID() == "891798")
+        assert(get(bag, {Unit = "Nazgul", Name = "same"}, "Square").getGUID() == "8ffd8c")
+        for _, obj in ipairs({elf, dwarf}) do obj.setGMNotes("Region:Rivendell;") end
+        assert(game.global.call("PositionUnit", {Unit = "ElvesRegular", Name = "same",
+            FromLocation = "Rivendell", ToLocation = "Elven Reinforcements", Position = {1, 2, 3}}))
+        assert(elf.getGMNotes() == "Region:Elven Reinforcements;" and not dwarf.position)
+        local prefs = game.load("c35be9")
+        local target = t.find(templates, "e4a44f")
+        items = {{guid = target.GUID, name = "same", description = target.Description}}
+        local function model(id, data)
+            local obj = game.spawn(setmetatable({GUID = id}, {__index = data}))
+            obj.type = "Figurine"
+            obj.setLock, obj.setLuaScript = function() end, function() end
+            return obj
+        end
+        function bag.takeObject()
+            local template = model(target.GUID, target)
+            function template.clone() return model("newElf", target) end
+            return template
+        end
+        function bag.putObject() end
+        for _, obj in ipairs({elf, dwarf}) do
+            obj.type = "Figurine"
+            function obj.getLuaScript() return "" end
+            function obj.destruct() game.objects[obj.getGUID()] = nil end
+        end
+        local thread = coroutine.create(prefs.getVar("ReplaceObjects"))
+        assert(coroutine.resume(thread, bag, {elf, dwarf}, {Patterns = {"Regular;"}, PositionOffset = 0}, "2D"))
+        while coroutine.status(thread) ~= "dead" do assert(coroutine.resume(thread)) end
+        assert(game.objects.newElf.getGMNotes() == "Region:Elven Reinforcements;")
+        assert(not game.objects[elf.getGUID()] and game.objects[dwarf.getGUID()])
+    end)
     local function army(game, save)
         local units = t.find(save.ObjectStates, "0e5fd1").ContainedObjects
         local selected = {}
@@ -35,8 +86,8 @@ return function(scenario, t)
         game.global.getVar("Player")[color].getSelectedObjects = function() return selected end
         game.global.call("countSelectedUnits", color)
         local report = table.concat(game.messages, "\n", start)
-        assert(report:find(("R/E/L: %d/%d/%d "):format(size - elites, elites, leadership), 1, true), report)
-        assert(report:find(("Strength: %d    Leadership: %d"):format(size, leadership), 1, true), report)
+        assert(report:find((t.ru and "Обычные / элитные / предводители — %d/%d/%d " or "R/E/L: %d/%d/%d "):format(size - elites, elites, leadership), 1, true), report)
+        assert(report:find((t.ru and "Сила — %d    Лидерство — %d" or "Strength: %d    Leadership: %d"):format(size, leadership), 1, true), report)
         assert(panel.getVar("CURRENT_PANEL") == "Combat")
         assert(panel.getVar("ROLL_COUNT") == math.min(size, 5))
         assert(panel.getVar("REROLL_COUNT") == math.min(leadership, 5))
@@ -57,7 +108,7 @@ return function(scenario, t)
         assert(sa.getVar("CURRENT_PANEL") == "")
         add(isengard)
         local report = count(game, selected, "Black", sa, 1, 1, 0)
-        assert(report:find("R/E/L: 1/0/0 ", 1, true))
+        assert(report:find(t.ru and "предводители — 1/0/0 " or "R/E/L: 1/0/0 ", 1, true))
         count(game, selected, "Blue", fp, 1, 0, 0)
     end)
 
@@ -103,7 +154,7 @@ return function(scenario, t)
                 local bonus = wizard and mode ~= "1v1"
                 local leadership = wizard and (bonus and 2 or 1) or 0
                 local report = count(game, selected, "Red", sa, 2, 2, leadership)
-                assert((report:find("Southron/Easterling", 1, true) ~= nil) == bonus)
+                assert((report:find(t.ru and "южане и истерлинги" or "Southron/Easterling", 1, true) ~= nil) == bonus)
                 count(game, selected, "Blue", fp, 1, 0, 1)
                 game.global.getTable("PLAYER_SETTINGS").Blue.target_friendly_units = false
                 count(game, selected, "Blue", sa, 2, 2, leadership)

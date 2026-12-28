@@ -42,7 +42,7 @@ export async function withLocalizedSource<T>(
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         await writeRoleIds(root, tree.objects);
         const localized = new Set<string>();
-        for (const group of ["events", "cards", "heroes", "huntObjects"]) {
+        for (const group of ["events", "cards", "heroes", "huntObjects", "units"]) {
             const paths = await localizeObjects(tree.objects, locales, group, language);
             paths.forEach(file => localized.add(file));
         }
@@ -83,7 +83,7 @@ export async function withLocalizedSource<T>(
             path.join(objects, "Ruler_Corruption_Board.3caf09.lua"),
             path.join(objects, "Hunt_Pool.002387.lua"),
             ...handScripts,
-        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt"]);
+        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt", "army"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {

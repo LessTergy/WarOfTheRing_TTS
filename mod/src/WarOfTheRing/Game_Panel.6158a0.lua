@@ -1,3 +1,4 @@
+require('!/UnitRole')
 require('!/ArmySpawnController')
 require('!/CharacterSpawnController')
 

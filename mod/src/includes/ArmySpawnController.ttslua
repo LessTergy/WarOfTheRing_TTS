@@ -1,5 +1,7 @@
+-- luacheck: read globals unitRole matchesModel
 -- Armies
 local ElvesRegularConfig = {
+    Unit = "ElvesRegular",
     Name = "Elf Regular",
     Patterns = {
         "Regular",
@@ -35,6 +37,7 @@ local ElvesRegularConfig = {
 }
 
 local ElvesEliteConfig = {
+    Unit = "ElvesElite",
     Name = "Elf Elite",
     Patterns = {
         "Elite",
@@ -95,6 +98,7 @@ local ElvesEliteConfig = {
 }
 
 local ElvesLeaderConfig = {
+    Unit = "ElvesLeader",
     Name = "Elf Leader",
     Patterns = {
         "Leader",
@@ -125,6 +129,7 @@ local ElvesLeaderConfig = {
 }
 
 local DwarvesRegularConfig = {
+    Unit = "DwarvesRegular",
     Name = "Dwarf Regular",
     Patterns = {
         "Regular",
@@ -160,6 +165,7 @@ local DwarvesRegularConfig = {
 }
 
 local DwarvesEliteConfig = {
+    Unit = "DwarvesElite",
     Name = "Dwarf Elite",
     Patterns = {
         "Elite",
@@ -195,6 +201,7 @@ local DwarvesEliteConfig = {
 }
 
 local DwarvesLeaderConfig = {
+    Unit = "DwarvesLeader",
     Name = "Dwarf Leader",
     Patterns = {
         "Leader",
@@ -225,6 +232,7 @@ local DwarvesLeaderConfig = {
 }
 
 local NorthRegularConfig = {
+    Unit = "NorthRegular",
     Name = "North Regular",
     Patterns = {
         "Regular",
@@ -285,6 +293,7 @@ local NorthRegularConfig = {
 }
 
 local NorthEliteConfig = {
+    Unit = "NorthElite",
     Name = "North Elite",
     Patterns = {
         "Elite",
@@ -320,6 +329,7 @@ local NorthEliteConfig = {
 }
 
 local NorthLeaderConfig = {
+    Unit = "NorthLeader",
     Name = "North Leader",
     Patterns = {
         "Leader",
@@ -350,6 +360,7 @@ local NorthLeaderConfig = {
 }
 
 local RohanRegularConfig = {
+    Unit = "RohanRegular",
     Name = "Rohan Regular",
     Patterns = {
         "Regular",
@@ -410,6 +421,7 @@ local RohanRegularConfig = {
 }
 
 local RohanEliteConfig = {
+    Unit = "RohanElite",
     Name = "Rohan Elite",
     Patterns = {
         "Elite",
@@ -445,6 +457,7 @@ local RohanEliteConfig = {
 }
 
 local RohanLeaderConfig = {
+    Unit = "RohanLeader",
     Name = "Rohan Leader",
     Patterns = {
         "Leader",
@@ -475,6 +488,7 @@ local RohanLeaderConfig = {
 }
 
 local GondorRegularConfig = {
+    Unit = "GondorRegular",
     Name = "Gondor Regular",
     Patterns = {
         "Regular",
@@ -560,6 +574,7 @@ local GondorRegularConfig = {
 }
 
 local GondorEliteConfig = {
+    Unit = "GondorElite",
     Name = "Gondor Elite",
     Patterns = {
         "Elite",
@@ -595,6 +610,7 @@ local GondorEliteConfig = {
 }
 
 local GondorLeaderConfig = {
+    Unit = "GondorLeader",
     Name = "Gondor Leader",
     Patterns = {
         "Leader",
@@ -625,6 +641,7 @@ local GondorLeaderConfig = {
 }
 
 local SauronRegularConfig = {
+    Unit = "SauronRegular",
     Name = "Sauron Regular",
     Patterns = {
         "Regular",
@@ -815,6 +832,7 @@ local SauronRegularConfig = {
 }
 
 local SauronEliteConfig = {
+    Unit = "SauronElite",
     Name = "Sauron Elite",
     Patterns = {
         "Elite",
@@ -855,6 +873,7 @@ local SauronEliteConfig = {
 }
 
 local IsengardRegularConfig = {
+    Unit = "IsengardRegular",
     Name = "Isengard Regular",
     Patterns = {
         "Regular",
@@ -925,6 +944,7 @@ local IsengardRegularConfig = {
 }
 
 local IsengardEliteConfig = {
+    Unit = "IsengardElite",
     Name = "Isengard Elite",
     Patterns = {
         "Elite",
@@ -965,6 +985,7 @@ local IsengardEliteConfig = {
 }
 
 local HaradrimRegularConfig = {
+    Unit = "HaradrimRegular",
     Name = "Southron/Easterling Regular",
     Patterns = {
         "Regular",
@@ -1095,6 +1116,7 @@ local HaradrimRegularConfig = {
 }
 
 local HaradrimEliteConfig = {
+    Unit = "HaradrimElite",
     Name = "Southron/Easterling Elite",
     Patterns = {
         "Elite",
@@ -1135,6 +1157,7 @@ local HaradrimEliteConfig = {
 }
 
 local NazgulConfig = {
+    Unit = "Nazgul",
     Name = "Nazgul",
     Patterns = {
         "Leader",
@@ -1186,6 +1209,7 @@ local NazgulConfig = {
 
 -- Factions
 local EaglesConfig = {
+    Unit = "Eagles",
     Name = "The Eagles of the Misty Mountains",
     Positions = {
         {
@@ -1232,6 +1256,7 @@ local EaglesConfig = {
 }
 
 local EntsConfig = {
+    Unit = "Ents",
     Name = "The Ents of Fangorn",
     Positions = {
         {
@@ -1278,6 +1303,7 @@ local EntsConfig = {
 }
 
 local DeadMenConfig = {
+    Unit = "DeadMen",
     Name = "The Dead Men of Dunharrow",
     Positions = {
         {
@@ -1324,6 +1350,7 @@ local DeadMenConfig = {
 }
 
 local ShelobConfig = {
+    Unit = "Spiders",
     Name = "The Broods of Shelob",
     Positions = {
         {
@@ -1370,6 +1397,7 @@ local ShelobConfig = {
 }
 
 local CorsairsConfig = {
+    Unit = "Corsairs",
     Name = "The Corsairs of Umbar",
     Positions = {
         {
@@ -1416,6 +1444,7 @@ local CorsairsConfig = {
 }
 
 local HillmenConfig = {
+    Unit = "Dunlendings",
     Name = "The Hillmen of Dunland",
     Positions = {
         {
@@ -1535,7 +1564,6 @@ function SpawnArmy(ArmyConfig, SettingType)
 end
 
 function GetUnitFromComponentBag(ComponentBag, SearchConfig, SettingType)
-    local settingPattern = SettingType .. ";"
     local result = nil
 
     for _, Item in pairs(ComponentBag.getObjects()) do
@@ -1544,12 +1572,12 @@ function GetUnitFromComponentBag(ComponentBag, SearchConfig, SettingType)
             break
         end
 
-        if (SearchConfig.Name ~= Item.name) then
+        if SearchConfig.Unit ~= unitRole(Item.description) then
             goto continue
         end
 
         -- same type as setting
-        if string.find(Item.description, settingPattern) == nil then
+        if not matchesModel(Item.description, SettingType) then
             goto continue
         end
 

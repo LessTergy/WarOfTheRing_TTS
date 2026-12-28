@@ -1,0 +1,16 @@
+-- Both Nazgul bases have a Marble tag. Square is a separate preference.
+-- luacheck: ignore 211/matchesModel
+local function matchesModel(description, setting)
+    if setting == "Marble" and description:find(";Square;", 1, true) then return false end
+    return description:find(";" .. setting .. ";", 1, true) ~= nil
+end
+
+-- The faction/nation and rank are stable across the available model variants.
+-- luacheck: ignore 211/unitRole
+local function unitRole(description)
+    if not description then return nil end
+    if description:find(";Nazgul;", 1, true) then return "Nazgul" end
+    local rank, nation = description:match("^(%w+);%w+;(%w+);")
+    if rank == "Faction" then return nation end
+    if rank == "Regular" or rank == "Elite" or rank == "Leader" then return nation .. rank end
+end

@@ -2,6 +2,19 @@ import fs from "fs-extra";
 import path from "path";
 
 const parameters = new Map([
+    ["side", "side"],
+    ["primary", "info.max_loc_name"],
+    ["secondary", "info.min_loc_name"],
+    ["regular", "info.regulars"],
+    ["elite", "info.elites"],
+    ["leaders", "info.leaders"],
+    ["total", "(info.regulars + info.elites)"],
+    ["strength", "(info.regulars + info.elites + info.bonus_strength)"],
+    ["bonus", "possible_bonus_strength"],
+    ["leadership", "info.leadership"],
+    ["characters", "info.characters"],
+    ["nazgul", "info.nazgul"],
+    ["armyPiece", "Params.ArmyObj.getName()"],
     ["quantity", "self.getQuantity()"],
     ["poolSize", "HuntPool.getQuantity()"],
     ["companion", "companionCaption"],

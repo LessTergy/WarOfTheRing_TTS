@@ -7,33 +7,30 @@ Settings = {
     SettlementsType = "3D",
     DiceType = "Original"
 }
-
+require('!/UnitRole')
+-- luacheck: read globals unitRole matchesModel
 local SettingsCache = {}
 
 local ArmiesSearchConfig = {
-    IncludingName = nil,
-    ExcludingName = "Nazgul",
+    ExcludingRole = "Nazgul",
     Patterns = { "Regular;", "Elite;", "Leader;" },
     PositionOffset = 0
 }
 
 local CharactersSearchConfig = {
-    IncludingName = nil,
-    ExcludingName = "Nazgul",
+    ExcludingRole = "Nazgul",
     Patterns = { "Character;", "Minion;" },
     PositionOffset = 1
 }
 
 local FactionsSearchConfig = {
-    IncludingName = nil,
-    ExcludingName = "Nazgul",
+    ExcludingRole = "Nazgul",
     Patterns = { "Faction;" },
     PositionOffset = 2
 }
 
 local NazgulSearchConfig = {
-    IncludingName = "Nazgul",
-    ExcludingName = nil,
+    IncludingRole = "Nazgul",
     Patterns = { "Leader;" },
     PositionOffset = 3
 }
@@ -468,6 +465,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
     for _, guid in pairs(TemplateGuidList) do
         local Template = getObjectFromGUID(guid)
         local role = roles[guid]
+        local unit = unitRole(Template.getDescription())
         printToAll(--[[text:preferences.updating]]"Updating " .. Template.getName()--[[/text]])
 
         -- go through all objects and look for those to replace
@@ -484,7 +482,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
             end
 
             local current = roles[Obj.getGUID()] or Obj.getDescription():match("Role:(%w+);")
-            if role ~= current or (not role and Template.getName() ~= Obj.getName()) then
+            if role ~= current or (not role and (not unit or unitRole(Obj.getDescription()) ~= unit)) then
                 goto continue
             end
 
@@ -495,6 +493,7 @@ function ReplaceObjects(ComponentBag, AllObjects, SearchConfig, SettingType)
 
             position = Obj.getPosition()
             NewObj = Template.clone({ position })
+            if unit then NewObj.setGMNotes(Obj.getGMNotes()) end
             if role then
                 local description = Obj.getDescription():gsub(";3D;", ";" .. SettingType .. ";")
                     :gsub(";2D;", ";" .. SettingType .. ";"):gsub(";Square;", ";" .. SettingType .. ";")
@@ -518,24 +517,23 @@ end
 
 function GetObjectFromComponentBag(ComponentBag, SearchConfig, SettingType)
     local SearchList = {}
-    local settingPattern = SettingType .. ";"
     local hasPatterns = false
 
     for _, Item in pairs(ComponentBag.getObjects()) do
-        if Item.name == nil or Item.description == nil then
+        if Item.description == nil then
             goto continue
         end
 
-        if SearchConfig.ExcludingName ~= nil and Item.name == SearchConfig.ExcludingName then
+        if SearchConfig.ExcludingRole ~= nil and unitRole(Item.description) == SearchConfig.ExcludingRole then
             goto continue
         end
 
-        if SearchConfig.IncludingName ~= nil and Item.name ~= SearchConfig.IncludingName then
+        if SearchConfig.IncludingRole ~= nil and unitRole(Item.description) ~= SearchConfig.IncludingRole then
             goto continue
         end
 
         -- should be same type as setting
-        if string.find(Item.description, settingPattern) == nil then
+        if not matchesModel(Item.description, SettingType) then
             goto continue
         end
 
@@ -544,7 +542,7 @@ function GetObjectFromComponentBag(ComponentBag, SearchConfig, SettingType)
             goto continue
         end
 
-        print("Found Object - " .. Item.name)
+        print("Found Object - " .. Item.guid)
         table.insert(SearchList, Item)
 
         ::continue::

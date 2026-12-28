@@ -91,6 +91,7 @@ function SetupTheFateOfErebor()
             -- move North Regular from Dale to Carrock
             PositionUnit(
                 {
+                    Unit = "NorthRegular",
                     Name = "North Regular",
                     FromLocation = "Dale",
                     ToLocation = "Carrock",
@@ -103,6 +104,7 @@ function SetupTheFateOfErebor()
             -- move North Leader from Dale to Carrock
             PositionUnit(
                 {
+                    Unit = "NorthLeader",
                     Name = "North Leader",
                     FromLocation = "Dale",
                     ToLocation = "Carrock",
@@ -115,6 +117,7 @@ function SetupTheFateOfErebor()
             -- move Dwarf Leader from Erebor to Iron Hills
             PositionUnit(
                 {
+                    Unit = "DwarvesLeader",
                     Name = "Dwarf Leader",
                     FromLocation = "Erebor",
                     ToLocation = "Iron Hills",
@@ -127,6 +130,7 @@ function SetupTheFateOfErebor()
             -- move Dwarf Elite from Erebor to Reserves
             PositionUnit(
                 {
+                    Unit = "DwarvesElite",
                     Name = "Dwarf Elite",
                     FromLocation = "Erebor",
                     ToLocation = "Dwarven Reinforcements",
@@ -139,6 +143,7 @@ function SetupTheFateOfErebor()
             -- move Dwarf Elite from Erebor to Reserves
             PositionUnit(
                 {
+                    Unit = "DwarvesElite",
                     Name = "Dwarf Elite",
                     FromLocation = "Erebor",
                     ToLocation = "Dwarven Reinforcements",
@@ -151,6 +156,7 @@ function SetupTheFateOfErebor()
             -- move Dwarf Regular from Erebor to Iron Hills
             PositionUnit(
                 {
+                    Unit = "DwarvesRegular",
                     Name = "Dwarf Regular",
                     FromLocation = "Erebor",
                     ToLocation = "Iron Hills",
@@ -163,6 +169,7 @@ function SetupTheFateOfErebor()
             -- move Dwarf Regular from Reserves to Ered Luin
             PositionUnit(
                 {
+                    Unit = "DwarvesRegular",
                     Name = "Dwarf Regular",
                     FromLocation = "Dwarven Reinforcements",
                     ToLocation = "Ered Luin",
@@ -175,6 +182,7 @@ function SetupTheFateOfErebor()
             -- move Sauron Regular from Reserves to Erebor
             PositionUnit(
                 {
+                    Unit = "SauronRegular",
                     Name = "Sauron Regular",
                     FromLocation = "Sauron Reinforcements",
                     ToLocation = "Erebor",
@@ -187,6 +195,7 @@ function SetupTheFateOfErebor()
             -- move Sauron Regular from Reserves to Erebor
             PositionUnit(
                 {
+                    Unit = "SauronRegular",
                     Name = "Sauron Regular",
                     FromLocation = "Sauron Reinforcements",
                     ToLocation = "Erebor",

@@ -12,14 +12,14 @@ const { test, mock } = require("node:test");
 // Keep current edition checks separate from the frozen P2L saves.
 const controls = {
     en: {
-        rest: "ca29e9b45ef17bcdbdb71ef3fc9e5c03a74678259c3b956a00c3e275c64441ad",
-        panel: "fb650bd2f83c611c6e95b967fd795713ab06836aef9465463e0b8919bbf70eb3",
-        preferences: "209a6cf23b2e562d0e5c5cbb542533591cc1cbe6a9f6003b049a213ea4527290"
+        rest: "ff73924221d1fe9364cdcf89518b9080514d3bae1df170d83402986e7a137fb6",
+        panel: "9ddc1791d08675e2493cb49346e0b9033293754e80bc6b6aa7171d6e9e87165e",
+        preferences: "917e8579ffdf861f322631e376ef6d1f7af8ae85f4b0dbf0f596bd44d566d7e9"
     },
     ru: {
-        rest: "716eac354464d992c5b65f871aabdc1283a459c25ab1c5854ed95d925302b2f0",
-        panel: "900461aa99e2ed44a13579e338e953fd36dd452bd9dac45493d3862806b97493",
-        preferences: "693ab92cba514d1521a234f3196728b5dfc5fc321d3c89b953bba8bd4cb7f9be"
+        rest: "5044de62a2a50c8f86801bd84c4acae9355757d399f2943b45c6fbe0f9c6fca9",
+        panel: "e717260600654a898c1f86c7f03f2a0e76709291e1c37b322c626835311a29f6",
+        preferences: "856e955d237c6cfb336dc2bbab782a6b4cda7ec8044bf148f929e01a1f86a13b"
     }
 };
 

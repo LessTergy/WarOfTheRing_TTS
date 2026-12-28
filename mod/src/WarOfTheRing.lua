@@ -4,7 +4,8 @@ require('!/IdController')
 require('!/BreakingOfTheFellowshipController')
 require('!/FateOfEreborExpansionController')
 require('!/KingsExpansionController')
-
+require('!/UnitRole')
+-- luacheck: read globals unitRole
 HuntBoxZoneID = "b06145"
 
 GamePanelID = "6158a0"
@@ -629,7 +630,8 @@ function PositionUnit(Params)
     for O, Obj in pairs(getAllObjects()) do
         if (Params.RingBearers and isRingFigure(Obj)) or
             (Params.Role and figureRole(Obj) == Params.Role) or
-            (not Params.Role and not Params.RingBearers and Obj.getName() == Params.Name) then
+            (Params.Unit and unitRole(Obj.getDescription()) == Params.Unit) or
+            (not Params.Unit and not Params.Role and not Params.RingBearers and Obj.getName() == Params.Name) then
             -- print("Found:",Obj.getName(),";'",Obj.getGMNotes(),"'")
             if Obj.getGMNotes() == "Region:" .. Params.FromLocation .. ";" then
                 printToAll(
@@ -815,7 +817,7 @@ function UnitEvent(Params)
                         Params.UnitObj.getPosition().z > -BoardZ
                     then
                         -- sound effect?
-                        if Params.UnitObj.getName() == "Nazgul" then
+                        if unitRole(Params.UnitObj.getDescription()) == "Nazgul" then
                             local Scream = getObjectFromGUID("c35be9").getVar("Scream")
                             if Scream == "Never" then
                                 -- do not scream please.
@@ -937,7 +939,7 @@ function UnitEvent(Params)
                                         broadcastToAll("Warning: Saruman can never leave Orthanc.", { 1, 1, 0 })
                                     end
                                 elseif
-                                    Params.UnitObj.getName() == "Nazgul" or
+                                    unitRole(Params.UnitObj.getDescription()) == "Nazgul" or
                                     (role == "TheWitchKing" or role == "TheWitchKingCotR")
                                 then
                                     -- Nazgul cannot enter region with a stronghold controlled by FP unless it is besieged
@@ -1094,15 +1096,15 @@ function ArmyEvent(Params)
                 Params.ArmyObj.setGMNotes("Region:" .. Region .. ";")
                 if Params.Color ~= nil then
                     printToAll(
-                        "\n" ..
+                        --[[text:army.playerMove]]"\n" ..
                         Params.Color ..
                         " Player moved " ..
-                        Params.ArmyObj.getName() .. " from " .. LastRegion .. " to " .. Region .. ".",
+                        Params.ArmyObj.getName() .. " from " .. LastRegion .. " to " .. Region .. "."--[[/text]],
                         movementTextColor(Params.Color)
                     )
                 else
                     printToAll(
-                        "\n" .. Params.ArmyObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."
+                        --[[text:army.move]]"\n" .. Params.ArmyObj.getName() .. " moved from " .. LastRegion .. " to " .. Region .. "."--[[/text]]
                     )
                 end
             end
@@ -3128,12 +3130,12 @@ local function arrangeHeldUnits(np_key, player_color, holding)
     if (unit_count == 0) then
         if (sorting_friendly) then
             Player[player_color].broadcast(
-                "Not holding any friendly units. Press numpad 0 to toggle to enemies",
+                --[[ui:army.noFriendly]]"Not holding any friendly units. Press numpad 0 to toggle to enemies",
                 MESSAGE_COLOUR
             )
         else
             Player[player_color].broadcast(
-                "Not holding any enemy units. Press numpad 0 to toggle to friendlies",
+                --[[ui:army.noEnemy]]"Not holding any enemy units. Press numpad 0 to toggle to friendlies",
                 MESSAGE_COLOUR
             )
         end
@@ -3298,16 +3300,16 @@ function onScriptingButtonDown(index, player_color)
     local holding = Player[player_color].getHoldingObjects()
     if (index == 5) then
         if (#holding ~= 0) then
-            Player[player_color].broadcast("Returning all units to the board", MESSAGE_COLOUR)
+            Player[player_color].broadcast(--[[ui:army.return]]"Returning all units to the board", MESSAGE_COLOUR)
             returnAllToBoard(player_color)
         end
     elseif (index == 10) then
         local enabled = not PLAYER_SETTINGS[player_color]["target_friendly_units"]
         PLAYER_SETTINGS[player_color]["target_friendly_units"] = enabled
         if (enabled) then
-            Player[player_color].broadcast("Targeting friendly units", MESSAGE_COLOUR)
+            Player[player_color].broadcast(--[[ui:army.friendly]]"Targeting friendly units", MESSAGE_COLOUR)
         else
-            Player[player_color].broadcast("Targeting enemy units", MESSAGE_COLOUR)
+            Player[player_color].broadcast(--[[ui:army.enemy]]"Targeting enemy units", MESSAGE_COLOUR)
         end
     else
         if (#holding ~= 0) then
@@ -3327,7 +3329,7 @@ local WARNING_COLOUR = { 0.9, 0.9, 0.1 }
 local USE_SHORT_NOTES = true
 
 addHotkey(
-    "Count Selected Units",
+    --[[ui:army.count]]"Count Selected Units",
     function (player_color, hovered_object, pointer_position, is_key_up)
         countSelectedUnits(player_color)
     end
@@ -3337,146 +3339,146 @@ local CHARACTER_DB = {
     ["Aragorn"] = {
         leadership = 2,
         bonus_strength = 1,
-        note = "Aragorn: Heir to Isildur - +1 Combat Strength",
-        short_note = "Aragorn - +1 Strength"
+        note = --[[ui:army.aragorn]]"Aragorn: Heir to Isildur - +1 Combat Strength",
+        short_note = --[[ui:army.aragornShort]]"Aragorn - +1 Strength"
     },
     ["Boromir: Son of Denethor"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Boromir: Son of Denethor - +1 Combat Strength",
-        short_note = "Boromir - +1 Strength"
+        note = --[[ui:army.boromir]]"Boromir: Son of Denethor - +1 Combat Strength",
+        short_note = --[[ui:army.boromirShort]]"Boromir - +1 Strength"
     },
     ["Boromir: Captain General of Gondor"] = {
         leadership = 1,
         possible_bonus_strength = 1,
-        note = "Boromir: Captain General of Gondor - +1? Combat Strength",
-        short_note = "Boromir - +1? Strength"
+        note = --[[ui:army.captain]]"Boromir: Captain General of Gondor - +1? Combat Strength",
+        short_note = --[[ui:army.captainShort]]"Boromir - +1? Strength"
     },
     ["LordElrond"] = {
         leadership = 2,
-        note = "Lord Elrond: Keeper of Vilya - Elven Elites are Leaders",
-        short_note = "Lord Elrond - Elven Elites are Leaders"
+        note = --[[ui:army.elrond]]"Lord Elrond: Keeper of Vilya - Elven Elites are Leaders",
+        short_note = --[[ui:army.elrondShort]]"Lord Elrond - Elven Elites are Leaders"
     },
     ["GandalfTheWhite"] = {
         leadership = 1,
-        note = "Gandalf the White: Emissary from the West -  May forfeit 1 Leadership to cancel Nazgul Leadership",
-        short_note = "Gandalf the White -  Forfeit 1 Leadership to cancel Nazgul Leadership"
+        note = --[[ui:army.white]]"Gandalf the White: Emissary from the West -  May forfeit 1 Leadership to cancel Nazgul Leadership",
+        short_note = --[[ui:army.whiteShort]]"Gandalf the White -  Forfeit 1 Leadership to cancel Nazgul Leadership"
     },
     ["Gandalf the Grey: The Grey Wanderer"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Gandalf the Grey: The Grey Wanderer - +1 Combat Strength",
-        short_note = "Gandalf the Grey - +1 Strength"
+        note = --[[ui:army.grey]]"Gandalf the Grey: The Grey Wanderer - +1 Combat Strength",
+        short_note = --[[ui:army.greyShort]]"Gandalf the Grey - +1 Strength"
     },
     ["Gandalf the Grey: Keeper of Narya"] = {
         leadership = 1,
-        note = "Gandalf the Grey: Keeper of Narya",
-        short_note = "Gandalf the Grey"
+        note = --[[ui:army.narya]]"Gandalf the Grey: Keeper of Narya",
+        short_note = --[[ui:army.naryaShort]]"Gandalf the Grey"
     },
     ["Gimli: Son of Gloin"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Gimli: Son of Gloin - +1 Combat Strength",
-        short_note = "Gimli - +1 Strength"
+        note = --[[ui:army.gimli]]"Gimli: Son of Gloin - +1 Combat Strength",
+        short_note = --[[ui:army.gimliShort]]"Gimli - +1 Strength"
     },
     ["Gimli: Dwarven Lord"] = {
         leadership = 1,
         possible_bonus_strength = 1,
-        note = "Gimli: Dwarven Lord - +1? Combat Strength",
-        short_note = "Gimli - +1? Strength"
+        note = --[[ui:army.lord]]"Gimli: Dwarven Lord - +1? Combat Strength",
+        short_note = --[[ui:army.lordShort]]"Gimli - +1? Strength"
     },
     ["Gothmog"] = {
         leadership = 1,
-        note = "Gothmog: Lieutenant of Morgul",
-        short_note = "Gothmog"
+        note = --[[ui:army.gothmog]]"Gothmog: Lieutenant of Morgul",
+        short_note = --[[ui:army.gothmogShort]]"Gothmog"
     },
     ["LadyGaladriel"] = {
         leadership = 2,
-        note = "Lady Galadriel: Keeper of Nenya",
-        short_note = "Lady Galadriel"
+        note = --[[ui:army.galadriel]]"Lady Galadriel: Keeper of Nenya",
+        short_note = --[[ui:army.galadrielShort]]"Lady Galadriel"
     },
     ["Legolas: Son of Thranduil"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Legolas: Son of Thranduil - +1 Combat Strength",
-        short_note = "Legolas - +1 Strength"
+        note = --[[ui:army.legolas]]"Legolas: Son of Thranduil - +1 Combat Strength",
+        short_note = --[[ui:army.legolasShort]]"Legolas - +1 Strength"
     },
     ["Legolas: Elven Prince"] = {
         leadership = 1,
         possible_bonus_strength = 1,
-        note = "Legolas: Elven Prince - +1? Combat Strength",
-        short_note = "Legolas - +1? Strength"
+        note = --[[ui:army.prince]]"Legolas: Elven Prince - +1? Combat Strength",
+        short_note = --[[ui:army.princeShort]]"Legolas - +1? Strength"
     },
     ["TheMouthOfSauronBN"] = {
         leadership = 2,
-        note = "The Mouth of Sauron: Black Numenorean - Extend siege by one turn without reducing an Elite",
-        short_note = "The Mouth of Sauron - Extend siege by one turn without reducing an Elite"
+        note = --[[ui:army.voiceBN]]"The Mouth of Sauron: Black Numenorean - Extend siege by one turn without reducing an Elite",
+        short_note = --[[ui:army.voiceBNShort]]"The Mouth of Sauron - Extend siege by one turn without reducing an Elite"
     },
     ["Meriadoc Brandybuck: Hobbit Companion"] = {
         leadership = 1,
-        note = "Meriadoc Brandybuck: Hobbit Companion",
-        short_note = "Meriadoc"
+        note = --[[ui:army.meriadoc]]"Meriadoc Brandybuck: Hobbit Companion",
+        short_note = --[[ui:army.meriadocShort]]"Meriadoc"
     },
     ["Meriadoc: Hobbit of the Shire"] = {
         leadership = 1,
         possible_bonus_strength = 1,
-        note = "Meriadoc: Hobbit of the Shire - +1? Combat Strength",
-        short_note = "Meriadoc - +1? Strength"
+        note = --[[ui:army.merry]]"Meriadoc: Hobbit of the Shire - +1? Combat Strength",
+        short_note = --[[ui:army.merryShort]]"Meriadoc - +1? Strength"
     },
     ["TheMouthOfSauron"] = {
         leadership = 2,
-        note = "The Mouth of Sauron: Lieutenant of Barad-Dur",
-        short_note = "The Mouth of Sauron"
+        note = --[[ui:army.voice]]"The Mouth of Sauron: Lieutenant of Barad-Dur",
+        short_note = --[[ui:army.voiceShort]]"The Mouth of Sauron"
     },
     ["Peregrin Took: Hobbit Companion"] = {
         leadership = 1,
-        note = "Peregrin Took: Hobbit Companion",
-        short_note = "Peregrin"
+        note = --[[ui:army.peregrin]]"Peregrin Took: Hobbit Companion",
+        short_note = --[[ui:army.peregrinShort]]"Peregrin"
     },
     ["Peregrin: Hobbit of the Shire"] = {
         leadership = 1,
         possible_bonus_strength = 1,
-        note = "Peregrin: Hobbit of the Shire - +1? Combat Strength",
-        short_note = "Peregrin - +1? Strength"
+        note = --[[ui:army.pippin]]"Peregrin: Hobbit of the Shire - +1? Combat Strength",
+        short_note = --[[ui:army.pippinShort]]"Peregrin - +1? Strength"
     },
     ["Saruman"] = {
         leadership = 1,
-        note = "Saruman: Corrupted Wizard",
-        short_note = "Saruman"
+        note = --[[ui:army.saruman]]"Saruman: Corrupted Wizard",
+        short_note = --[[ui:army.sarumanShort]]"Saruman"
     },
     ["Strider: Ranger of the North"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Strider: Ranger of the North - +1 Combat Strength",
-        short_note = "Strider - +1 Strength"
+        note = --[[ui:army.strider]]"Strider: Ranger of the North - +1 Combat Strength",
+        short_note = --[[ui:army.striderShort]]"Strider - +1 Strength"
     },
     ["Strider: Dunadan"] = {
         leadership = 1,
         bonus_strength = 1,
-        note = "Strider: Dúnadan - +1 Combat Strength",
-        short_note = "Strider - +1 Strength"
+        note = --[[ui:army.dunadan]]"Strider: Dúnadan - +1 Combat Strength",
+        short_note = --[[ui:army.striderShort]]"Strider - +1 Strength"
     },
     ["TheBalrog"] = {
         leadership = 3,
         bonus_strength = 2,
-        note = "Balrog: Evil of the Ancient World - +2 Combat Strength",
-        short_note = "Balrog - +2 Strength"
+        note = --[[ui:army.balrog]]"Balrog: Evil of the Ancient World - +2 Combat Strength",
+        short_note = --[[ui:army.balrogShort]]"Balrog - +2 Strength"
     },
     ["TreeBeard"] = {
         leadership = 0,
         possible_bonus_strength = 1,
-        note = "Treebeard: Tree-herd - +1? Combat Strength",
-        short_note = "Treebeard - +1? Strength"
+        note = --[[ui:army.treebeard]]"Treebeard: Tree-herd - +1? Combat Strength",
+        short_note = --[[ui:army.treebeardShort]]"Treebeard - +1? Strength"
     },
     ["TheWitchKing"] = {
         leadership = 2,
-        note = "The Witch-King: The Black Captain - If playing first round Combat Card draw a matching card",
-        short_note = "The Witch-King: First round Combat Card draws a matching card"
+        note = --[[ui:army.witchKing]]"The Witch-King: The Black Captain - If playing first round Combat Card draw a matching card",
+        short_note = --[[ui:army.witchKingShort]]"The Witch-King: First round Combat Card draws a matching card"
     },
     ["TheWitchKingCotR"] = {
         leadership = 1,
-        note = "The Witch-King: Chief of the Ring Wraiths",
-        short_note = "The Witch-King"
+        note = --[[ui:army.chief]]"The Witch-King: Chief of the Ring Wraiths",
+        short_note = --[[ui:army.chiefShort]]"The Witch-King"
     }
 }
 
@@ -3492,12 +3494,12 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
         bonus_strength = 0,
         possible_bonus_strength = 0,
         faction = {
-            dead_men = { qty = 0, note = "Dead Men" },
-            ents = { qty = 0, note = "Ents" },
-            eagles = { qty = 0, note = "Eagles" },
-            spiders = { qty = 0, note = "Spiders" },
-            corsairs = { qty = 0, note = "Corsairs" },
-            dunlendings = { qty = 0, note = "Dunlendings" }
+            dead_men = { qty = 0, note = --[[ui:army.deadMen]]"Dead Men" },
+            ents = { qty = 0, note = --[[ui:army.ents]]"Ents" },
+            eagles = { qty = 0, note = --[[ui:army.eagles]]"Eagles" },
+            spiders = { qty = 0, note = --[[ui:army.spiders]]"Spiders" },
+            corsairs = { qty = 0, note = --[[ui:army.corsairs]]"Corsairs" },
+            dunlendings = { qty = 0, note = --[[ui:army.dunlendings]]"Dunlendings" }
         },
         has_faction_units = false,
         dead_men = 0,
@@ -3527,8 +3529,8 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
     local locations = {}
 
     for _, obj in pairs(selected) do
-        local name = obj.getName()
         local desc = obj.getDescription()
+        local name = unitRole(desc)
         if (getSide(desc) == side_to_count and string.find(desc, "Card;") == nil) then
             local location = GetGridRegion({ Position = obj.getPosition() })
             if (string.find(desc, "Regular;") ~= nil) then
@@ -3539,7 +3541,7 @@ local function countUnitsForSide(selected, side_to_count, skip_empty)
                 table.insert(locations, location)
                 info.elites = info.elites + 1
                 info.total_hp = info.total_hp + 2
-                if name == "Isengard Elite" or (teamShadow and name == "Southron/Easterling Elite") then
+                if name == "IsengardElite" or (teamShadow and name == "HaradrimElite") then
                     if sarumanInPlay == nil then
                         sarumanInPlay = panel.call("InPlay", { Role = "Saruman", Description = "Minion;" })
                     end
@@ -3652,13 +3654,14 @@ function countSelectedUnits(player_color)
 end
 
 function printArmyInfo(side_to_count, info)
+    local side = side_to_count == "sa" and --[[ui:army.shadow]]"SA" or --[[ui:army.free]]"FP"
     local colour = FP_COLOUR
     if (side_to_count == "sa") then
         colour = SA_COLOUR
     end
 
     if (info.total_hp == 0 and #info.character_notes == 0 and info.leadership == 0 and not info.has_faction_units) then
-        printToAll("No " .. string.upper(side_to_count) .. " Army Found", colour)
+        printToAll(--[[text:army.noArmy]]"No " .. side .. " Army Found"--[[/text]], colour)
         return
     end
 
@@ -3667,29 +3670,25 @@ function printArmyInfo(side_to_count, info)
         possible_bonus_strength = "+"
     end
 
-    printToAll("━━━━  " .. string.upper(side_to_count) .. " ARMY INFO  ━━━━", colour)
-    printToAll("Location: " .. info.max_loc_name, colour)
+    printToAll(--[[text:army.header]]"━━━━  " .. side .. " ARMY INFO  ━━━━"--[[/text]], colour)
+    printToAll(--[[text:army.location]]"Location: " .. info.max_loc_name--[[/text]], colour)
     printToAll(
-        "R/E/L: " ..
-        info.regulars ..
-        "/" .. info.elites .. "/" .. info.leaders .. "      Size: " .. (info.regulars + info.elites) .. "/10",
+        --[[text:army.composition]]"R/E/L: " .. info.regulars .. "/" .. info.elites .. "/" .. info.leaders .. "      Size: " .. (info.regulars + info.elites) .. "/10"--[[/text]],
         colour
     )
     printToAll(
-        "Strength: " ..
-        (info.regulars + info.elites + info.bonus_strength) ..
-        possible_bonus_strength .. "    Leadership: " .. info.leadership,
+        --[[text:army.stats]]"Strength: " .. (info.regulars + info.elites + info.bonus_strength) .. possible_bonus_strength .. "    Leadership: " .. info.leadership--[[/text]],
         colour
     )
     if (side_to_count == "sa") then
-        printToAll("Minions: " .. info.characters .. "        Nazgul: " .. info.nazgul, colour)
+        printToAll(--[[text:army.commanders]]"Minions: " .. info.characters .. "        Nazgul: " .. info.nazgul--[[/text]], colour)
     else
-        printToAll("Companions: " .. info.characters, colour)
+        printToAll(--[[text:army.companions]]"Companions: " .. info.characters--[[/text]], colour)
     end
     if (info.number_of_locs >= 3) then
-        printToAll("Warning: Selection contains units in multiple locations", WARNING_COLOUR)
+        printToAll(--[[ui:army.several]]"Warning: Selection contains units in multiple locations", WARNING_COLOUR)
     elseif (info.max_loc_name ~= info.min_loc_name) then
-        printToAll("Warning: Selection also contains units in " .. info.min_loc_name, WARNING_COLOUR)
+        printToAll(--[[text:army.second]]"Warning: Selection also contains units in " .. info.min_loc_name--[[/text]], WARNING_COLOUR)
     end
 
     -- Fill out notes section
@@ -3705,10 +3704,11 @@ function printArmyInfo(side_to_count, info)
         end
     end
 
-    for _, name in ipairs({ "Isengard Elite", "Southron/Easterling Elite" }) do
-        if info.saruman_leaders[name] then
-            table.insert(info.character_notes, "Saruman is in play - " .. name .. "s are Leaders")
-        end
+    if info.saruman_leaders.IsengardElite then
+        table.insert(info.character_notes, --[[ui:army.isengard]]"Saruman is in play - Isengard Elites are Leaders")
+    end
+    if info.saruman_leaders.HaradrimElite then
+        table.insert(info.character_notes, --[[ui:army.haradrim]]"Saruman is in play - Southron/Easterling Elites are Leaders")
     end
     for _, note in pairs(info.character_notes) do
         if (notes == "") then
@@ -3721,7 +3721,7 @@ function printArmyInfo(side_to_count, info)
         printToAll(notes, NOTES_COLOUR)
     end
     -- Small lie below, but it will be!
-    printToAll(string.upper(side_to_count) .. " dice roller has been set", colour)
+    printToAll(--[[text:army.configured]]side .. " dice roller has been set"--[[/text]], colour)
     printToAll("━━━━━━━━━━━━━━━━━━━━\r\n", colour)
 end
 
