@@ -1,0 +1,68 @@
+"""Run with the same Python environment as tool/python/build_atlases.py."""
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
+import build_atlases as atlas
+from PIL import Image
+
+
+class AtlasTests(unittest.TestCase):
+    def setUp(self):
+        self.profile = [["atlas.sample", "template"]]
+        self.pages = {"sample.ai": [701, 700]}
+        self.save = {
+            "CustomDeck": {"7": {"FaceURL": "template", "NumWidth": 2, "NumHeight": 2}},
+            "ContainedObjects": [
+                {"CardID": 700, "Nickname": "Second"},
+                {"CardID": 701, "Nickname": "First"},
+            ],
+        }
+
+    def catalog(self):
+        return atlas.catalog(self.save, self.profile, self.pages)["sample"]
+
+    def test_bad_slots(self):
+        for invalid in [700, 703, 704]:
+            with self.subTest(card_id=invalid), self.assertRaises(ValueError):
+                self.save["ContainedObjects"][1]["CardID"] = invalid
+                self.pages["sample.ai"][0] = invalid
+                self.catalog()
+
+    def test_wrong_edition(self):
+        self.profile[0][1] = "different"
+        with self.assertRaisesRegex(ValueError, "unknown atlas"):
+            self.catalog()
+
+    def test_layout_and_hidden_face(self):
+        def tile(doc, card, size):
+            return Image.new("RGB", size, "red" if card["page"] == 1 else "green")
+
+        with TemporaryDirectory() as tmp, patch.object(atlas, "render", tile):
+            folder = Path(tmp)
+            out = folder / "output"
+            out.mkdir()
+            Image.new("RGB", (112, 200), "blue").save(folder / "sample.jpg")
+            atlas.build("sample", self.catalog(), {"sample.ai": None}, folder, out, False)
+            with Image.open(out / "sample.jpg") as image:
+                self.assertGreater(image.getpixel((28, 50))[1], 120)
+                self.assertGreater(image.getpixel((84, 50))[0], 240)
+                self.assertGreater(image.getpixel((84, 150))[2], 240)
+
+    def test_current_ru_manifest(self):
+        pages = atlas.read(Path(atlas.__file__).with_name("atlas_pages.json"))
+        cards = atlas.catalog(atlas.read(atlas.ROOT / "dist/ru/WarOfTheRing.json"),
+                              atlas.read(atlas.ROOT / "mod/locales/ru.json"), pages)
+        self.assertEqual(len(cards), 8)
+        self.assertEqual(sum(len(a["cards"]) for a in cards.values()), 243)
+        self.assertEqual(cards["companions"]["cards"][14]["page"], 34)
+        self.assertEqual(cards["companions"]["cards"][30]["page"], 33)
+        for key in atlas.PROMOS:
+            self.assertEqual(set(cards[key]["cards"]), set(range(20)))
+
+
+if __name__ == "__main__":
+    unittest.main()

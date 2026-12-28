@@ -7,6 +7,7 @@
         "test:localization": "ts-node tests/localization.test.ts",
         "test:localized-build": "ts-node tests/localizedBuild.test.ts",
         "analyze": "ts-node ./tool/analyze.ts",
+        "atlases": "uv run --script tool/python/build_atlases.py",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
         "extract": "ts-node tool/main.ts extract",
         "lint": "eslint src tool --ext .ts",
