@@ -1,4 +1,5 @@
 """Run with the same Python environment as tool/python/build_atlases.py."""
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -8,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import build_atlases as atlas
 import card_png
+import illustrator_export
 from PIL import Image
 
 
@@ -39,16 +41,17 @@ class AtlasTests(unittest.TestCase):
             self.catalog()
 
     def test_layout_and_hidden_face(self):
-        def tile(doc, card, size, name):
-            return Image.new("RGB", size, "red" if card["page"] == 1 else "green"), Path(
-                "cards", "Base", f"{card['page']}.png")
-
-        with TemporaryDirectory() as tmp, patch.object(atlas, "render", tile):
+        with TemporaryDirectory() as tmp:
             folder = Path(tmp)
             out = folder / "output"
             out.mkdir()
             Image.new("RGB", (112, 200), "blue").save(folder / "sample.jpg")
-            atlas.build("sample", self.catalog(), {"sample.ai": None}, folder, out, False)
+            entry = self.catalog()
+            for card in entry["cards"].values():
+                card["png"] = f"{card['page']}.png"
+                color = "red" if card["page"] == 1 else "green"
+                Image.new("RGB", (56, 100), color).save(out / card["png"])
+            atlas.build("sample", entry, folder, out)
             self.assertEqual(len(list(out.rglob("*.png"))), 2)
             card = atlas.read(out / "sample.json")["slots"]["1"]
             with Image.open(out / card["png"]) as png:
@@ -59,6 +62,40 @@ class AtlasTests(unittest.TestCase):
                 self.assertGreater(image.getpixel((28, 50))[1], 120)
                 self.assertGreater(image.getpixel((84, 50))[0], 240)
                 self.assertGreater(image.getpixel((84, 150))[2], 240)
+
+    def test_native_png_collection(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "22" / "300ppi"
+            folder.mkdir(parents=True)
+            target = root / "cards" / "example.png"
+            source = folder / "card-22.png"
+            with self.assertRaisesRegex(ValueError, "Expected one PNG"):
+                illustrator_export.collect_png(folder.parent, target, (189.921, 340.157))
+            im = Image.new("RGB", (792, 1419), "white")
+            im.save(source, dpi=(72, 72))
+            with self.assertRaisesRegex(ValueError, "Unexpected Illustrator"):
+                illustrator_export.collect_png(folder.parent, target, (189.921, 340.157))
+            im.save(source, dpi=(300, 300))
+            expected = source.read_bytes()
+            illustrator_export.collect_png(folder.parent, target, (189.921, 340.157))
+            self.assertEqual(target.read_bytes(), expected)
+
+    def test_atlas_tile_preserves_pixels_at_one_pixel_difference(self):
+        image = Image.new("RGB", (792, 1419), "white")
+        image.putpixel((400, 900), (0, 0, 0))
+        with atlas.atlas_tile(image, (792, 1418)) as tile:
+            self.assertEqual(tile.tobytes(), image.crop((0, 0, 792, 1418)).tobytes())
+        with atlas.atlas_tile(image, (906, 1638)) as tile:
+            self.assertEqual(tile.size, (906, 1638))
+        self.assertEqual(image.size, (792, 1419))
+
+    def test_missing_fonts_stop_before_illustrator_export(self):
+        with patch.object(illustrator_export, "check_fonts", return_value=False), \
+                patch.object(illustrator_export, "run_export") as run:
+            with self.assertRaisesRegex(RuntimeError, "Missing Illustrator fonts"):
+                illustrator_export.export_pngs(Path("."), {}, {"sample.ai": {}}, Path("."))
+            run.assert_not_called()
 
     def test_community_export(self):
         with TemporaryDirectory() as tmp:
@@ -106,7 +143,8 @@ class AtlasTests(unittest.TestCase):
                 self.assertEqual(len({f.stem.rsplit("_", 1)[0] for f in files}), 1)
                 for file in files:
                     with Image.open(file) as png:
-                        self.assertEqual(png.size, (1583, 1418))
+                        self.assertIn(png.width, (1583, 1584))
+                        self.assertIn(png.height, (1418, 1419))
                         png.verify()
 
     def test_card_paths(self):
@@ -129,6 +167,31 @@ class AtlasTests(unittest.TestCase):
         for number in atlas.card_corrections.CHECKS:
             with self.assertRaisesRegex(ValueError, "Artboard .* changed"):
                 atlas.card_corrections.patch_stream(number, b"new layout")
+
+    @unittest.skipUnless(os.getenv("WOTR_CHECK_FULL_EXPORT") == "1", "Requires both full atlas builds")
+    def test_full_native_export(self):
+        for edition, count in [("standard", 255), ("with-promos", 257)]:
+            folder = atlas.OUTPUT / edition
+            reports = list(folder.glob("*.json"))
+            self.assertEqual(len(reports), 8, edition)
+            with self.subTest(edition=edition):
+                paths = set()
+                for report in reports:
+                    data = atlas.read(report)
+                    cols, rows = data["grid"]
+                    width, height = data["tile"]
+                    with Image.open(report.with_suffix(".jpg")) as image:
+                        self.assertEqual(image.size, (cols * width, rows * height))
+                    for slot, card in data["slots"].items():
+                        self.assertEqual(int(slot), 20 if card["id"] is None else card["id"] % 100)
+                        paths.add(folder / card["png"])
+                paths.update((folder / "cards" / card_png.FACTION_DIR).glob("*.png"))
+                self.assertEqual(len(paths), count)
+                for path in paths:
+                    with Image.open(path) as image:
+                        self.assertEqual(image.format, "PNG")
+                        self.assertEqual(tuple(round(n) for n in image.info.get("dpi", ())), (300, 300), path)
+                        image.verify()
 
     def test_base_card_proofs(self):
         folder = atlas.OUTPUT / "standard"

@@ -110,17 +110,6 @@ def faction_sides(doc):
             yield index, f"{code}_{number:02d}_{title.replace(' ', '_')}_{side}.png"
 
 
-def render_factions(source, cards):
-    folder = cards / FACTION_DIR
-    folder.mkdir(parents=True)
-    with closing(pdf.PdfDocument(source / FACTION_SOURCE)) as doc:
-        for index, name in faction_sides(doc):
-            with closing(doc[index]) as page, closing(page.render(scale=300 / 72)) as bitmap:
-                with bitmap.to_pil() as image:
-                    image.save(folder / name, compress_level=3)
-    print("factionCards: 6 pairs, 12 PNGs at 300 dpi")
-
-
 def export_community(cards, destination, *, factions_only=False):
     """Publish only the current build's PNGs, never overwrite a previous export."""
     destination.mkdir()

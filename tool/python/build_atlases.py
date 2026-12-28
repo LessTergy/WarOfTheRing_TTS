@@ -5,6 +5,7 @@
 """Render Russian face atlases from PDF-compatible Illustrator artboards."""
 import argparse
 import json
+import os
 import re
 from contextlib import ExitStack
 from pathlib import Path
@@ -14,10 +15,12 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
-from card_png import card_path, export_community, render_factions
+from card_png import FACTION_DIR, FACTION_SOURCE, card_path, export_community, faction_sides
+from illustrator_export import export_pngs
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
+DEFAULT_SOURCE = Path(r"D:\STASETC\My Files\Projects\TTS\WotR TTS Localization\Illustrator Cards")
 WOME = "Warriors of Middle-earth.ai"
 PROMOS = {
     "freeFactions": (35, "Летите, глупцы!"),
@@ -104,10 +107,10 @@ def template_path(folder, name, url):
     raise FileNotFoundError(f"No cached RU atlas for {name}. Supply --templates with {local.name}")
 
 
-def render(doc, card, size, atlas):
-    page = doc[0 if "proof" in card else card["page"] - 1]
+def png_path(doc, card, atlas):
+    page = doc[card["page"] - 1]
     try:
-        w, h = page.get_size()
+        h = page.get_height()
         text = page.get_textpage()
         try:
             heading = text.get_text_bounded(bottom=h * 0.79)
@@ -121,24 +124,47 @@ def render(doc, card, size, atlas):
         expected = {210214: "PROMO 1", 210330: "WM 1/1"}.get(card["id"])
         if expected and expected not in footer:
             raise ValueError(f"Wrong Treebeard variant: {footer}")
-        bitmap = page.render(scale=max(size[0] / w, size[1] / h))
-        try:
-            return bitmap.to_pil().resize(size, Image.Resampling.LANCZOS), path
-        finally:
-            bitmap.close()
+        return path
     finally:
         page.close()
 
 
-def build(name, atlas, docs, templates, stage, promos):
-    cols, rows = atlas["shape"]
-    cards = dict(atlas["cards"])
+def prepare_cards(name, atlas, docs, source, stage, promos, targets):
+    cards = atlas["cards"]
     if promos and name in PROMOS:
         page, title = PROMOS[name]
+        cols, rows = atlas["shape"]
         if 20 in cards or cols * rows <= 21:
             raise ValueError(f"{name}: slot 20 unavailable")
         cards[20] = dict(id=None, title=title, file=WOME, page=page)
 
+    for card in cards.values():
+        file, page = card["file"], card["page"]
+        doc = docs[file]
+        if file == card_corrections.BASE and page in card_corrections.CHECKS:
+            # A patched proof cannot correct native Illustrator artwork.
+            if not card_corrections.verified(doc, page - 1, page):
+                raise ValueError(f"Correct the source text before native export: {file}, page {page}")
+            proof = f"card-{card['id']}.pdf"
+            (stage / proof).write_bytes(card_corrections.export(source / file, doc, page))
+            card["proof"] = proof
+        path = png_path(doc, card, name)
+        targets.setdefault(file, {})[page] = path
+        card["png"] = path.as_posix()
+
+
+def atlas_tile(png, size):
+    # Fractional artboard origins change the white outer margin by 1–2 pixels.
+    if all(abs(a - b) <= 2 for a, b in zip(png.size, size)):
+        tile = Image.new("RGB", size, "white")
+        tile.paste(png, (0, 0))
+        return tile
+    return png.resize(size, Image.Resampling.LANCZOS)
+
+
+def build(name, atlas, templates, stage):
+    cols, rows = atlas["shape"]
+    cards = atlas["cards"]
     # Keep the original hidden face in the last slot and all unused cells.
     source = template_path(templates, name, atlas["url"])
     with Image.open(source) as image:
@@ -148,13 +174,7 @@ def build(name, atlas, docs, templates, stage, promos):
         if not 0.53 < size[0] / size[1] < 0.58:
             raise ValueError(f"Unexpected card proportions: {size}")
         for slot, card in sorted(cards.items()):
-            tile, path = render(docs[card.get("proof", card["file"])], card, size, name)
-            with tile:
-                target = stage / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with target.open("xb") as stream:
-                    tile.save(stream, format="PNG", compress_level=3)
-                card["png"] = path.as_posix()
+            with Image.open(stage / card["png"]) as png, atlas_tile(png, size) as tile:
                 image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
         image.save(stage / f"{name}.jpg", quality=96, subsampling=0)
     report = dict(grid=[cols, rows], tile=size, slots=cards)
@@ -165,7 +185,7 @@ def build(name, atlas, docs, templates, stage, promos):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("atlas", nargs="+", help="Atlas names without atlas. prefix, factionCards alone, or all")
-    parser.add_argument("--source", type=Path, default=Path.home() / "OneDrive/Desktop/WotR Illustrator Cards")
+    parser.add_argument("--source", type=Path, default=os.environ.get("WOTR_AI_SOURCE", DEFAULT_SOURCE))
     parser.add_argument("--save", type=Path, default=ROOT / "dist/ru/WarOfTheRing.json")
     parser.add_argument("--templates", type=Path)
     parser.add_argument("--promos", action="store_true", help="Stage WoME promo images in slot 20")
@@ -193,9 +213,15 @@ def main():
     dest.mkdir(parents=True, exist_ok=True)
     files = {c["file"] for name in names for c in atlases[name]["cards"].values()}
     with TemporaryDirectory(dir=dest) as tmp, ExitStack() as stack:
-        if factions_only or args.atlas == ["all"]:
-            render_factions(args.source, Path(tmp) / "cards")
+        stage = Path(tmp)
+        targets = {}
         docs = {}
+        if factions_only or args.atlas == ["all"]:
+            doc = pdf.PdfDocument(args.source / FACTION_SOURCE)
+            stack.callback(doc.close)
+            docs[FACTION_SOURCE] = doc
+            targets[FACTION_SOURCE] = {i + 1: Path("cards") / FACTION_DIR / filename
+                                       for i, filename in faction_sides(doc)}
         for file in sorted(files):
             doc = pdf.PdfDocument(args.source / file)
             stack.callback(doc.close)
@@ -203,16 +229,10 @@ def main():
                 raise ValueError(f"Artboard count changed: {file}")
             docs[file] = doc
         for name in names:
-            for card in atlases[name]["cards"].values():
-                file, page = card["file"], card["page"]
-                if file == card_corrections.BASE and page in card_corrections.CHECKS:
-                    proof = f"card-{card['id']}.pdf"
-                    data = card_corrections.export(args.source / file, docs[file], page)
-                    (Path(tmp) / proof).write_bytes(data)
-                    docs[proof] = pdf.PdfDocument(data)
-                    stack.callback(docs[proof].close)
-                    card["proof"] = proof
-            build(name, atlases[name], docs, templates, Path(tmp), args.promos)
+            prepare_cards(name, atlases[name], docs, args.source, stage, args.promos, targets)
+        export_pngs(args.source, docs, targets, stage)
+        for name in names:
+            build(name, atlases[name], templates, stage)
         if args.community_dir:
             export_community(Path(tmp) / "cards", args.community_dir, factions_only=factions_only)
         for file in Path(tmp).rglob("*"):
