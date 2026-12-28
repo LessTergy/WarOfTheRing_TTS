@@ -1,0 +1,4 @@
+interface:
+  display_name: "Исходники Illustrator"
+  short_description: "Проверка шрифтов и безопасная правка макетов AI"
+  default_prompt: "Используй $illustrator-source для проверки шрифтов и вёрстки исходников Illustrator до сохранения изменений."
