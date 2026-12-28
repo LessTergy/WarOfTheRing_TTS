@@ -164,7 +164,7 @@ return function(scenario, t)
     end
 
     -- Only physics, sound and the passage of time are simulated.
-    local function fixedRoll(panel, rolls, rerolls)
+    local function fixedRoll(panel, rolls, rerolls, colours)
         panel.setVar("Wait", {
             time = function(callback) callback() end,
             condition = function(callback, ready) assert(ready()) callback() end,
@@ -180,7 +180,8 @@ return function(scenario, t)
                 ids[i] = id
                 dice[id] = {
                     resting = true, isDestroyed = function() return false end,
-                    roll = function() end, setColorTint = function() end,
+                    roll = function() end,
+                    setColorTint = function(value) if colours then colours[id] = value end end,
                     getRotationValue = function() return value end,
                     destruct = function() dice[id] = nil end,
                 }
@@ -194,6 +195,55 @@ return function(scenario, t)
 
     for _, shadow in ipairs({false, true}) do
         local side = shadow and "Shadow" or "Free Peoples"
+        scenario("Roll tabs, hit colours and reload: " .. side, function(game)
+            local panel = roller(game, shadow)
+            roller(game, not shadow)
+            local attrs, colours = {}, {}
+            panel.UI.setAttribute = function(id, key, value) attrs[id .. "." .. key] = value end
+            panel.getBoundsNormalized = function() return {size = {x = 1, y = 1, z = 1}} end
+            panel.getScale = function() return {x = 1, z = 1} end
+            panel.setVar("JSON", {encode = function(o) return o end, decode = function(o) return o end})
+            panel.setVar("Wait", {
+                time = function(callback) callback() end,
+                condition = function(callback, ready) assert(ready()) callback() end,
+            })
+            panel.call("onLoad")
+            local fp, sa = t.ru and "УД. СН" or "FP HITS", t.ru and "УД. ТЕНИ" or "SA HITS"
+            local function labels()
+                for _, tab in ipairs({"Combat", "General"}) do
+                    assert(attrs["txt" .. tab .. "HitsFriendlyDesc.text"] == (shadow and sa or fp))
+                    assert(attrs["txt" .. tab .. "HitsEnemyDesc.text"] == (shadow and fp or sa))
+                end
+            end
+            labels()
+            assert(panel.getVar("CURRENT_PANEL") == "Combat")
+            if not shadow then assert(attrs["btnSelectHunt.active"] == false) end
+            panel.call("uiSelectHunt")
+            assert(panel.getVar("CURRENT_PANEL") == "Hunt")
+            panel.call("uiSelectGeneral")
+            panel.call("uiSetRollCount3")
+            panel.call("uiSetRollToHit8")
+            local info = fixedRoll(panel, {1, 2, 6}, {}, colours)
+            assert(info.friendly_hits == 2 and info.total_hits == 1)
+            assert(colours.roll1 == (shadow and "Blue" or "Red"))
+            assert(colours.roll3 == (shadow and "Red" or "Blue"))
+            panel.call("uiSetRollToHit9")
+            panel.call("uiSetAdjustRoll")
+            assert(info.friendly_hits == 1 and info.total_hits == 1)
+            panel.call("uiSelectCombat")
+            panel.call("uiSelectGeneral")
+            assert(attrs["txtGeneralHitsFriendly.text"] == 1)
+            local saved = panel.call("onSave")
+            panel.setVar("HISTORY", {})
+            panel.setVar("CURRENT_ROLL_ID", 0)
+            attrs = {}
+            panel.call("onLoad", saved)
+            labels()
+            assert(panel.getVar("CURRENT_PANEL") == "General" and attrs["txtGeneralHitsEnemy.text"] == 1)
+            panel.call("uiClearRoll")
+            assert(attrs["txtGeneralHitsFriendly.text"] == "-" and attrs["txtGeneralHitsEnemy.text"] == "-")
+        end)
+
         scenario("Combat " .. side .. ": five dice and rerolls", function(game, save)
             t.restore(game, "Panel;Round:2;Turn:2;Phase:5;Step:Phase5;Versus:1v1;")
             local panel = roller(game, shadow)
