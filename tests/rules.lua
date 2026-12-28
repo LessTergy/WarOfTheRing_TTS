@@ -396,7 +396,8 @@ local function playDie(game)
     local area = game.load(shadowDiceArea)
     local notes = ""
     local collision = { collision_object = {
-        getName = function() return "Shadow Action Dice" end,
+        getName = function() return "custom" end,
+        getDescription = function() return "Dice;Action;Shadow;1of10;" end,
         getRotationValue = function() return "Eye" end,
         getGMNotes = function() return notes end,
         setGMNotes = function(value) notes = value end,
@@ -405,7 +406,7 @@ local function playDie(game)
     area.call("onCollisionEnter", collision)
     area.call("onCollisionEnter", collision)
     assert(notes == "Played;")
-    assert(#game.messages == 1 and game.messages[1] == "\nShadow played: Eye Shadow Action Dice.")
+    assert(#game.messages == 1 and game.messages[1] == (russian and "\nТень использует — Око custom." or "\nShadow played: Eye custom."))
 end
 
 local function gatherCompanions(game)

@@ -1,14 +1,16 @@
+require('!/DiceRole')
+-- luacheck: read globals diceRole diceCaption
 function onCollisionEnter(collision_info)
-    local DiceName = collision_info.collision_object.getName()
-    if DiceName == "Shadow Action Dice" or DiceName == "(Shadow Faction Die)" or DiceName == "(Balrog Die)" or DiceName == "(Gothmog Die)" then
+    local collisionObject = collision_info.collision_object
+    local die = diceRole(collisionObject)
+    if die == "ShadowAction" or die == "ShadowFaction" or die == "Balrog" or die == "Gothmog" then
         if Global.getVar("Phase") == 5 then
-            if string.find(collision_info.collision_object.getGMNotes(), "Played;") == nil then
-                collision_info.collision_object.setGMNotes("Played;")
-                printToAll("\nShadow played: " .. collision_info.collision_object.getRotationValue() ..
-                    " " .. DiceName .. ".", { 1, 0.4, 0.4 })
+            if string.find(collisionObject.getGMNotes(), "Played;") == nil then
+                collisionObject.setGMNotes("Played;")
+                printToAll(--[[text:faces.shadow]]"\nShadow played: " .. diceCaption(collisionObject.getRotationValue()) .. " " .. collisionObject.getName() .. "."--[[/text]], { 1, 0.4, 0.4 })
             end
         else
-            collision_info.collision_object.setGMNotes("")
+            collisionObject.setGMNotes("")
         end
     end
 end

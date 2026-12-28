@@ -1,6 +1,9 @@
+require('!/DiceRole')
+-- luacheck: read globals diceRole diceCaption
 function onCollisionEnter(collision_info)
-    local DiceName = collision_info.collision_object.getName()
-    if DiceName == "Shadow Action Dice" or DiceName == "(Shadow Faction Die)" or DiceName == "(Balrog Die)" or DiceName == "(Gothmog Die)" then
-        collision_info.collision_object.setGMNotes("")
+    local collisionObject = collision_info.collision_object
+    local die = diceRole(collisionObject)
+    if die == "ShadowAction" or die == "ShadowFaction" or die == "Balrog" or die == "Gothmog" then
+        collisionObject.setGMNotes("")
     end
 end

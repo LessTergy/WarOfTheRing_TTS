@@ -2,6 +2,8 @@ import fs from "fs-extra";
 import path from "path";
 
 const parameters = new Map([
+    ["resultFace", "diceCaption(collisionObject.getRotationValue())"],
+    ["dieName", "collisionObject.getName()"],
     ["site", "mapCaption(Region)"],
     ["owner", "mapCaption(Regions[Region].Control)"],
     ["people", "mapCaption(nation)"],

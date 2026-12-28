@@ -1,3 +1,5 @@
+require('!/DiceRole')
+-- luacheck: read globals diceRole diceCaption
 require('!/UnitRole')
 require('!/ArmySpawnController')
 require('!/CharacterSpawnController')
@@ -4791,7 +4793,7 @@ function SetupCompanionsStep()
                         "MoveObject",
                         { ID = Obj.getGUID(), Position = { -3, 3, -45 }, Rotation = { 0, 180, 180 }, Smooth = false }
                     )
-                elseif Obj.getName() == "(Free Peoples Faction Die)" then
+                elseif diceRole(Obj) == "FreePeoplesFaction" then
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -8, 1.6, -41.5 }, Smooth = false })
                     coroutine.yield(0)
                 elseif
@@ -4810,8 +4812,8 @@ function SetupCompanionsStep()
                     role == "LadyGaladriel" or
                     role == "LordElrond" or
                     role == "Smeagol" or
-                    Obj.getName() == "(Vilya Action Die)" or
-                    Obj.getName() == "(Nenya Action Die)" or
+                    diceRole(Obj) == "Vilya" or
+                    diceRole(Obj) == "Nenya" or
                     role == "TreeBeard" or
                     IDs.HuntTiles[Obj.getGUID()] == "Smeagol"))
                 then
@@ -4825,7 +4827,7 @@ function SetupCompanionsStep()
                         }
                     )
                     coroutine.yield(0)
-                elseif Obj.getName() == "(Narya Action Die)" then
+                elseif diceRole(Obj) == "Narya" then
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -44.5, 1.6, -39 }, Smooth = false })
                 elseif string.find(Obj.getDescription(), "Dice;Action;FreePeoples;1of6;") ~= nil then
                     Global.call(
@@ -4847,7 +4849,7 @@ function SetupCompanionsStep()
                         "MoveObject",
                         { ID = Obj.getGUID(), Position = Spots.CompactFreePeoplesDiceLine[4], Smooth = false }
                     )
-                elseif Obj.getName() == "(Free Peoples Ruler Die)" then
+                elseif diceRole(Obj) == "FreePeoplesRuler" then
                     Global.call("MoveObject", { ID = Obj.getGUID(), Position = { -47.5, 1.6, -39 }, Smooth = false })
                 elseif
                     Obj.type == "Card" and
@@ -5631,7 +5633,7 @@ function RollActionDiceCoroutine()
     --organize shadow action dice
     for I = 1, #ShadowDicePool do
         getObjectFromGUID(ShadowDicePool[I]).setPosition(Spots.ShadowDiceBox[I])
-        ResultText = ResultText .. " [" .. getObjectFromGUID(ShadowDicePool[I]).getRotationValue() .. "]"
+        ResultText = ResultText .. " [" .. diceCaption(getObjectFromGUID(ShadowDicePool[I]).getRotationValue()) .. "]"
         --eye result?
         if string.find(getObjectFromGUID(ShadowDicePool[I]).getRotationValue(), "Eye") ~= nil then
             table.insert(HuntBoxShadowDiceArray, ShadowDicePool[I])
@@ -5642,7 +5644,7 @@ function RollActionDiceCoroutine()
     ResultText = --[[ui:turn.freeRoll]]"\nThe Free Peoples Rolled: "
     --organize FP action dice
     for I = 1, #FreePeoplesDicePool do
-        ResultText = ResultText .. " [" .. getObjectFromGUID(FreePeoplesDicePool[I]).getRotationValue() .. "]"
+        ResultText = ResultText .. " [" .. diceCaption(getObjectFromGUID(FreePeoplesDicePool[I]).getRotationValue()) .. "]"
         --eye result?
         if string.find(getObjectFromGUID(FreePeoplesDicePool[I]).getRotationValue(), "Eye") ~= nil then
             table.insert(HuntBoxFreePeoplesDiceArray, FreePeoplesDicePool[I])

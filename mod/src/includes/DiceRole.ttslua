@@ -1,0 +1,49 @@
+local specialDice = {
+    ["Action;Balrog;Shadow"] = "Balrog",
+    ["Action;Gothmog;Shadow"] = "Gothmog",
+    ["Action;Narya;FreePeoples"] = "Narya",
+    ["Action;Nenya;FreePeoples"] = "Nenya",
+    ["Action;Vilya;FreePeoples"] = "Vilya",
+    ["Action;Ruler;FreePeoples"] = "FreePeoplesRuler",
+    ["Action;Ruler;Shadow"] = "ShadowRuler",
+    ["Faction;Shadow;WoME"] = "ShadowFaction",
+    ["Faction;FreePeoples;WoME"] = "FreePeoplesFaction",
+}
+
+function diceRole(obj)
+    local description = obj.getDescription() or ""
+    local side, index, total = description:match("^Dice;Action;(%a+);(%d+)of(%d+);")
+    if (side == "FreePeoples" and total == "6") or (side == "Shadow" and total == "10") then
+        if tonumber(index) >= 1 and tonumber(index) <= tonumber(total) then return side .. "Action" end
+    end
+    return specialDice[description:match("^Dice;(%a+;%a+;%a+);")]
+end
+
+local faces = {
+    ["Character Action"] = --[[ui:faces.CharacterAction]]"Character Action",
+    ["Will of the West"] = --[[ui:faces.WilloftheWest]]"Will of the West",
+    ["Army/Muster Action"] = --[[ui:faces.ArmyMusterAction]]"Army/Muster Action",
+    ["Muster Action"] = --[[ui:faces.MusterAction]]"Muster Action",
+    ["Event Action"] = --[[ui:faces.EventAction]]"Event Action",
+    [" Army Action"] = --[[ui:faces.ArmyAction]]" Army Action",
+    ["Eye"] = --[[ui:faces.Eye]]"Eye",
+    ["Use Balrog"] = --[[ui:faces.UseBalrog]]"Use Balrog",
+    ["Card Draw"] = --[[ui:faces.CardDraw]]"Card Draw",
+    ["Eye + Remove"] = --[[ui:faces.EyeRemove]]"Eye + Remove",
+    ["Muster"] = --[[ui:faces.Muster]]"Muster",
+    ["Character + Remove"] = --[[ui:faces.CharacterRemove]]"Character + Remove",
+    ["Recruit Faction"] = --[[ui:faces.RecruitFaction]]"Recruit Faction",
+    ["Recruit/Draw Faction Event"] = --[[ui:faces.RecruitDrawFactionEvent]]"Recruit/Draw Faction Event",
+    ["Play/Draw Faction Event"] = --[[ui:faces.PlayDrawFactionEvent]]"Play/Draw Faction Event",
+    ["Plat/Draw Faction Event"] = --[[ui:faces.PlatDrawFactionEvent]]"Plat/Draw Faction Event",
+    ["Recruit/Play Faction Event"] = --[[ui:faces.RecruitPlayFactionEvent]]"Recruit/Play Faction Event",
+    ["Army"] = --[[ui:faces.Army]]"Army",
+    ["Army + Remove"] = --[[ui:faces.ArmyRemove]]"Army + Remove",
+    ["Event"] = --[[ui:faces.Event]]"Event",
+    ["Character"] = --[[ui:faces.Character]]"Character",
+    ["Wild Die"] = --[[ui:faces.WildDie]]"Wild Die",
+}
+
+function diceCaption(face)
+    return faces[face] or face
+end

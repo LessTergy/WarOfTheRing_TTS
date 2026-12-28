@@ -75,6 +75,50 @@ return function(scenario, t)
             roller = roller, contents = contents, ids = ids, panel = panel }
     end
 
+    scenario("Dice: repeated Hunt, used box and Anniversary replacement after rename", function(game, save)
+        local h = setup(game, save)
+        local die = h.die
+        die.setName("custom")
+        local zone = game.objects[zoneId]
+        game.global.setVar("Scripting", true)
+        game.global.setVar("Phase", 5)
+        local used, box = game.load("028249"), game.load("46d2fc")
+        for _ = 1, 2 do
+            game.global.getVar("onObjectEnterZone")(zone, die)
+            assert(die.getGMNotes() == "HuntBox;")
+            game.global.getVar("onObjectLeaveZone")(zone, die)
+            assert(die.getGMNotes() == "")
+            used.call("onCollisionEnter", {collision_object = die})
+            local count = #game.messages
+            used.call("onCollisionEnter", {collision_object = die})
+            assert(die.getGMNotes() == "Played;" and #game.messages == count)
+            box.call("onCollisionEnter", {collision_object = die})
+            assert(die.getGMNotes() == "")
+        end
+        local prefs = game.load("c35be9")
+        prefs.getTable("Settings").DiceType = "Anniversary"
+        local bag = game.load("0e5fd1")
+        local model = t.find(t.find(save.ObjectStates, "0e5fd1").ContainedObjects, "b12343")
+        die.type = "Dice"
+        function bag.getObjects() return {{guid = model.GUID, description = model.Description}} end
+        function bag.putObject(obj) assert(obj == die) game.objects[obj.getGUID()] = nil end
+        function bag.takeObject(args)
+            assert(args.guid == model.GUID)
+            local obj = game.spawn(model)
+            obj.type = "Dice"
+            function obj.getRotationValues() return {{value = "Character Action", rotation = {10, 0, 20}}} end
+            return obj
+        end
+        local thread = coroutine.create(prefs.getVar("TryUpdateDiceObject"))
+        assert(coroutine.resume(thread, die))
+        assert(coroutine.resume(thread))
+        local ok, replacement = coroutine.resume(thread)
+        assert(ok and replacement.rotation[1] == 10 and replacement.rotation[3] == 20)
+        game.global.call("UpdateIDs")
+        local ids = game.global.call("GetIDs")
+        assert(ids.FreePeoplesActionDice[1] == model.GUID and #ids.FreePeoplesActionDice == 6)
+    end)
+
     dofile("tests/special_dice.lua")(scenario, t, setup)
 
     scenario("Hunt: revealed Fellowship cannot move", function(game, save)

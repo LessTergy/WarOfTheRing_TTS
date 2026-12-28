@@ -1,18 +1,4 @@
-local ShadowActionDice = "Shadow Action Dice"
-local FreePeoplesActionDie = "(Free Peoples Action Die)"
-
-local GothmogDieName = "(Gothmog Die)"
-local BalrogDie = "(Balrog Die)"
-local NaryaActionDie = "(Narya Action Die)"
-local VilyaActionDie = "(Vilya Action Die)"
-local NenyaActionDie = "(Nenya Action Die)"
-
-local ShadowFactionDie = "(Shadow Faction Die)"
-local FreePeoplesFactionDie = "(Free Peoples Faction Die)"
-
-local ShadowRulerDie = "(Shadow Ruler Die)"
-local FreePeoplesRulerDie = "(Free Peoples Ruler Die)"
-
+-- luacheck: read globals diceRole
 local IDsBase = {
     Companions = {},
     Minions = {},
@@ -328,7 +314,7 @@ function UpdateIDs()
     local allObjects = getAllObjects()
 
     for _, Obj in pairs(allObjects) do
-        local name = Obj.getName()
+        local die = diceRole(Obj)
         local description = Obj.getDescription() or ""
 
         local guid = Obj.getGUID()
@@ -352,28 +338,10 @@ function UpdateIDs()
             IDs.Companions.AragornToken = guid
         elseif guid == IDs.CompanionTokens.GandalfTheWhite then
             IDs.Companions.GandalfTheWhiteToken = guid
-        elseif name == ShadowActionDice then
+        elseif die == "ShadowAction" or die == "FreePeoplesAction" then
             UpdateDiceId(description, Obj, IDs)
-        elseif name == FreePeoplesActionDie then
-            UpdateDiceId(description, Obj, IDs)
-        elseif name == GothmogDieName then
-            IDs.GothmogDice = Obj.getGUID()
-        elseif name == BalrogDie then
-            IDs.BalrogDice = Obj.getGUID()
-        elseif name == NaryaActionDie then
-            IDs.NaryaDice = Obj.getGUID()
-        elseif name == VilyaActionDie then
-            IDs.VilyaDice = Obj.getGUID()
-        elseif name == NenyaActionDie then
-            IDs.NenyaDice = Obj.getGUID()
-        elseif name == ShadowFactionDie then
-            IDs.ShadowFactionDice = Obj.getGUID()
-        elseif name == FreePeoplesFactionDie then
-            IDs.FreePeoplesFactionDice = Obj.getGUID()
-        elseif name == ShadowRulerDie then
-            IDs.ShadowRulerDice = Obj.getGUID()
-        elseif name == FreePeoplesRulerDie then
-            IDs.FreePeoplesRulerDice = Obj.getGUID()
+        elseif die then
+            IDs[die .. "Dice"] = guid
         end
     end
 

@@ -1,16 +1,18 @@
+require('!/DiceRole')
+-- luacheck: read globals diceRole diceCaption
 function onCollisionEnter(collision_info)
-    local DiceName = collision_info.collision_object.getName()
-    if DiceName == "(Free Peoples Action Die)" or DiceName == "(Free Peoples Faction Die)" or DiceName == "(Vilya Action Die)" or DiceName == "(Nenya Action Die)" or DiceName == "(Narya Action Die)" then
+    local collisionObject = collision_info.collision_object
+    local die = diceRole(collisionObject)
+    if die == "FreePeoplesAction" or die == "FreePeoplesFaction" or die == "Vilya" or die == "Nenya" or die == "Narya" then
         if Global.getVar("Phase") == 5 then
-            if string.find(collision_info.collision_object.getGMNotes(), "Played;") == nil then
-                collision_info.collision_object.setGMNotes("Played;")
+            if string.find(collisionObject.getGMNotes(), "Played;") == nil then
+                collisionObject.setGMNotes("Played;")
                 printToAll(
-                    "\nFree Peoples played: " ..
-                    collision_info.collision_object.getRotationValue() .. " " .. DiceName .. ".",
+                    --[[text:faces.fp]]"\nFree Peoples played: " .. diceCaption(collisionObject.getRotationValue()) .. " " .. collisionObject.getName() .. "."--[[/text]],
                     { 0.4, 0.4, 1 })
             end
         else
-            collision_info.collision_object.setGMNotes("")
+            collisionObject.setGMNotes("")
         end
     end
 end

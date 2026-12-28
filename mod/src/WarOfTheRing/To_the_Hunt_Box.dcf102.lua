@@ -1,3 +1,5 @@
+require('!/DiceRole')
+-- luacheck: read globals diceRole diceCaption
 local shadowRollerId = "92a611"
 
 local function huntDice(zone, currentDie)
@@ -111,13 +113,12 @@ function onCollisionEnter(collision_info)
         broadcastToAll(--[[ui:fellowship.mordor]]"The Fellowship is attempting to move on the Mordor Track.", { 1, 1, 0 })
     end
 
-    local DiceName = collisionObject.getName()
-    if DiceName == "(Free Peoples Action Die)" or DiceName == "(Free Peoples Faction Die)" or DiceName == "(Vilya Die)" or DiceName == "(Nenya Die)" or DiceName == "(Narya Die)" then
+    local die = diceRole(collisionObject)
+    if die == "FreePeoplesAction" or die == "FreePeoplesFaction" or die == "Vilya" or die == "Nenya" or die == "Narya" then
         if string.find(collisionObject.getGMNotes(), "Played;") == nil then
             collisionObject.setGMNotes("Played;")
             printToAll(
-                "\nFree Peoples played: " ..
-                collisionObject.getRotationValue() .. " " .. DiceName .. ".", { 0.4, 0.4, 1 })
+                --[[text:faces.fp]]"\nFree Peoples played: " .. diceCaption(collisionObject.getRotationValue()) .. " " .. collisionObject.getName() .. "."--[[/text]], { 0.4, 0.4, 1 })
         end
     end
 

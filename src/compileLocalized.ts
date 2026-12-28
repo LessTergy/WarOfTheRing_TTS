@@ -42,7 +42,7 @@ export async function withLocalizedSource<T>(
         const { tree, references, scripts } = await resolveProfile(staged, profile);
         await writeRoleIds(root, tree.objects);
         const localized = new Set<string>();
-        for (const group of ["events", "cards", "heroes", "huntObjects", "units", "mapObjects"]) {
+        for (const group of ["events", "cards", "heroes", "huntObjects", "units", "mapObjects", "diceObjects"]) {
             const paths = await localizeObjects(tree.objects, locales, group, language);
             paths.forEach(file => localized.add(file));
         }
@@ -68,6 +68,8 @@ export async function withLocalizedSource<T>(
             await fs.writeFile(path.join(root, "includes", file), text);
         }
         const handScripts = [
+            "Free_Peoples_Used_Dice_Area.028249.lua",
+            "Shadow_Used_Dice_Area.9a38bc.lua",
             "Fellowship_Progress_Counter.6b62ef.lua",
             "To_the_Hunt_Box.dcf102.lua",
             "Free_Peoples_Call_to_Battle_Cards_go_here.9fca62.lua",
@@ -79,13 +81,14 @@ export async function withLocalizedSource<T>(
         ].map(file => path.join(objects, file));
         await localizePanel([
             path.join(root, "WarOfTheRing.lua"),
+            path.join(root, "includes/DiceRole.ttslua"),
             path.join(root, "includes/KingsExpansionController.ttslua"),
             path.join(root, "includes/FateOfEreborExpansionController.ttslua"),
             path.join(root, "includes/BreakingOfTheFellowshipController.ttslua"),
             path.join(objects, "Ruler_Corruption_Board.3caf09.lua"),
             path.join(objects, "Hunt_Pool.002387.lua"),
             ...handScripts,
-        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt", "army", "regions", "map"]);
+        ], locales, language, ["hand", "fellowship", "botf", "rulers", "hunt", "army", "regions", "map", "faces"]);
         return await use(staged, profile);
     } finally {
         await fs.remove(temporary).catch((error) => {
