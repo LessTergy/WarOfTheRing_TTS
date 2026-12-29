@@ -108,6 +108,8 @@ def merge(field, old):
         raise ValueError("Empty decision")
     field["edit"] = old["text"]
     field["approved"] = old["version"] == field["version"] and old["approved"] is True
+    if old["version"] == field["version"] and old.get("reviewedBy") == "Codex" and not field["approved"]:
+        field["reviewedBy"] = "Codex"
     if old["version"] != field["version"]:
         field["flags"].append("changed")
 
@@ -172,6 +174,8 @@ def publish(work, index, sources, layouts, titles, decisions, registry):
                     entry["text"] = field["edit"]
                 elif "edit" in field:
                     entry["draft"] = field["edit"]
+                    if "reviewedBy" in field:
+                        entry["reviewedBy"] = field["reviewedBy"]
                 binding["fields"].append(entry)
                 fields.append(field)
         bindings[key] = binding

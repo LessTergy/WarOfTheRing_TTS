@@ -61,6 +61,15 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review.decisions(None, edits, "b")
 
+    def test_review_is_not_owner_approval(self):
+        decision = dict(version="v", text="Add 1", approved=False, reviewedBy="Codex")
+        for version in ("v", "changed"):
+            field = dict(version=version, flags=[])
+            review.merge(field, decision)
+            self.assertFalse(field["approved"])
+            self.assertEqual(field["edit"], "Add 1")
+            self.assertEqual("reviewedBy" in field, version == "v")
+
     def test_single_combat(self):
         source = dict(file="Warriors of Middle-earth.ai", page=7, en=dict(path="en/atlas.freeStrategy.jpg"))
         kind = cat.layout("key", source)

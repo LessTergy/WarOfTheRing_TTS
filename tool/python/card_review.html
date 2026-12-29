@@ -51,6 +51,7 @@ const key='wotr-review-'+data.snapshot;
 let edits={},current,list=[],image;
 function title(f){return labels[f.field]||f.field.replace('body','Блок ').replace('ability','Способность ')}
 function approved(i){const d=edits[i.id];return d?.version===i.f.version&&d.approved}
+function reviewed(i){const d=edits[i.id];return d?.version===i.f.version&&!d.approved&&d.reviewedBy==='Codex'}
 function accept(obj){
  if(obj.snapshot!==data.snapshot||!obj.decisions)throw Error('Другой снимок');
  const known=new Set(items.map(i=>i.id));
@@ -59,7 +60,7 @@ function accept(obj){
  }
  Object.assign(edits,obj.decisions);
 }
-for(const {id,f} of items)if(f.edit!=null)edits[id]={version:f.version,text:f.edit,approved:!!f.approved};
+for(const {id,f} of items)if(f.edit!=null)edits[id]={version:f.version,text:f.edit,approved:!!f.approved,reviewedBy:f.reviewedBy};
 try{accept(JSON.parse(localStorage.getItem(key)||'{"snapshot":"'+data.snapshot+'","decisions":{}}'))}catch{$('msg').textContent='Локальная история недоступна'}
 function pack(){return JSON.stringify({snapshot:data.snapshot,decisions:edits},null,2)}
 function persist(){
@@ -68,11 +69,11 @@ function persist(){
 }
 function update(){
  const done=items.filter(approved).length;
- $('status').textContent=done+' / '+items.length+' подтверждено';
+ $('status').textContent=done+' / '+items.length+' подтверждено · '+items.filter(reviewed).length+' сверено Codex';
  $('progress').value=done/items.length;
  $('count').textContent=list.length?(list.indexOf(current)+1)+' из '+list.length:'Нет совпадений';
  if(!current)return;
- $('state').textContent=approved(current)?'Подтверждено':edits[current.id]?'Черновик':'Ожидает проверки';
+ $('state').textContent=approved(current)?'Подтверждено':reviewed(current)?'Сверено Codex':edits[current.id]?'Черновик':'Ожидает проверки';
  $('undo').disabled=!approved(current);
  $('ok').disabled=!$('edit').value.trim();
 }
@@ -145,7 +146,7 @@ $('map').onclick=e=>{
  if(item)jump(item);
 };
 $('crop').onclick=()=>$('detail').classList.toggle('wide');
-const filters={pending:'Все непроверенные',issues:'Расхождения',digits:'Числа',missing:'Пропуски',name:'Имена TTS',condition:'Условия',low:'Уверенность',titles:'Заголовки',done:'Подтверждено',all:'Все поля'};
+const filters={pending:'Все неподтверждённые',issues:'Новые расхождения',reviewed:'Сверено Codex',digits:'Числа',missing:'Пропуски OCR',name:'Имена TTS',condition:'Условия',low:'Уверенность',titles:'Заголовки',done:'Подтверждено',all:'Все поля'};
 for(const [v,t] of Object.entries(filters))$('filter').add(new Option(t,v));
 for(const file of new Set(items.map(i=>i.c.file)))$('edition').add(new Option(file.replace('.ai',''),file));
 function filter(){
@@ -159,8 +160,9 @@ function filter(){
   if(approved(i))return false;
   if(v==='pending')return true;
   if(v==='titles')return /title/i.test(f.field);
-  if(v==='issues')return f.flags.some(x=>['missing','name','disagree','changed'].includes(x))||
-   (edits[i.id]&&edits[i.id].version!==f.version);
+  if(v==='reviewed')return reviewed(i);
+  if(v==='issues')return !reviewed(i)&&(f.flags.some(x=>['missing','name','disagree','changed'].includes(x))||
+   (edits[i.id]&&edits[i.id].version!==f.version));
   return f.flags.includes(v);
  });
  if(v==='issues'){
@@ -201,4 +203,5 @@ $('file').onchange=async e=>{
  }}catch(err){alert(err.message)}e.target.value='';
 };
 $('filter').value='issues';filter();
+if(!list.length){$('filter').value=items.some(reviewed)?'reviewed':'pending';filter()}
 </script></html>
