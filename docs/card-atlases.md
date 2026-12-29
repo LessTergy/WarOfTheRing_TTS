@@ -109,6 +109,30 @@ uv run --with pypdfium2==5.13.0 --with pillow==13.0.0 --with pypdf==6.21.4 pytho
 
 ## Публикация
 
+### Проверка изменений перед загрузкой
+
+После сборки B1 запусти одну из команд в корне проекта. Скрипт [plan_atlases.py](../tool/python/plan_atlases.py) работает только в режиме `--dry-run`. Команда npm уже включает этот флаг. Первая команда проверяет все стандартные атласы RU с сохранением текущих папок, вторая выбирает только два атласа с промокартами.
+
+```powershell
+npm run atlases:plan
+npm run atlases:plan -- freeFactions shadowFactions --edition with-promos --folder "/WarOfTheRing_RU/Cards/Warriors DLC"
+npm run --silent atlases:plan -- --lang ru --edition standard --json
+```
+
+Для выборки укажи имена либо ключи вида `atlas.companions`. Параметр `--folder` задаёт полный путь внутри Cloud Manager для всей выборки. Без него каждый ключ проверяется в его действующей папке. Текущие пути RU — `/WarOfTheRing_RU/Cards` и вложенная `Warriors DLC` для двух колод фракций. Если Steam содержит несколько аккаунтов с TTS, передай `--remote` с путём к локальному каталогу `Steam\userdata\<аккаунт>\286160\remote`.
+
+| Статус | Значение |
+|---|---|
+| `changed` | SHA-256 собранного JPG отличается от подтверждённого файла. Кандидат на загрузку. |
+| `unchanged` | Байты совпадают. Загрузка не нужна. |
+| `unknown` | Не удалось проверить файл, URL или папку. Проверь причину в отчёте. Команда возвращает код 1. |
+
+Проверка сопоставляет JPG с манифестом B1, а действующий URL профиля с локальными `CloudInfo.bson` и `CloudFolder.bson`. Для чтения BSON используется пакет pymongo в окружении uv. При отсутствии истории берётся локальная копия Steam после сверки размера и идентификатора содержимого из URL. Это проверка снимка на компьютере. Перед фактической загрузкой требуется сверка с открытым Cloud Manager.
+
+Если есть `dist/atlas-publication/confirmed.json`, скрипт читает массив завершённых публикаций в порядке от старых к новым. Учитывается последняя запись с совпадающими `language`, `folder` (путь с начальным `/`), `key` и действующим `url`. Поле `sha256` содержит хеш опубликованного JPG в нижнем регистре. Оба комплекта сравниваются с одной активной версией. Предпросмотр ничего не добавляет в историю. Для запуска тестов используй `uv run --with pymongo==4.20.3 python tests/plan_atlases.py`.
+
+### Ручная загрузка
+
 На 28.12.2026 в публичном [External Editor API](https://api.tabletopsimulator.com/externaleditorapi/) и Lua API нет документированного способа загрузить локальный файл в указанную папку Cloud Manager. В TTS открой [Upload → Cloud Manager](https://kb.tabletopsimulator.com/custom-content/cloud-manager/), перейди в нужную папку и [выбери сразу несколько JPG](https://www.tabletopsimulator.com/news/patch-notes/v13-1-native-file-browser-cloud-manager-and-rewind-time-improvements-optimizations-and-much-more). Нажатие на загруженный ресурс копирует его URL. У соответствующего ключа `atlas.<имя>` в `mod/locales/ru.json` потребуется обновить адрес и проверить обе сборки. Во время локальной сборки нет сетевой публикации.
 
 ## Устаревшие текстуры
