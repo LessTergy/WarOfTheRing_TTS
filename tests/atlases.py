@@ -224,5 +224,102 @@ class AtlasTests(unittest.TestCase):
             self.assertEqual(set(cards[key]["cards"]), set(range(20)))
 
 
+class IncrementalTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.dest = self.root / "output"
+        self.dest.mkdir()
+        self.file = "sample.ai"
+        self.pages = {n: Path(f"cards/Base/{n}.png") for n in (1, 2)}
+        self.atlases = {}
+        for n, path in self.pages.items():
+            name = f"deck{n}"
+            Image.new("RGB", (112, 100), "blue").save(self.root / f"{name}.jpg")
+            self.atlases[name] = dict(shape=[2, 1], url=name, cards={0: dict(png=path.as_posix())})
+        self.edit("red")
+
+    def edit(self, color):
+        self.colors = {1: color, 2: "green"}
+        images = [Image.new("RGB", (56, 100), c) for c in self.colors.values()]
+        images[0].save(self.root / self.file, "PDF", save_all=True, append_images=images[1:])
+
+    def export(self, source, docs, changed, stage):
+        for number, path in changed[self.file].items():
+            (stage / path).parent.mkdir(exist_ok=True, parents=True)
+            Image.new("RGB", (56, 100), self.colors[number]).save(stage / path)
+
+    def assemble(self, full=False, fail=False, community=None, other=None):
+        with atlas.pdf.PdfDocument(self.root / self.file) as doc, TemporaryDirectory(dir=self.dest) as tmp, \
+                patch.object(atlas, "export_pngs", side_effect=RuntimeError if fail else self.export) as export, \
+                patch.object(atlas, "build", wraps=atlas.build) as build:
+            atlas.assemble(atlas.AtlasCache(self.dest, full), self.root, {self.file: doc},
+                           {self.file: self.pages}, self.atlases, self.root, Path(tmp), community, other=other)
+            pages = list(export.call_args.args[2][self.file]) if export.called else []
+            return pages, [call.args[0] for call in build.call_args_list]
+
+    def snapshot(self):
+        return {p: p.read_bytes() for p in self.dest.rglob("*") if p.is_file()}
+
+    def test_one_card_and_full_equivalence(self):
+        self.assertEqual(self.assemble(), ([1, 2], ["deck1", "deck2"]))
+        times = {p: p.stat().st_mtime_ns for p in self.snapshot()}
+        folder = self.root / "community"
+        self.assertEqual(self.assemble(community=folder), ([], []))
+        self.assertEqual(len(list(folder.rglob("*.png"))), 2)
+        self.assertEqual(times, {p: p.stat().st_mtime_ns for p in self.snapshot()})
+        self.edit("black")
+        self.assertEqual(self.assemble(), ([1], ["deck1"]))
+        result = self.snapshot()
+        self.assertEqual(self.assemble(full=True), ([1, 2], ["deck1", "deck2"]))
+        self.assertEqual(result, self.snapshot())
+
+    def test_damage_and_template_change(self):
+        self.assemble()
+        (self.dest / self.pages[2]).unlink()
+        (self.dest / "deck1.jpg").write_bytes(b"broken")
+        self.assertEqual(self.assemble(), ([2], ["deck1"]))
+        Image.new("RGB", (112, 100), "white").save(self.root / "deck2.jpg")
+        self.assertEqual(self.assemble(), ([], ["deck2"]))
+        (self.dest / ".cache/build.json").write_text("{")
+        self.assertEqual(self.assemble(), ([1, 2], ["deck1", "deck2"]))
+
+    def test_failed_export_keeps_previous_build(self):
+        self.assemble()
+        before = self.snapshot()
+        self.edit("black")
+        with self.assertRaises(RuntimeError):
+            self.assemble(fail=True)
+        self.assertEqual(before, self.snapshot())
+        self.assertEqual(self.assemble(), ([1], ["deck1"]))
+
+    def test_other_edition_and_partial_rebuild(self):
+        self.assemble()
+        other = atlas.AtlasCache(self.dest)
+        (self.dest / self.pages[1]).write_bytes(b"damaged")
+        self.dest = self.root / "second"
+        self.dest.mkdir()
+        self.assertEqual(self.assemble(other=other), ([1], ["deck1", "deck2"]))
+        deck = self.atlases.pop("deck1")
+        path = self.pages.pop(1)
+        self.atlases["deck2"]["cards"][0]["id"] = 100
+        self.assertEqual(self.assemble(), ([], ["deck2"]))
+        self.atlases["deck1"] = deck
+        self.pages[1] = path
+        self.assertEqual(self.assemble(), ([], []))
+        self.assertEqual(self.assemble(full=True, other=other), ([2, 1], ["deck2", "deck1"]))
+
+    def test_shared_profile_and_export_settings(self):
+        self.assemble()
+        self.edit("black")
+        with patch("atlas_cache.profiles", return_value=["changed ICC"]):
+            self.assertEqual(self.assemble()[0], [1, 2])
+        script = self.root / "export.jsx"
+        script.write_text("changed settings")
+        with patch.object(illustrator_export, "SCRIPT", script):
+            self.assertEqual(self.assemble()[0], [1, 2])
+
+
 if __name__ == "__main__":
     unittest.main()

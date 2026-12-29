@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +16,8 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
+import illustrator_export
+from atlas_cache import AtlasCache, digest, signature
 from card_png import FACTION_DIR, FACTION_SOURCE, card_path, export_community, faction_sides
 from illustrator_export import export_pngs
 
@@ -129,7 +132,7 @@ def png_path(doc, card, atlas):
         page.close()
 
 
-def prepare_cards(name, atlas, docs, source, stage, promos, targets):
+def prepare_cards(name, atlas, docs, promos, targets):
     cards = atlas["cards"]
     if promos and name in PROMOS:
         page, title = PROMOS[name]
@@ -145,10 +148,10 @@ def prepare_cards(name, atlas, docs, source, stage, promos, targets):
             # A patched proof cannot correct native Illustrator artwork.
             if not card_corrections.verified(doc, page - 1, page):
                 raise ValueError(f"Correct the source text before native export: {file}, page {page}")
-            proof = f"card-{card['id']}.pdf"
-            (stage / proof).write_bytes(card_corrections.export(source / file, doc, page))
-            card["proof"] = proof
+            card["proof"] = f"card-{card['id']}.pdf"
         path = png_path(doc, card, name)
+        if page in targets.get(file, {}):
+            raise ValueError(f"Duplicate artboard: {file}, page {page}")
         targets.setdefault(file, {})[page] = path
         card["png"] = path.as_posix()
 
@@ -162,7 +165,7 @@ def atlas_tile(png, size):
     return png.resize(size, Image.Resampling.LANCZOS)
 
 
-def build(name, atlas, templates, stage):
+def build(name, atlas, templates, stage, cached=None):
     cols, rows = atlas["shape"]
     cards = atlas["cards"]
     # Keep the original hidden face in the last slot and all unused cells.
@@ -174,12 +177,78 @@ def build(name, atlas, templates, stage):
         if not 0.53 < size[0] / size[1] < 0.58:
             raise ValueError(f"Unexpected card proportions: {size}")
         for slot, card in sorted(cards.items()):
-            with Image.open(stage / card["png"]) as png, atlas_tile(png, size) as tile:
+            path = stage / card["png"]
+            if cached and not path.exists():
+                path = cached / card["png"]
+            with Image.open(path) as png, atlas_tile(png, size) as tile:
                 image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
         image.save(stage / f"{name}.jpg", quality=96, subsampling=0)
     report = dict(grid=[cols, rows], tile=size, slots=cards)
     (stage / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(f"{name}: {len(cards)} cards, {cols}x{rows}, {size[0]}x{size[1]} px/card", flush=True)
+
+
+def reuse_other_edition(cache, other, changed, stage):
+    # Only the PNGs are interchangeable. Promo slots and templates belong to each edition.
+    for file, pages in list(changed.items()):
+        for number, path in list(pages.items()):
+            entry = cache.entries[path.as_posix()]
+            if other.matches(path, entry["key"]):
+                (stage / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(other.dest / path, stage / path)
+                entry["hash"] = other.lookup(path)["hash"]
+                del pages[number]
+        if not pages:
+            del changed[file]
+
+
+def assemble(cache, source, docs, targets, atlases, templates, stage, community=None,
+             factions_only=False, other=None):
+    paths = [path for pages in targets.values() for path in pages.values()]
+    if len(set(paths)) != len(paths):
+        raise ValueError("Duplicate output PNG path")
+    recipe = signature(digest(illustrator_export.SCRIPT), digest(Path(illustrator_export.__file__)),
+                       digest(Path(__file__).with_name("atlas_cache.py")))
+    changed = cache.changed_pages(source, docs, targets, recipe)
+    if other and not cache.full:
+        reuse_other_edition(cache, other, changed, stage)
+    if changed:
+        export_pngs(source, docs, changed, stage)
+    for pages in changed.values():
+        for path in pages.values():
+            cache.entries[path.as_posix()]["hash"] = digest(stage / path)
+
+    rebuilt = 0
+    for name, atlas in atlases.items():
+        for card in atlas["cards"].values():
+            if "proof" in card:
+                proof = Path(card["proof"])
+                key = signature(cache.entries[card["png"]]["key"], digest(Path(card_corrections.__file__)))
+                if not cache.matches(proof, key):
+                    file = card["file"]
+                    (stage / proof).write_bytes(card_corrections.export(source / file, docs[file], card["page"]))
+                    cache.entries[proof.as_posix()] = dict(key=key)
+        template = template_path(templates, name, atlas["url"])
+        hashes = [cache.entries[c["png"]]["hash"] for _, c in sorted(atlas["cards"].items())]
+        key = signature(atlas, hashes, digest(template), digest(Path(__file__)), Image.__version__)
+        outputs = [Path(name + suffix) for suffix in (".jpg", ".json")]
+        if all(cache.matches(path, key) for path in outputs):
+            continue
+        build(name, atlas, templates, stage, cache.dest)
+        rebuilt += 1
+        for path in outputs:
+            cache.entries[path.as_posix()] = dict(key=key)
+
+    if community:
+        for pages in targets.values():
+            for path in pages.values():
+                if not (stage / path).exists():
+                    (stage / path).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(cache.dest / path, stage / path)
+        export_community(stage / "cards", community, factions_only=factions_only)
+    cache.publish(stage)
+    print(f"Exported {sum(map(len, changed.values()))}/{sum(map(len, targets.values()))} PNGs, "
+          f"rebuilt {rebuilt}/{len(atlases)} atlases")
 
 
 def main():
@@ -188,6 +257,7 @@ def main():
     parser.add_argument("--source", type=Path, default=os.environ.get("WOTR_AI_SOURCE", DEFAULT_SOURCE))
     parser.add_argument("--save", type=Path, default=ROOT / "dist/ru/WarOfTheRing.json")
     parser.add_argument("--templates", type=Path)
+    parser.add_argument("--full", action="store_true", help="Ignore cached exports for the selected cards")
     parser.add_argument("--promos", action="store_true", help="Stage WoME promo images in slot 20")
     parser.add_argument("--community-dir", type=Path, help="Export PNGs to a new community folder")
     args = parser.parse_args()
@@ -229,17 +299,11 @@ def main():
                 raise ValueError(f"Artboard count changed: {file}")
             docs[file] = doc
         for name in names:
-            prepare_cards(name, atlases[name], docs, args.source, stage, args.promos, targets)
-        export_pngs(args.source, docs, targets, stage)
-        for name in names:
-            build(name, atlases[name], templates, stage)
-        if args.community_dir:
-            export_community(Path(tmp) / "cards", args.community_dir, factions_only=factions_only)
-        for file in Path(tmp).rglob("*"):
-            if file.is_file():
-                target = dest / file.relative_to(tmp)
-                target.parent.mkdir(parents=True, exist_ok=True)
-                file.replace(target)
+            prepare_cards(name, atlases[name], docs, args.promos, targets)
+        other = OUTPUT / ("standard" if args.promos else "with-promos")
+        assemble(AtlasCache(dest, args.full), args.source, docs, targets,
+                 {name: atlases[name] for name in names}, templates, stage,
+                 args.community_dir, factions_only, AtlasCache(other))
     print(dest)
 
 
