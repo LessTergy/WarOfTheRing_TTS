@@ -18,7 +18,7 @@ import check_cloud_format as catalog
 import check_steam_cloud as steam
 import cloud_backup as backup
 import plan_atlases as planner
-from share_erebor import DIRECTORY, save
+from steam_publication import DIRECTORY, save
 
 INFO = "CloudInfo.bson"
 TREE = "CloudFolder.bson"

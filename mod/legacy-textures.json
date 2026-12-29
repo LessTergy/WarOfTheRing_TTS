@@ -358,5 +358,16 @@
     "sha256": "b5e7f0a016094770969893f4069c5546120023508603631c4d5cb405eed7fbd9",
     "size": 19090364,
     "sameContentIn": []
+  },
+  {
+    "reason": "supersededTrial",
+    "language": "ru",
+    "key": "atlas.fateOfErebor",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/17605736646944329262/D4B4CF2AFB868C042B46E64574C8E43DB9DB4294/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/13779939616708706548/7DE16A33906FE51BA850B8FCCE3B7462EECBA5D3/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/RU_fateOfErebor_6f71862d5d9c84b6.jpg",
+    "sha256": "6f71862d5d9c84b6f1a63cfa188c2f90f87564a8e13d55ae879de580ad27e0d6",
+    "size": 8617191
   }
 ]

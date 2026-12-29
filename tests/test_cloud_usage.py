@@ -4,6 +4,7 @@
 # ///
 """Cloud usage regression tests without Steam, TTS or access to a real register."""
 import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -66,6 +67,21 @@ class UsageTests(unittest.TestCase):
         usage.protect_pending(rows, receipt, "original")
         self.assertFalse(usage.candidate(row))
         self.assertEqual(len(usage.merge([], rows)), 1)
+
+    def test_superseded_trial_and_pending_batch(self):
+        rows = self.scan()["indexed"]
+        trial, new = [r for r in rows if not r["usedBy"]]
+        directory = self.remote / "receipts"
+        account = directory / "steam/account"
+        account.mkdir(parents=True)
+        for path, row in [(directory / "erebor-steam.json", trial), (account / (new["sha256"] + ".json"), new)]:
+            path.write_text(json.dumps(dict(key="atlas.fateOfErebor", status="verified", oldUrl="original",
+                                            url=row["oldUrl"], storage=row["file"], sha256=row["sha256"])))
+        legacy = [dict(oldUrl=trial["oldUrl"], newUrl=new["oldUrl"])]
+        usage.protect_publications(rows, directory, "account", {"atlas.fateOfErebor": "original"}, legacy)
+        self.assertTrue(usage.candidate(trial))
+        self.assertFalse(usage.candidate(new))
+        self.assertEqual(usage.merge(legacy, rows), legacy)
 
     def test_incomplete_inventory(self):
         del self.sizes[b"other"]

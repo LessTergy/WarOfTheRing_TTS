@@ -13,6 +13,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import share_erebor as trial
+import steam_publication as transport
 
 
 class TrialTests(unittest.TestCase):
@@ -98,10 +99,10 @@ class TrialTests(unittest.TestCase):
         self.assertTrue(record["url"].startswith("https://steamusercontent-a.akamaihd.net/"))
 
     def test_callback_identity_and_cleanup(self):
-        done = trial.Completed(123, trial.FILE_SHARED, c.sizeof(trial.Shared))
-        event = trial.Callback(1, trial.CALL_COMPLETED, c.addressof(done), c.sizeof(done))
+        done = transport.Completed(123, transport.FILE_SHARED, c.sizeof(transport.Shared))
+        event = transport.Callback(1, transport.CALL_COMPLETED, c.addressof(done), c.sizeof(done))
         self.client.next_event.side_effect = lambda pipe, dst: c.memmove(dst, c.byref(event), c.sizeof(event))
-        shared = trial.Shared(1, 456, b"wrong")
+        shared = transport.Shared(1, 456, b"wrong")
         self.client.result.side_effect = lambda pipe, call, dst, size, kind, err: c.memmove(dst, c.byref(shared), size)
         with self.assertRaisesRegex(RuntimeError, "Invalid FileShare"):
             trial.Publisher.wait_share(self.client, 1, 123, b"expected")

@@ -17,6 +17,7 @@ import bson
 
 import check_cloud_format
 import check_steam_cloud
+from cloud_backup import account_key
 from plan_atlases import ROOT, STEAM_URL, cloud_path, file_hash, inventory
 
 
@@ -131,6 +132,20 @@ def protect_pending(rows, receipt, current):
             row["pendingPublication"] = True
 
 
+def protect_publications(rows, directory, account, profile, legacy):
+    # A superseded trial is eligible for review even while its replacement awaits B2.3.
+    replaced = {entry["oldUrl"] for entry in legacy if entry.get("newUrl")}
+    paths = [directory / "erebor-steam.json"]
+    paths.extend(p for p in (directory / "steam" / account).glob("*.json")
+                 if re.fullmatch("[0-9a-f]{64}", p.stem))
+    for path in paths:
+        if not path.is_file():
+            continue
+        receipt = json.loads(path.read_bytes())
+        if receipt.get("url") not in replaced:
+            protect_pending(rows, receipt, profile.get(receipt["key"]))
+
+
 def candidate(row):
     return not row["usedBy"] and not row.get("pendingPublication")
 
@@ -165,8 +180,7 @@ def main():
     if args.remote and args.update_legacy:
         parser.error("Use a verified Steam inventory to update legacy")
     registry = ROOT / "mod/legacy-textures.json"
-    if args.update_legacy:
-        previous = json.loads(registry.read_bytes())
+    previous = json.loads(registry.read_bytes())
     texts = references()
     if args.remote:
         remote = args.remote
@@ -175,10 +189,8 @@ def main():
     else:
         remote, sizes, metadata = check_steam_cloud.snapshot(args.game_dir)
     report = scan(remote, texts, sizes, metadata, args.history)
-    receipt = ROOT / "dist/atlas-publication/erebor-steam.json"
-    if receipt.exists():
-        profile = dict(json.loads((ROOT / "mod/locales/ru.json").read_text(encoding="utf-8-sig")))
-        protect_pending(report["indexed"], json.loads(receipt.read_bytes()), profile["atlas.fateOfErebor"])
+    profile = dict(json.loads((ROOT / "mod/locales/ru.json").read_text(encoding="utf-8-sig")))
+    protect_publications(report["indexed"], ROOT / "dist/atlas-publication", account_key(remote), profile, previous)
     path = ROOT / "dist/cloud-usage.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
