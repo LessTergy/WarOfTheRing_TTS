@@ -11,7 +11,7 @@ import build_atlases as atlas
 import card_png
 import community_sync as sync
 import illustrator_export
-from PIL import Image
+from PIL import Image, ImageCms, JpegImagePlugin
 
 
 class AtlasTests(unittest.TestCase):
@@ -357,6 +357,21 @@ class IncrementalTests(unittest.TestCase):
         result = self.snapshot()
         self.assertEqual(self.assemble(full=True), ([1, 2], ["deck1", "deck2"]))
         self.assertEqual(result, self.snapshot())
+
+    def test_progressive_jpeg_preserves_template_srgb(self):
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+        template = self.root / "deck1.jpg"
+        image = Image.new("RGB", (112, 100), "blue")
+        image.save(template, icc_profile=profile)
+        reference = self.root / "quality90.jpg"
+        image.save(reference, quality=90, subsampling=0)
+        self.assemble()
+        with Image.open(self.dest / "deck1.jpg") as result, Image.open(reference) as expected:
+            self.assertTrue(result.info["progressive"])
+            self.assertEqual(result.info["icc_profile"], profile)
+            self.assertEqual(result.quantization, expected.quantization)
+            self.assertEqual(JpegImagePlugin.get_sampling(result), 0)
+        self.assertEqual(self.assemble(), ([], []))
 
     def test_damage_and_template_change(self):
         self.assemble()

@@ -183,7 +183,8 @@ def build(name, atlas, templates, stage, cached=None):
                 path = cached / card["png"]
             with Image.open(path) as png, atlas_tile(png, size) as tile:
                 image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
-        image.save(stage / f"{name}.jpg", quality=96, subsampling=0)
+        image.save(stage / f"{name}.jpg", quality=90, subsampling=0, progressive=True,
+                   optimize=True, icc_profile=image.info.get("icc_profile"))
     report = dict(grid=[cols, rows], tile=size, slots=cards)
     (stage / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(f"{name}: {len(cards)} cards, {cols}x{rows}, {size[0]}x{size[1]} px/card", flush=True)
