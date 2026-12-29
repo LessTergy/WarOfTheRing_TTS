@@ -6,6 +6,7 @@
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import date
@@ -17,6 +18,39 @@ import bson
 import check_cloud_format
 import check_steam_cloud
 from plan_atlases import ROOT, STEAM_URL, cloud_path, file_hash, inventory
+
+
+def git_objects():
+    # Read each reachable object once, without checking out historical branches.
+    ids = subprocess.check_output(["git", "rev-list", "--objects", "--all", "--no-object-names"],
+                                  cwd=ROOT).splitlines(keepends=True)
+    for start in range(0, len(ids), 256):
+        yield subprocess.check_output(["git", "cat-file", "--batch"], cwd=ROOT,
+                                      input=b"".join(ids[start:start + 256]))
+
+
+def history_evidence(extras, objects, workshop):
+    # The same bytes can be shared by different accounts or under multiple names.
+    # Record matching handles as evidence only, never as the file's own URL.
+    matches = {row["sha1"]: set() for row in extras}
+    pattern = re.compile(rb"/ugc/([0-9]+)/([0-9a-f]{40})(?![0-9a-f])", re.I)
+
+    def handles(data):
+        for handle, digest in pattern.findall(data.replace(b"\\/", b"/")):
+            key = digest.decode().lower()
+            if key in matches:
+                yield key, handle.decode()
+
+    for data in objects:
+        for key, handle in handles(data):
+            matches[key].add(handle)
+    published = set(handles(workshop))
+    for row in extras:
+        key = row["sha1"]
+        row["gitHandles"] = sorted(matches[key])
+        row["workshopUploadHandles"] = sorted(h for k, h in published if k == key)
+        row["sameBytesAs"] = [other["file"] for other in extras
+                              if other is not row and other["sha256"] == row["sha256"]]
 
 
 def references():
@@ -49,7 +83,7 @@ def classify(items, texts):
     return rows
 
 
-def scan(remote, texts, sizes, metadata):
+def scan(remote, texts, sizes, metadata, history=False):
     def verify():
         files = {p.name.encode(): p.stat().st_size for p in remote.iterdir() if p.is_file()}
         if files != sizes or any(file_hash(remote / k) != v for k, v in metadata.items()):
@@ -72,8 +106,18 @@ def scan(remote, texts, sizes, metadata):
             raise ValueError("Unexpected Steam path")
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha1").hexdigest()
-        extras.append(dict(file=name, sha1=digest, size=sizes[key],
+        extras.append(dict(file=name, sha1=digest, sha256=file_hash(path), size=sizes[key],
                            sameContentIn=[key for key, text in texts.items() if digest in text]))
+    if history:
+        workshop = b""
+        if b"WorkshopUpload" in sizes:
+            workshop = (remote / "WorkshopUpload").read_bytes()
+            save = bson.decode(workshop)
+            if not isinstance(save.get("ObjectStates"), list):
+                raise ValueError("Unrecognized WorkshopUpload")
+        history_evidence(extras, git_objects(), workshop)
+        print(f"Unindexed content matches: {sum(bool(r['gitHandles']) for r in extras)} in Git, "
+              f"{sum(bool(r['workshopUploadHandles']) for r in extras)} in WorkshopUpload")
     verify()
     return dict(indexed=rows, withoutUrl=extras, metadata=list(metadata))
 
@@ -103,6 +147,7 @@ def main():
     source.add_argument("--game-dir", type=Path)
     source.add_argument("--remote", type=Path, help="Local snapshot for offline preview only")
     parser.add_argument("--update-legacy", action="store_true")
+    parser.add_argument("--history", action="store_true", help="Compare unindexed files with Git and WorkshopUpload")
     args = parser.parse_args()
     if args.remote and args.update_legacy:
         parser.error("Use a verified Steam inventory to update legacy")
@@ -116,7 +161,7 @@ def main():
         metadata = {k: file_hash(remote / k) for k in ("CloudInfo.bson", "CloudFolder.bson")}
     else:
         remote, sizes, metadata = check_steam_cloud.snapshot(args.game_dir)
-    report = scan(remote, texts, sizes, metadata)
+    report = scan(remote, texts, sizes, metadata, args.history)
     path = ROOT / "dist/cloud-usage.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")

@@ -8,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import bson
 
@@ -59,6 +60,30 @@ class UsageTests(unittest.TestCase):
         del self.sizes[b"other"]
         with self.assertRaisesRegex(ValueError, "differ"):
             self.scan()
+
+    def test_history_does_not_authorize_legacy(self):
+        digest = hashlib.sha1(b"active").hexdigest().upper().encode()
+        git = [b"/ugc/42/" + digest, b"\\/ugc\\/43\\/" + digest, b"/ugc/44/" + digest + b"0"]
+        workshop = bson.encode({"ObjectStates": [{"url": "/ugc/42/" + digest.decode()}]})
+        for name, data in [("WorkshopUpload", workshop), ("duplicate", b"active")]:
+            (self.remote / name).write_bytes(data)
+            self.sizes[name.encode()] = len(data)
+        with patch.object(usage, "git_objects", return_value=git):
+            report = usage.scan(self.remote, {}, self.sizes, self.meta, history=True)
+        extras = {r["file"]: r for r in report["withoutUrl"]}
+        self.assertEqual(extras["other"]["gitHandles"], ["42", "43"])
+        self.assertEqual(extras["other"]["workshopUploadHandles"], ["42"])
+        self.assertEqual(extras["other"]["sameBytesAs"], ["duplicate"])
+        self.assertEqual(extras["WorkshopUpload"]["gitHandles"], [])
+        self.assertEqual(len(usage.merge([], report["indexed"])), len(self.items))
+        self.assertTrue(all("oldUrl" not in row for row in extras.values()))
+
+    def test_unknown_workshop_format(self):
+        data = bson.encode({"Unexpected": True})
+        (self.remote / "WorkshopUpload").write_bytes(data)
+        self.sizes[b"WorkshopUpload"] = len(data)
+        with self.assertRaisesRegex(ValueError, "WorkshopUpload"):
+            usage.scan(self.remote, {}, self.sizes, self.meta, history=True)
 
     def test_changed_metadata(self):
         self.meta["CloudInfo.bson"] = "changed"

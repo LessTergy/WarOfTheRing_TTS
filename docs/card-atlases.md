@@ -181,6 +181,20 @@ npm run atlases:upload -- all --execute
 
 `npm run cloud:usage -- --update-legacy` требует сверки через Steamworks. Для каждого отсутствующего в текущем моде адреса создаётся запись с reason равным missingFromCurrentMod, датой обнаружения detectedAt, oldUrl, cloudPath, sha256, size в байтах и sameContentIn. История замены для этих записей неизвестна. При повторном запуске сохраняются дата и существующие привязки, вернувшиеся в мод адреса снимаются с очереди. Нельзя выбирать файл для удаления только по cloudPath. Проверка прежних изданий и подтверждение конкретных файлов обязательны при релизе.
 
+#### Файлы вне CloudInfo
+
+`npm run cloud:usage -- --history` дополняет withoutUrl в `dist/cloud-usage.json`. Поля gitHandles и workshopUploadHandles показывают идентификаторы из ссылок с тем же SHA-1 в доступной истории Git по всем локальным ссылкам и в снимке WorkshopUpload. Поле sameBytesAs перечисляет другие файлы вне CloudInfo с тем же SHA-256. Нужен полный клон для проверки всей истории. Совпадения не доказывают, что идентификатор принадлежит конкретному файлу аккаунта. Даже с `--update-legacy` они не попадают в реестр автоматически.
+
+29.12.2026 · Проверены 468 коммитов до `2197665` включительно. Отдельно сверены локальные сохранения, кеш Workshop, журналы и Steamworks. Для 25 файлов SHA-256 байтов FileRead совпал с локальной копией. FilePersisted подтвердил 24 изображения. [Steamworks](https://partner.steamgames.com/doc/api/ISteamRemoteStorage#GetUGCDetails) не дал дополнительных привязок. В кеше UGC было 0 записей, GetUGCDetails не подтвердил два идентификатора из стороннего мода. FileShare не вызывался.
+
+| Файлы | Результат |
+|---|---|
+| 10 JPG с именами TdgVH10, q8WxlSW, xIjLNdf, d5CNd47, uraFfg3, W9Lg9qo, 2hWr1KE, lJvFkaC, CodWZg4, wMo7ot8 | По одному совпадению UGC на хеш. Эти ссылки есть в Git, WorkshopUpload, EN и RU. |
+| 4 JPG с именами sxBUfEY, scS3wpV и вариантами с префиксом httpiimgurcom | Две пары одинаковых файлов. В кеше стороннего мода DevKev (Workshop 1831369203) есть ссылки с этими хешами. Связь с конкретным файлом владельца не установлена. |
+| 9 PNG с именами Shadow Stronghold, Grey Havens, Rivendell, Helms Deep, Woodland Realm, Erebor, Lorien, Minas Tirith, Dol Amroth | В RU/StrongholdBox есть одноимённые JPG с другими байтами. Для PNG адреса не найдены. |
+| RU_Map_alpha_outside generation.jpg | Адрес не найден. Вместе с предыдущими 13 файлами занимает 44 861 892 байта. |
+| WorkshopUpload | Сохранение BSON «Война Кольца (War of the Ring)», 315 объектов. Журнал Steam подтвердил отправку 25.12.2026. При проверке FilePersisted вернул false. Исключено из очистки ресурсов. |
+
 ## Устаревшие текстуры
 
 При каждой замене облачной текстуры добавляй запись в [реестр](../mod/legacy-textures.json) и коммить её вместе с изменением ссылок. Сохраняй старую текстуру на прежнем месте, чтобы не менять URL у старых сохранений. Это правило действует и при ручной публикации. Локальная пересборка JPG без смены URL не создаёт запись.
