@@ -1,1 +1,362 @@
-[]
+[
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214966615/00BCBE53D9045AFB1A5758F4ED05F54719C5789F/",
+    "cloudPath": "/WarOfTheRing/Legacy/Characters.jpg",
+    "sha256": "4deaa2ae649f5201760b673ed6509f252eb6d3f7ffb883f5655b212f4b0b673b",
+    "size": 10458450,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392260898198/011CC5DC1A64A751FBE77D1FAD00CB946FD7C744/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/SH_Strategy_Event_Cards.jpg",
+    "sha256": "ffe31211b7743fa6be49fc892a82793169c12acec3f1061c148e2249a9cb36e2",
+    "size": 18567831,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214941324/07EC6295213168B1A41330678C463068820676E5/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18369222591428846087CF37CAD6A858172BE8BB2FA2B93E03163EA68A1.jpg",
+    "sha256": "cd85243b60e5a696341673d5b6183c628dc53f0fc9d366efbc2e482750f5f96c",
+    "size": 652276,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2413438007916659907/1C7F0B7B7329A64260E15B2161C9320B4C955EE4/",
+    "cloudPath": "/WarOfTheRing_RU/PDF/WotR - Base rules.pdf",
+    "sha256": "047b64a5e2b796fd850f7db12ac10d7016e2d3bc3fe76de4c27021a8da7c421f",
+    "size": 7039394,
+    "sameContentIn": [
+      "source",
+      "ru"
+    ]
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214959552/20483A48A8B6ADE7FB65E4BA24A19855FE14E19D/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142898416B0ACA261893BFB83D4D363D34113FCBFF67BAA13.jpg",
+    "sha256": "44668af80ace404c86af43c6a2f9d0887f4f5180f5e07ef0ce4a3a81a3715eae",
+    "size": 7130213,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214929468/26C1C394F780F3AB4E2500C220C7EFC5FE921321/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142829000E4338EF9260AEFE94AD7CF8C867DDD20B20935BB.jpg",
+    "sha256": "ead317678e81ef6b4c5ba6c7d53e1f762a71e774fcb3f886f0ee5336c490c194",
+    "size": 686956,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214932432/2738FFF578BCFAA49A175B25669CE47AB0D4496C/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142884797D70CB9FD51D1C871FE41549C4F697C6ED88166C7.jpg",
+    "sha256": "6e2115e190b92e04142e6ae8650c59d24f3af68e546f0285fca087ba07e07031",
+    "size": 666902,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214950937/29DA5BE7F53E726CFABDB50F4B528F03F4DC365E/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18369222591428296139D485A25523F48EE540948BC714447D4795998C1.jpg",
+    "sha256": "bd5b7eb22f60fd2b780724ed550320a428b36e5cfc827bf9e1584bf36b974de7",
+    "size": 801634,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392260919147/2CE72F40C743DE038E9E21D57081D4FEC6825134/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/FP_Strategy_Event_Cards.jpg",
+    "sha256": "4aefc4fd91817d1904738caf308cb590fbf9742fd10ba20dedbd1179aa7ef44f",
+    "size": 15905856,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809885772382/30659B893ABEE1DB57951F18B2A08D1EEF2116D8/",
+    "cloudPath": "/WarOfTheRing_ENG/Legacy/FP_Strategy_Event_Cards.jpg",
+    "sha256": "e169691f03409468cf143942ece0c074f3e65692bf6183dec3066bb3055297ef",
+    "size": 13285430,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447234026482687741/33B788BE3FF5985D0A24D9D8E5F8D9EA70D103E3/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/SH_Character_Event_Cards.jpg",
+    "sha256": "9eae97a432403e7c8624adfd55ad531fa290d603736f66f4944ed08bc43b04dd",
+    "size": 21917223,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214943822/38B17D98DD3FDEEBD2BDA2724D35EEED5AFD4439/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc183692225914288941473CBEA26AC5EC7CD7DC3D48B03B39D59B9086E91.jpg",
+    "sha256": "8e08c6050d013eb7809d9e5b437865ab3c826193c3ab99df8150fbff302c0531",
+    "size": 576076,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214934417/390E21FBD876A1DBE8EF86D97C20FA50545C30C0/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc183692225914288714137C07E9D061F1E8DCBFE309294FFC8F078B259AD.jpg",
+    "sha256": "e7deab8141ea913cef6fe7323acb0a7bd6f5ea49d9c7436f96d997e457bac002",
+    "size": 696345,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392260940938/3C81DE5EB1972412AD12288F6449C34331C0B150/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/Characters_Text.jpg",
+    "sha256": "d7d3bcc43b423280095f2540fcb3b11c1e0db7eb49e297056deb212bec2e011f",
+    "size": 17643872,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214956857/4BDC1DDAAF6AB14793017A17EE7FEC10073CE297/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142876332DE209638AEE1E748AAEFEBF6BAD0BEB4384642DC.jpg",
+    "sha256": "23cbfe1fdbb965228e7469f859010dd72ef0521369a6a4f56cc2bc23332faf20",
+    "size": 7514553,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2413438007916668930/4C47BFD47BF1457B603CDC98EDBEEB10A1BC7B17/",
+    "cloudPath": "/WarOfTheRing_RU/PDF/WotME - Rules.pdf",
+    "sha256": "d66535f76f1363a99cf273bcdb17bf20aa98fa91db96bc0c7d77599b87223f7c",
+    "size": 9600876,
+    "sameContentIn": [
+      "source",
+      "ru"
+    ]
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214928657/60990F491C1025558DE4606ED82F101D383F03D0/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142826998EEB8B375DF4BC343FB1A2EDFB8B6FA03106D0F81.jpg",
+    "sha256": "d3e376395ed792bdc0eb93fc89c48ad60c6215c3b982891f3ebf91663a968832",
+    "size": 678231,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392260931677/6563DE040A9636ABA9FFB3866711ED736E46024C/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/FP_Character_Event_Cards.jpg",
+    "sha256": "6bad1613f6822e9b8a6e12a4685683145ca07b5c14fe95662f488e6344b8fa8f",
+    "size": 21068382,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214963220/72310C530B908BB8BD0F87D547F88FE24B66A1AD/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc183692225914289235088A32BDC33FAA7E2548BD9486900884D8A7D252A.jpg",
+    "sha256": "302a83327d7ebf976ba78d82fdce4ce19b0eff8d457bb4dacf738a0abd598fc3",
+    "size": 12558025,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2449484558562185633/72D05AFC0A84C3BF28D032835334447BF31AB5F5/",
+    "cloudPath": "/WarOfTheRing_RU/Legacy/Map New.jpg",
+    "sha256": "7e4d7169734878995fb97c2abb91177df1bdc61f3d8e41574cec503ff13b2ed4",
+    "size": 16755971,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214927574/7B7CDD64918E18282A071AE247DFE9CC2A7E16F2/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18369222591428262099D945992C6CE2FB51AACD61FB0356BE2649FBF62.jpg",
+    "sha256": "0d3f2f1ea94b45a10aa282733ff88d91279e878242987117798fab9b2149e01e",
+    "size": 672222,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214937384/861F23C71FEF74BDF775D730BF48E774291F3A5C/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142889141C38D63C8F1CD2E585020FA636283AA83E2668EEA.jpg",
+    "sha256": "b7bb8091f17e6bf6ee2f7e43c27b0feb303354ff603b597d0dedcfa0399968ea",
+    "size": 654216,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809891002775/8C5372024390F2905119635A655B3BFB41254674/",
+    "cloudPath": "/WarOfTheRing_ENG/Legacy/SH Character Event Cards.jpg",
+    "sha256": "bdebcac246e0a54a564500ebd53a28eaad7904076fdcae2d4eb12ea443e4cdec",
+    "size": 9439088,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214949788/92AC928318F0A8F4C1B25A4451E541A887615C59/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18369222591428275051DCBB4C47D86154877487A0A25CAD766563E27C2.jpg",
+    "sha256": "e48ed685191bd354a76440178cb2c7aece4cb957324af25edcd19c96df59f10c",
+    "size": 722437,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214947158/92E187B5ED4050354753A2E35A0F60CBD9953A52/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18369222591428264432CCB88A17959F56D719540A750FEF4692E97C789.jpg",
+    "sha256": "807b882b33f30db9e599ef1767161355100a8c248162b86e189a09ab33a6d45e",
+    "size": 704186,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214942807/94375AA3E6FAD74E407E3951BA9CF8B5D6D921AF/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142887366890C60812B4B7ED47C33CF68CB96D874F60F251D.jpg",
+    "sha256": "8f793e91d77ae272e0ace8d57bd8ca3b93e1b09044549c374230a2d387bae131",
+    "size": 649545,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214916373/9A81495B08BCA3CA9C280185A1A29E5C73BA5E75/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142858618A1B1C77527E097849C8CBA10714BD8D9E0C705D8.jpg",
+    "sha256": "a50b8aa12d749ab5771ddcdcd814ce1a85e07d771141b72a63e38239e01e4d71",
+    "size": 11275476,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809891095337/A355C968759F1D5567A489522D86A47BF5C9B6FF/",
+    "cloudPath": "/WarOfTheRing_ENG/Legacy/SH Strategy Event Cards.jpg",
+    "sha256": "a13b4530f6413e968d06c54d80ebb74b3aa84ebeabe527fac4bbb1ab9ff56eec",
+    "size": 8697899,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392260908177/A9C180F02672E4D984E4613B73ABFAD2FA8C7357/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/SH_Character_Event_Cards.jpg",
+    "sha256": "397c6beb0f38dc4bd9258b99088a385acca5e7ae7fdd6921722a4c0c6fdf2046",
+    "size": 20153424,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809884697540/AAB3A630A38893D66F57871AF6877150FAC79635/",
+    "cloudPath": "/WarOfTheRing_RU/Legacy/Map.jpg",
+    "sha256": "cc32e2d184542193d15f4af9cacb09407d546fcdef9e3e0236062a63b7d19482",
+    "size": 7758009,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809884565336/BF3F3AB023060C5B7660FA0580924453739C2001/",
+    "cloudPath": "/WarOfTheRing_ENG/Legacy/FP_Character_Cards_Base.jpg",
+    "sha256": "724b16dc9cf7593670c542f59abf2018100c8bd3f3dc2534fcd3414492a5a35c",
+    "size": 17123821,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214924433/C146565AC3BAFF857F7AA290955721D15CB50DFA/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc18616906119682862812D3C4091855DAF7493A7408C89D99D39D5052DD6.jpg",
+    "sha256": "f9c08bf46f49eaa303882c4e34e594d1c7630b77bc701e20e354ecc4016cff1f",
+    "size": 18943178,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809886562297/CA9D56ADEE24579E6CCD67F593D28985595496BA/",
+    "cloudPath": "/WarOfTheRing_Common/Cards/Legacy/Characters_Cards_Covers.jpg",
+    "sha256": "6e85b114535660465fca67a00607464051ef9b858595833eaa3f5db85de45dd3",
+    "size": 8790299,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5810280809886560761/D3B76E346EC21CA07BB382DC846233164C4B47D3/",
+    "cloudPath": "/WarOfTheRing_ENG/Legacy/Characters_Cards_Text.jpg",
+    "sha256": "c88df807dbb2baa78e5bd53869d5e3248d809ffd94a1752b3af3e0e7a393083d",
+    "size": 8312412,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2277197144476402100/D932A4E54F210BCC158C808CC3080DE9C47D759E/",
+    "cloudPath": "/WarOfTheRing/Legacy/Balrog.obj",
+    "sha256": "000f59c51d4e82b5ee7972e4b4ffb4f4cd33c0b956f38284af4374d9937bdc5b",
+    "size": 355554,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214904071/DF1A9A55EDF915FBF80FE86EB1FC3FDE0D6F0FA1/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc183692225914284674190EB36AA0C103B730BAD1690D185D53340597047.jpg",
+    "sha256": "966507c2d3fac2aa0a58bccd8d0e692e82376a9940f14bcee737ff794caba30d",
+    "size": 12162820,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2413438007916664934/E691EDDAD50DDF38512A60D0FDA4E07217E3B952/",
+    "cloudPath": "/WarOfTheRing_RU/PDF/LotME - Rules.pdf",
+    "sha256": "53cd03cc140a3222d99ea04809f2f0c0a21434cf1c1c0abb89ce3938512c37d1",
+    "size": 10379861,
+    "sameContentIn": [
+      "source",
+      "ru"
+    ]
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/5991546899214961481/EFBCD9885EF7A60AC1FEDF07ED872421D23882E5/",
+    "cloudPath": "/WarOfTheRing/Legacy/httpcloud3steamusercontentcomugc1836922259142895222DD0ED64BD5B2E65B7AA5112A47F5272A1B5AFC4D.jpg",
+    "sha256": "589804feec1d9e2490d5d6e5eec9598e3e86d9e92e86d02fef3651404a964bf5",
+    "size": 9671425,
+    "sameContentIn": []
+  },
+  {
+    "reason": "missingFromCurrentMod",
+    "detectedAt": "2026-12-29",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447233392261188003/F629A8F4BC4442076434A3448BCEAA53E1E6B1A6/",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Legacy/KoME_Cards.jpg",
+    "sha256": "b5e7f0a016094770969893f4069c5546120023508603631c4d5cb405eed7fbd9",
+    "size": 19090364,
+    "sameContentIn": []
+  }
+]

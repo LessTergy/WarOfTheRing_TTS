@@ -11,6 +11,7 @@
         "atlases:plan": "uv run --script tool/python/plan_atlases.py --dry-run",
         "cloud:check": "uv run --script tool/python/check_steam_cloud.py",
         "cloud:format": "uv run --script tool/python/check_cloud_format.py",
+        "cloud:usage": "uv run --script tool/python/cloud_usage.py",
         "atlases:upload": "uv run --script tool/python/upload_atlases.py",
         "cards:sync": "uv run --script tool/python/build_atlases.py all --promos --sync-community",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",

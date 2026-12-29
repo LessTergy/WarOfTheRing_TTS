@@ -156,6 +156,7 @@ def compare(reader, remote, urls):
     if reader.inventory() != sizes:
         raise RuntimeError("Steam file list changed during check")
     print(f"Verified {len(urls)} RU atlases via ISteamRemoteStorage")
+    return sizes, metadata
 
 
 def probe(reader, steam, urls):
@@ -166,25 +167,24 @@ def probe(reader, steam, urls):
         try:
             account = reader.connect()
             remote = steam / "userdata" / str(account) / str(APP_ID) / "remote"
-            compare(reader, remote, urls)
+            return remote, *compare(reader, remote, urls)
         finally:
             reader.shutdown()
 
 
-def main():
+def snapshot(game_dir=None):
     import winreg
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--game-dir", type=Path, help="TTS installation in another Steam library")
-    args = parser.parse_args()
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
         steam = Path(winreg.QueryValueEx(key, "SteamPath")[0])
-    game = args.game_dir or steam / "steamapps/common/Tabletop Simulator"
+    game = game_dir or steam / "steamapps/common/Tabletop Simulator"
     urls = planner.select(planner.read(planner.ROOT / "mod/locales/ru.json"), ["all"])
-    probe(Reader(load_client(game)), steam, urls)
+    return probe(Reader(load_client(game)), steam, urls)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game-dir", type=Path, help="TTS installation in another Steam library")
     try:
-        main()
+        snapshot(parser.parse_args().game_dir)
     except (OSError, ValueError, RuntimeError, AttributeError, bson.errors.InvalidBSON) as error:
         sys.exit(str(error))

@@ -1,0 +1,143 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pymongo==4.20.3"]
+# ///
+"""Find unused TTS Steam URLs in current EN/RU builds. Never remove cloud files."""
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import bson
+
+import check_cloud_format
+import check_steam_cloud
+from plan_atlases import ROOT, STEAM_URL, cloud_path, file_hash, inventory
+
+
+def references():
+    # Include script/XML literals and inactive profile bindings, but never the legacy list.
+    inputs = [p for d in ("mod/src", "mod/locales") for p in (ROOT / d).rglob("*") if p.is_file()]
+    texts = {"source": "\n".join(p.read_text(encoding="utf-8-sig") for p in inputs)}
+    with TemporaryDirectory() as temp:
+        target = Path(temp) / "WarOfTheRing.json"
+        for lang in ("en", "ru"):
+            subprocess.run(["node", "node_modules/ts-node/dist/bin.js", "tool/main.ts", "compile",
+                            "mod/src/WarOfTheRing.json", str(target), "--lang", lang], cwd=ROOT, check=True)
+            text = (target.parent / lang / target.name).read_text(encoding="utf-8-sig")
+            if not json.loads(text).get("ObjectStates") or "/ugc/" not in text:
+                raise ValueError(f"Incomplete {lang} build")
+            texts[lang] = text
+    return {key: text.lower().replace("\\/", "/") for key, text in texts.items()}
+
+
+def classify(items, texts):
+    rows = []
+    for name, item in sorted(items.items()):
+        url = item["URL"]
+        handle, digest = url.lower().rstrip("/").split("/")[-2:]
+        # A CDN alias or a different content revision of the same handle is still protected.
+        used = [key for key, text in texts.items() if handle in text]
+        same = [key for key, text in texts.items() if digest in text]
+        folder = cloud_path(item["Folder"]) if item["Folder"] else ""
+        rows.append(dict(file=name, oldUrl=url, cloudPath=folder + "/" + item["Name"],
+                         size=item["Size"], usedBy=used, sameContentIn=same))
+    return rows
+
+
+def scan(remote, texts, sizes, metadata):
+    def verify():
+        files = {p.name.encode(): p.stat().st_size for p in remote.iterdir() if p.is_file()}
+        if files != sizes or any(file_hash(remote / k) != v for k, v in metadata.items()):
+            raise ValueError("Steam inventory and local snapshot differ")
+
+    verify()
+    check_cloud_format.audit(remote)
+    _, items = inventory(remote)
+    rows = classify(items, texts)
+    for row in rows:
+        if not row["usedBy"]:
+            row["sha256"] = file_hash(remote / row["file"])
+    extras = []
+    for key in sorted(sizes):
+        name = key.decode()
+        if name in items or name in metadata:
+            continue
+        path = remote / name
+        if path.is_symlink() or path.resolve().parent != remote.resolve():
+            raise ValueError("Unexpected Steam path")
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha1").hexdigest()
+        extras.append(dict(file=name, sha1=digest, size=sizes[key],
+                           sameContentIn=[key for key, text in texts.items() if digest in text]))
+    verify()
+    return dict(indexed=rows, withoutUrl=extras, metadata=list(metadata))
+
+
+def merge(previous, rows):
+    if not isinstance(previous, list) or not all(isinstance(r, dict) and isinstance(r.get("oldUrl"), str)
+                                                 for r in previous):
+        raise ValueError("Invalid legacy register")
+    def identity(row):
+        url = row["oldUrl"]
+        return url.rstrip("/").split("/")[-2] if STEAM_URL.fullmatch(url) else url
+
+    active = {identity(r) for r in rows if r["usedBy"]}
+    result = [r for r in previous if identity(r) not in active]
+    known = {identity(r) for r in result}
+    for row in rows:
+        if not row["usedBy"] and identity(row) not in known:
+            result.append(dict(reason="missingFromCurrentMod", detectedAt=date.today().isoformat(),
+                               oldUrl=row["oldUrl"], cloudPath=row["cloudPath"], sha256=row["sha256"],
+                               size=row["size"], sameContentIn=row["sameContentIn"]))
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--game-dir", type=Path)
+    source.add_argument("--remote", type=Path, help="Local snapshot for offline preview only")
+    parser.add_argument("--update-legacy", action="store_true")
+    args = parser.parse_args()
+    if args.remote and args.update_legacy:
+        parser.error("Use a verified Steam inventory to update legacy")
+    registry = ROOT / "mod/legacy-textures.json"
+    if args.update_legacy:
+        previous = json.loads(registry.read_bytes())
+    texts = references()
+    if args.remote:
+        remote = args.remote
+        sizes = {p.name.encode(): p.stat().st_size for p in remote.iterdir() if p.is_file()}
+        metadata = {k: file_hash(remote / k) for k in ("CloudInfo.bson", "CloudFolder.bson")}
+    else:
+        remote, sizes, metadata = check_steam_cloud.snapshot(args.game_dir)
+    report = scan(remote, texts, sizes, metadata)
+    path = ROOT / "dist/cloud-usage.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+    unused = [r for r in report["indexed"] if not r["usedBy"]]
+    print(f"{len(sizes)} files, {len(unused)} unused URLs ({sum(r['size'] for r in unused)} bytes), "
+          f"{len(report['withoutUrl'])} unindexed. See dist/cloud-usage.json")
+    if args.update_legacy:
+        updated = merge(previous, report["indexed"])
+        if updated != previous:
+            with TemporaryDirectory(dir=registry.parent) as temp:
+                pending = Path(temp) / registry.name
+                pending.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n",
+                                   encoding="utf8", newline="\n")
+                if json.loads(registry.read_bytes()) != previous:
+                    raise ValueError("Legacy register changed during scan")
+                pending.replace(registry)
+        print(f"Legacy entries: {len(previous)} -> {len(updated)}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, bson.errors.BSONError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

@@ -173,6 +173,14 @@ npm run atlases:upload -- all --execute
 
 На 28.12.2026 в публичном [External Editor API](https://api.tabletopsimulator.com/externaleditorapi/) и Lua API нет документированного способа загрузить локальный файл в указанную папку Cloud Manager. В TTS открой [Upload → Cloud Manager](https://kb.tabletopsimulator.com/custom-content/cloud-manager/), перейди в нужную папку и [выбери сразу несколько JPG](https://www.tabletopsimulator.com/news/patch-notes/v13-1-native-file-browser-cloud-manager-and-rewind-time-improvements-optimizations-and-much-more). Нажатие на загруженный ресурс копирует его URL. У соответствующего ключа `atlas.<имя>` в `mod/locales/ru.json` потребуется обновить адрес и проверить обе сборки. Во время локальной сборки нет сетевой публикации.
 
+### Поиск неиспользуемых ссылок
+
+Закрой TTS, дождись синхронизации Steam и выполни `npm run cloud:usage`. [Скрипт](../tool/python/cloud_usage.py) сверяет список Steamworks со снимком 286160/remote и проверяет формат каталога. Временные сборки EN и RU не заменяют сохранения в dist. Для автономного отчёта по копии укажи `-- --remote "D:\snapshot\286160\remote"`. Для другой библиотеки Steam доступен `-- --game-dir "D:\SteamLibrary\steamapps\common\Tabletop Simulator"`.
+
+В локальном `dist/cloud-usage.json` раздел indexed содержит адреса из CloudInfo. Поле usedBy показывает, где встречается идентификатор UGC, включая Lua, XML, исходники и профили. Так смена домена не делает ресурс кандидатом. Поле sameContentIn показывает совпадение SHA-1 с текстом ссылок, в том числе при другом идентификаторе. Раздел withoutUrl перечисляет файлы вне CloudInfo без служебных BSON. Для них проверяется SHA-1 содержимого. Совпадение хеша не устанавливает адрес файла.
+
+`npm run cloud:usage -- --update-legacy` требует сверки через Steamworks. Для каждого отсутствующего в текущем моде адреса создаётся запись с reason равным missingFromCurrentMod, датой обнаружения detectedAt, oldUrl, cloudPath, sha256, size в байтах и sameContentIn. История замены для этих записей неизвестна. При повторном запуске сохраняются дата и существующие привязки, вернувшиеся в мод адреса снимаются с очереди. Нельзя выбирать файл для удаления только по cloudPath. Проверка прежних изданий и подтверждение конкретных файлов обязательны при релизе.
+
 ## Устаревшие текстуры
 
 При каждой замене облачной текстуры добавляй запись в [реестр](../mod/legacy-textures.json) и коммить её вместе с изменением ссылок. Сохраняй старую текстуру на прежнем месте, чтобы не менять URL у старых сохранений. Это правило действует и при ручной публикации. Локальная пересборка JPG без смены URL не создаёт запись.
