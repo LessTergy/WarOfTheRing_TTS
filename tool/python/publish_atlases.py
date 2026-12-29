@@ -25,7 +25,12 @@ WARRIORS = CARDS + "/Warriors DLC"
 ROUTES = {f"atlas.{key}": CARDS for key in ("companions", "fateOfErebor", "freeCharacters",
                                            "freeStrategy", "shadowCharacters", "shadowStrategy")}
 ROUTES.update({"atlas.freeFactions": WARRIORS, "atlas.shadowFactions": WARRIORS})
+ROUTES.update(dict.fromkeys(sorted(planner.TILE_KEYS), WARRIORS + "/Factions"))
 INFO = "CloudInfo.bson"
+
+
+def filename(key, sha):
+    return f"RU_{key.removeprefix('atlas.').replace('.', '_')}_{sha[:16]}.jpg"
 
 
 def check_snapshot(client, remote, manifest):
@@ -54,7 +59,7 @@ def select_changes(rows, client, remote, manifest, items, directory):
                 or not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9")):
             raise ValueError(f"Invalid or changed build: {key}")
         token = hashlib.sha1(data).hexdigest().upper()
-        name = f"RU_{key[6:]}_{sha[:16]}.jpg"
+        name = filename(key, sha)
         storage = token + "_" + name
         journal = directory / (sha + ".json")
         expected = dict(account=manifest["account"], key=key, folder=row["folder"],
@@ -223,6 +228,8 @@ def main():
         client = Publisher(steam.load_client(game))
         with steam.session(client, base) as remote:
             rows = planner.plan(planner.ROOT, "ru", args.edition, ["all"], None, remote)
+            if {r["key"] for r in rows} != ROUTES.keys():
+                raise ValueError("Incomplete RU publication set")
             publish(client, remote, rows, args.edition, args.execute)
 
 

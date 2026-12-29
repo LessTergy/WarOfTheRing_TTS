@@ -89,6 +89,24 @@ class ApplyTests(unittest.TestCase):
             app.install(original, updated)
         self.assertEqual({p: p.read_bytes() for p in original}, original)
 
+    def test_tile_sides_cannot_be_swapped(self):
+        tile = "theHillmenOfDunland"
+        fields = ["ImageURL", "ImageSecondaryURL"]
+        keys = [tile + "." + f for f in fields]
+        bindings = [[key, "de70d2", "CustomImage." + f] for key, f in zip(keys, fields)]
+        profile = dict(zip(keys, ["front", "back"]))
+        changes = {keys[0]: {"newUrl": "fixed"}}
+
+        def saves(front, back):
+            obj = dict(Name="Custom_Tile", GUID="de70d2", CustomImage=dict(zip(fields, [front, back])))
+            return {"en": b"same", "ru": json.dumps(obj).encode()}
+
+        with patch.object(app, "ROUTES", dict.fromkeys(keys)):
+            before = saves("front", "back")
+            app.verify_builds(before, saves("fixed", "back"), bindings, profile, changes)
+            with self.assertRaises(ValueError):
+                app.verify_builds(before, saves("back", "fixed"), bindings, profile, changes)
+
     def test_unrelated_save_change(self):
         def saves(url, back):
             deck = {"FaceURL": url, "BackURL": back}

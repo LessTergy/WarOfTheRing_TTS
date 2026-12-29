@@ -16,7 +16,7 @@ import bson
 
 import plan_atlases as planner
 from cloud_backup import account_key
-from publish_atlases import ROUTES
+from publish_atlases import ROUTES, filename
 from steam_publication import DIRECTORY
 
 ROOT = planner.ROOT
@@ -48,7 +48,7 @@ def replacements(rows, receipts, remote, directory):
         url = receipt["url"]
         match = planner.STEAM_URL.fullmatch(url)
         storage = receipt["storage"]
-        if (not match or storage != f"{match[1]}_RU_{key[6:]}_{sha[:16]}.jpg"
+        if (not match or storage != f"{match[1]}_{filename(key, sha)}"
                 or storage not in items
                 or f"/ugc/{receipt['ugc']}/" not in url or items[storage]["URL"] != url
                 or items[storage]["Size"] != receipt["size"] or old == url):
@@ -107,7 +107,7 @@ def verify_builds(before, after, bindings, profile, changes):
         raise ValueError("EN build changed")
     expected = json.loads(before["ru"])
     targets = {(guid, field): (key, card[0] if card else None)
-               for key, guid, field, *card in bindings if key.startswith("atlas.")}
+               for key, guid, field, *card in bindings if key in ROUTES}
     count = len(targets)
     seen = set()
 
@@ -116,6 +116,17 @@ def verify_builds(before, after, bindings, profile, changes):
             for child in value:
                 visit(child)
         elif isinstance(value, dict):
+            for field in ("ImageURL", "ImageSecondaryURL"):
+                target = (value.get("GUID"), "CustomImage." + field)
+                if target not in targets:
+                    continue
+                key, _ = targets.pop(target)
+                if (value.get("Name") != "Custom_Tile" or not key.endswith("." + field)
+                        or value["CustomImage"][field] != profile[key]):
+                    raise ValueError(f"Wrong tile face: {target}")
+                if key in changes:
+                    value["CustomImage"][field] = changes[key]["newUrl"]
+                seen.add(key)
             for deck, entry in value.get("CustomDeck", {}).items():
                 target = (value.get("GUID"), f"CustomDeck.{deck}.FaceURL")
                 if target not in targets:
@@ -130,9 +141,9 @@ def verify_builds(before, after, bindings, profile, changes):
                 visit(child)
 
     visit(expected)
-    if targets or not changes.keys() <= seen or json.loads(after["ru"]) != expected:
-        raise ValueError("Missing bindings or unexpected RU changes outside selected FaceURL fields")
-    print(f"Verified {count} FaceURL bindings, EN byte-identical")
+    if targets or seen != ROUTES.keys() or not changes.keys() <= seen or json.loads(after["ru"]) != expected:
+        raise ValueError("Missing bindings or unexpected RU changes outside selected textures")
+    print(f"Verified {count} texture bindings, EN byte-identical")
 
 
 def install(original, updated):

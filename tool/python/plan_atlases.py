@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import bson
+from faction_tiles import TILE_KEYS
 
 ROOT = Path(__file__).resolve().parents[2]
 STEAM_URL = re.compile(r"https://(?:steamusercontent-a\.akamaihd\.net|steamusercontent\.com)"
@@ -58,11 +59,16 @@ def inventory(remote):
 def select(profile, names):
     urls = {}
     for key, url in profile:
-        if key.startswith("atlas."):
-            if key in urls or not re.fullmatch(r"atlas\.[A-Za-z0-9_]+", key):
+        if key.startswith("atlas.") or key in TILE_KEYS:
+            if key in urls or (key not in TILE_KEYS and not re.fullmatch(r"atlas\.[A-Za-z0-9_]+", key)):
                 raise ValueError(f"Invalid or duplicate key: {key}")
             urls[key] = url
-    keys = list(urls) if names == ["all"] else ["atlas." + n.removeprefix("atlas.") for n in names]
+    if names == ["all"]:
+        keys = list(urls)
+    elif names == ["factionCards"]:
+        keys = sorted(TILE_KEYS)
+    else:
+        keys = [n if n in TILE_KEYS else "atlas." + n.removeprefix("atlas.") for n in names]
     if not keys or len(keys) != len(set(keys)) or not set(keys) <= urls.keys():
         raise ValueError("Select all or unique keys from: " + ", ".join(urls))
     return {k: urls[k] for k in keys}

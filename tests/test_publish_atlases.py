@@ -29,6 +29,7 @@ class BatchTests(unittest.TestCase):
         folders = ["WarOfTheRing_RU", "WarOfTheRing_RU/Cards", "WarOfTheRing_RU/Cards/Warriors DLC",
                    "WarOfTheRing_ENG", "WarOfTheRing_Common", "WarOfTheRing_Common/Cards"]
         self.tree = self.remote / "CloudFolder.bson"
+        folders.insert(4, "WarOfTheRing_RU/Cards/Warriors DLC/Factions")
         self.tree.write_bytes(bson.encode({str(i): f.replace("/", "\\") for i, f in enumerate(folders)}))
         self.info = self.remote / batch.INFO
         self.items = {}
@@ -66,9 +67,9 @@ class BatchTests(unittest.TestCase):
         self.client.write.assert_not_called()
         self.publish()
         self.publish()
-        self.assertEqual(self.client.share.call_count, 8)
-        self.assertEqual(self.client.write.call_count, 9)
-        self.assertEqual(self.http.call_count, 8)
+        self.assertEqual(self.client.share.call_count, 20)
+        self.assertEqual(self.client.write.call_count, 21)
+        self.assertEqual(self.http.call_count, 20)
         self.assertEqual(self.tree.read_bytes(), tree)
         items = bson.decode(self.info.read_bytes())
         for k, v in self.items.items():
@@ -76,6 +77,7 @@ class BatchTests(unittest.TestCase):
         folders = [r["Folder"] for r in items.values()]
         self.assertEqual(folders.count(r"WarOfTheRing_RU\Cards"), 6)
         self.assertEqual(folders.count(r"WarOfTheRing_RU\Cards\Warriors DLC"), 2)
+        self.assertEqual(folders.count(r"WarOfTheRing_RU\Cards\Warriors DLC\Factions"), 12)
 
     def test_refuse_all_before_first_send(self):
         for folder in ("/WarOfTheRing_Common/Cards", "/WarOfTheRing_ENG", "/Unknown", batch.WARRIORS):
@@ -92,7 +94,7 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(self.info.read_bytes(), bson.encode(self.items))
         self.http.side_effect = None
         self.publish()
-        self.assertEqual(self.client.share.call_count, 8)
+        self.assertEqual(self.client.share.call_count, 20)
 
     def test_no_retry_after_unknown_result(self):
         self.client.wait_share.side_effect = TimeoutError()

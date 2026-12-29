@@ -11,6 +11,7 @@ import build_atlases as atlas
 import card_png
 import community_sync as sync
 import illustrator_export
+from faction_tiles import FIELDS, TILES, tile_sources
 from PIL import Image, ImageCms, JpegImagePlugin
 
 
@@ -129,6 +130,42 @@ class AtlasTests(unittest.TestCase):
             card_png.export_community(cards, root / "only", factions_only=True)
             self.assertEqual((root / "all" / "Войны" / "Фракции" / name).read_bytes(),
                              (root / "only" / name).read_bytes())
+
+    def test_tile_incremental(self):
+        paths = [Path(f"ТФ_01_{title.replace(' ', '_')}_{side}.png")
+                 for title in TILES for side in FIELDS]
+        with self.assertRaises(ValueError):
+            tile_sources(paths[:-1])
+        with self.assertRaises(ValueError):
+            tile_sources(paths + paths[:1])
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            stage = dest / "stage"
+            stage.mkdir()
+            cache = atlas.AtlasCache(dest)
+            for path in paths:
+                Image.new("RGB", (112, 100), "white").save(dest / path)
+                cache.entries[path.name] = dict(hash=atlas.digest(dest / path))
+            profile = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+            icc = dest / "System32/spool/drivers/color/sRGB Color Space Profile.icm"
+            icc.parent.mkdir(parents=True)
+            icc.write_bytes(profile)
+            with patch.dict(os.environ, {"SystemRoot": tmp}):
+                atlas.build_tiles(cache, stage, paths)
+                self.assertEqual(len(list(stage.glob("*.jpg"))), 12)
+                cache.publish(stage)
+                atlas.build_tiles(cache, stage, paths)
+                self.assertEqual(list(stage.glob("*.jpg")), [])
+                front = Path("ТФ_01_Горцы_Дунланда_Верх.png")
+                Image.new("RGB", (112, 100), "blue").save(stage / front)
+                cache.entries[front.name]["hash"] = atlas.digest(stage / front)
+                atlas.build_tiles(cache, stage, paths)
+                expected = stage / "theHillmenOfDunland.ImageURL.jpg"
+                self.assertEqual(list(stage.glob("*.jpg")), [expected])
+                with Image.open(expected) as result:
+                    self.assertTrue(result.info["progressive"])
+                    self.assertEqual(result.info["icc_profile"], profile)
+                    self.assertEqual(JpegImagePlugin.get_sampling(result), 0)
 
     def test_faction_pairs(self):
         with self.assertRaisesRegex(ValueError, "Incomplete"):

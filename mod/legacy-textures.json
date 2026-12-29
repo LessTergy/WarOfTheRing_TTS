@@ -449,5 +449,125 @@
     "cloudPath": "/WarOfTheRing_RU/Cards/SH_Strategy_Event_Cards.jpg",
     "size": 22703751,
     "sha256": "286181a53cfe3fa11c01736ace47619d700c7ea3365d8a8efea2a8f736be20e4"
+  },
+  {
+    "language": "ru",
+    "key": "theBroodsOfShelob.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114884392/12F8B30901AF01E9C741B81FB20EAC50F4A9BFFF/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/13268935732093507205/C17E952C661ADD9AA4182A4E02B0159BB462350B/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Shelob_Bottom.jpg",
+    "size": 826094,
+    "sha256": "3a8a3fa8f2794681482aa48f09ad78dea751084ec5161eaa9242b91c529747fe"
+  },
+  {
+    "language": "ru",
+    "key": "theBroodsOfShelob.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114884510/ECD3E44BD4E3EF59FD4247B63CB1C3ACFE232A40/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/12697239532408300242/EA56D55C886705CDE058C4E7EB4C63FB68546FA3/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Shelob_Top.jpg",
+    "size": 577663,
+    "sha256": "a85f05d56581316a38aadeef5228703246481f78a70eb100218b90342e305bb3"
+  },
+  {
+    "language": "ru",
+    "key": "theCorsairsOfUmbar.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114883356/1F0E721E2C617A8C117AC0B3DF0701442A5EB0AB/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/11780112912315439235/002374853B880A409FBBDBCA394DDA2EC3F4ECC6/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Corsair_Bottom.jpg",
+    "size": 828319,
+    "sha256": "de91749afe99538f7371684acbfee8556953d2d30d8304a8437607e8e9b00fb3"
+  },
+  {
+    "language": "ru",
+    "key": "theCorsairsOfUmbar.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114883835/731374F07D662C932656448882065BA6B90EE05A/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/9631082346227150792/6F1D0D374A5F8EC2047034C46792A5A653808654/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Corsair_Top.jpg",
+    "size": 589684,
+    "sha256": "b986d27cee5c8aabc34e1f6b59382f7f04c920ab79c658b90f10bdba1928ca65"
+  },
+  {
+    "language": "ru",
+    "key": "theDeadMenOfDunharrow.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114882448/DB92BF50135BF668BE3D587C498AFED244FDB96A/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/16629988692890020960/B3E7E0598D9D77BA364B33E022F9148B2BDFA4A0/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Deadmen_Bottom.jpg",
+    "size": 715605,
+    "sha256": "cf32d4f3ebe13fccb9ba1ca733a4aba649c408ac01a7e02190866024a06e4971"
+  },
+  {
+    "language": "ru",
+    "key": "theDeadMenOfDunharrow.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114882592/2250F0925C47CF6313069D61CEEDC8879FAEB724/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/12277418440251527581/6933DD4E74C23C3EEFDEE887F9C5B1AEC1704FEA/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Deadmen_Top.jpg",
+    "size": 428884,
+    "sha256": "142c92eeb7fb276dba8644223b8085fde562c4f6c37f61959a22dab441b8083b"
+  },
+  {
+    "language": "ru",
+    "key": "theEaglesOfTheMistyMountains.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114882762/753740C414638F5326FB44693881C25F0AC123E4/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/14572729629984750912/45583F289B7C48FA7E2A1F87667A6F709C8EB9BA/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Eagles_Bottom.jpg",
+    "size": 595284,
+    "sha256": "b53fae4d6e276b8be09c9f6c583cebc5b2a1f47d52521584f184316251ea5568"
+  },
+  {
+    "language": "ru",
+    "key": "theEaglesOfTheMistyMountains.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114882942/483D328D8ECE2D1C63AE17925211ACABD03BC92F/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/11308625426332571753/DE465D7633C1174CE5EC6D36C90C53976443B6CD/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Eagles_Top.jpg",
+    "size": 523286,
+    "sha256": "15eb7f7683ed36c1517c3d2fcc3dafda111d2129933f13d510f35f00d2965356"
+  },
+  {
+    "language": "ru",
+    "key": "theEntsOfFangorn.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114883135/DD1CB680FB2DF7D7EDB4785B503FC3AB2BB9F531/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/14183090537753748922/859EFA6ECE010BB34B1D0423FBCF613A13D4E94C/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Ents_Bottom.jpg",
+    "size": 688865,
+    "sha256": "673bdcca2be505c342d88814f1661df211ce83a5a2239e8b94508880bdd638a8"
+  },
+  {
+    "language": "ru",
+    "key": "theEntsOfFangorn.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114883221/A2B1801E36A02671BCD3BE5B218E9CED4BC46915/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/14877052981449593412/C8E074A2A41846C4AE1544D1092C758F5570D57C/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/FP_Faction_Ents_Top.jpg",
+    "size": 708175,
+    "sha256": "0d683bc6d3dc5eae2fb75a4795c71c97b29e492732e2f0555597d93078cbbdd8"
+  },
+  {
+    "language": "ru",
+    "key": "theHillmenOfDunland.ImageSecondaryURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114884053/72CD9BFAFEBC0BB9A54438643CD7F58EFCB80463/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/10136240618434131561/6D8599FD80E85D9E808EFF1CE0AB4DBE647EFCCE/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Hillmen_Bottom.jpg",
+    "size": 852383,
+    "sha256": "cc8842c958cc316e383b42e078e0b6246377a8f8db2d677029df10fdcbf9d251"
+  },
+  {
+    "language": "ru",
+    "key": "theHillmenOfDunland.ImageURL",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2368419314114884291/599807FAC4E097B0E6D274BC4744465399D1C074/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/17435605431511364343/F3B82DF9E6B6C5D214FAC028B2DEDD2A76D1A520/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/Factions/SH_Faction_Hillmen_Top.jpg",
+    "size": 694388,
+    "sha256": "0bc6b3c57dcade5b4461feac43157e93d2116e7ea81f76f2d53a03448ec94c02"
   }
 ]

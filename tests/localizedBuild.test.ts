@@ -53,6 +53,9 @@ function verifyEdition(language: keyof typeof controls, data: string) {
         const templates = fs.readJsonSync("tool/python/atlas_templates.json");
         const profile = new Map<string, string>(fs.readJsonSync("mod/locales/ru.json"));
         const original = new Map(Object.keys(templates).map(key => [profile.get(key), templates[key]]));
+        const tiles = fs.readJsonSync("tests/factionTileUrls.json");
+        const sides = new Map(Object.keys(tiles).map(key => [profile.get(key), tiles[key]]));
+        let tileFaces = 0;
         let faces = 0;
         const visit = (item: any) => {
             if (!item || typeof item !== "object") return;
@@ -60,10 +63,20 @@ function verifyEdition(language: keyof typeof controls, data: string) {
                 item.FaceURL = original.get(item.FaceURL);
                 faces++;
             }
+            if (item.Name === "Custom_Tile") {
+                for (const field of ["ImageURL", "ImageSecondaryURL"]) {
+                    const active = item.CustomImage?.[field];
+                    if (typeof active === "string" && sides.has(active)) {
+                        item.CustomImage[field] = sides.get(active);
+                        tileFaces++;
+                    }
+                }
+            }
             Object.values(item).forEach(visit);
         };
         visit(save);
         assert.strictEqual(faces, 265);
+        assert.strictEqual(tileFaces, 12);
     }
     assert.strictEqual(hash(save), controls[language].rest, language + " outside panel script");
 }

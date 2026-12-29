@@ -64,6 +64,8 @@ def transfer(rows, remote, directory, execute, manager=None):
     changes = [r for r in rows if r["status"] == "changed"]
     for row in changes:
         expected = FACTIONS if row["key"] in ("atlas.freeFactions", "atlas.shadowFactions") else CARDS
+        if row["key"] in planner.TILE_KEYS:
+            expected = FACTIONS + "/Factions"
         if row["language"] != "ru" or row["folder"] != expected:
             raise ValueError(f"Unexpected RU folder for {row['key']}: {row['folder']}")
     if not changes:

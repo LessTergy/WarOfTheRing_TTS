@@ -21,6 +21,7 @@ import illustrator_export
 from atlas_cache import AtlasCache, digest, signature
 from card_png import FACTION_DIR, FACTION_SOURCE, card_path, export_community, faction_sides
 from illustrator_export import export_pngs
+from faction_tiles import tile_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "dist/atlases/ru"
@@ -166,6 +167,31 @@ def atlas_tile(png, size):
     return png.resize(size, Image.Resampling.LANCZOS)
 
 
+def save_jpeg(image, path, profile):
+    image.save(path, quality=90, subsampling=0, progressive=True, optimize=True, icc_profile=profile)
+
+
+def build_tiles(cache, stage, paths):
+    # Illustrator exports untagged RGB PNGs. Embed the Windows sRGB profile without resampling.
+    srgb = Path(os.environ["SystemRoot"]) / "System32/spool/drivers/color/sRGB Color Space Profile.icm"
+    profile = srgb.read_bytes()
+    recipe = signature(digest(srgb), digest(Path(__file__)), Image.__version__)
+    rebuilt = 0
+    for name, png in tile_sources(paths).items():
+        jpg = Path(name + ".jpg")
+        key = signature(recipe, name, cache.entries[png.as_posix()]["hash"])
+        if cache.matches(jpg, key):
+            continue
+        source = stage / png if (stage / png).exists() else cache.dest / png
+        with Image.open(source) as image:
+            if image.mode != "RGB" or not 1.10 < image.width / image.height < 1.13:
+                raise ValueError(f"Unexpected tile dimensions or mode: {source}")
+            save_jpeg(image, stage / jpg, image.info.get("icc_profile") or profile)
+        cache.entries[jpg.name] = dict(key=key)
+        rebuilt += 1
+    print(f"Rebuilt {rebuilt}/12 faction tile faces")
+
+
 def build(name, atlas, templates, stage, cached=None):
     cols, rows = atlas["shape"]
     cards = atlas["cards"]
@@ -183,8 +209,7 @@ def build(name, atlas, templates, stage, cached=None):
                 path = cached / card["png"]
             with Image.open(path) as png, atlas_tile(png, size) as tile:
                 image.paste(tile, (slot % cols * size[0], slot // cols * size[1]))
-        image.save(stage / f"{name}.jpg", quality=90, subsampling=0, progressive=True,
-                   optimize=True, icc_profile=image.info.get("icc_profile"))
+        save_jpeg(image, stage / f"{name}.jpg", image.info.get("icc_profile"))
     report = dict(grid=[cols, rows], tile=size, slots=cards)
     (stage / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
     print(f"{name}: {len(cards)} cards, {cols}x{rows}, {size[0]}x{size[1]} px/card", flush=True)
@@ -241,6 +266,8 @@ def assemble(cache, source, docs, targets, atlases, templates, stage, community=
         for path in outputs:
             cache.entries[path.as_posix()] = dict(key=key)
 
+    if FACTION_SOURCE in targets:
+        build_tiles(cache, stage, targets[FACTION_SOURCE].values())
     if community:
         for pages in targets.values():
             for path in pages.values():
@@ -282,7 +309,7 @@ def main():
     names = sorted(atlases) if args.atlas == ["all"] or factions_only else sorted(set(args.atlas))
     if not set(names) <= atlases.keys():
         parser.error("Choose all, factionCards or: " + ", ".join(sorted(atlases)))
-    if args.promos and not PROMOS.keys() <= set(names):
+    if args.promos and not factions_only and not PROMOS.keys() <= set(names):
         parser.error("--promos requires both freeFactions and shadowFactions")
     # Published faction faces may already contain the optional cards in slot 20.
     # Keep the original clean templates independent of the current play URLs.

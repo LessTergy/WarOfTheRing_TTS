@@ -113,15 +113,18 @@ for (const locale of ["en", "ru"]) {
         const urls = new Map<string, number>();
         for (const asset of report.assets) urls.set(asset.url, asset.uses.length);
         // The dated asset report describes the original clean templates.
-        const templates = await fs.readJson("tool/python/atlas_templates.json");
+        const templates = {
+            ...await fs.readJson("tool/python/atlas_templates.json"),
+            ...await fs.readJson("tests/factionTileUrls.json"),
+        };
         const current = new Set<string>();
         let count = 0;
         for (const [key, guid, field] of profile.bindings) {
             if (!/URL$/i.test(field)) continue;
             const active = profile.values.get(key) as string;
-            const atlas = ru && key.startsWith("atlas.");
-            const url = atlas ? templates[key] : active;
-            if (atlas) {
+            const published = ru && key in templates;
+            const url = published ? templates[key] : active;
+            if (published) {
                 assert.ok(/^https:\/\/(steamusercontent-a\.akamaihd\.net|steamusercontent\.com)\/ugc\/\d+\/[a-f0-9]{40}\/?$/i.test(active), key);
                 current.add(active);
             }
@@ -138,7 +141,7 @@ for (const locale of ["en", "ru"]) {
             count++;
         }
         assert.strictEqual(count, 300);
-        if (ru) assert.strictEqual(current.size, 8);
+        if (ru) assert.strictEqual(current.size, 20);
         assert.strictEqual(Array.from(urls.values()).filter((n) => n === 0).length, 42);
         assert.strictEqual(deckPattern, profile.values.get("atlas.shadowStrategy"));
         assert.strictEqual(
