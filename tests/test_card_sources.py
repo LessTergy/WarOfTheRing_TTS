@@ -14,9 +14,39 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import card_sources as sources
+import split_card_sources as split
 
 
 class SourceTests(unittest.TestCase):
+    def test_extract_native_pixels_and_protect_working_copy(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "en/atlas.example.jpg"
+            source.parent.mkdir()
+            image = Image.new("RGB", (11, 5), "blue")
+            image.paste("red", (4, 0, 7, 5))
+            image.save(source)
+            rel = source.relative_to(root).as_posix()
+            face = dict(path=rel, box=[4, 0, 7, 5], slot=1, grid=[3, 1], title="A: B?")
+            data = dict(schema=1, files={rel: dict(sha256=sources.digest(source))},
+                        cards={"a/b/101": {"en": face}}, tiles={}, promos=[])
+            index = root / "index.json"
+            index.write_text(json.dumps(data))
+            snapshot = root / sources.digest(index)[:16]
+            snapshot.mkdir()
+            index.rename(snapshot / index.name)
+            source.parent.rename(snapshot / "en")
+            work = root / "work"
+            split.export(snapshot, work)
+            split.export(snapshot, work)
+            result = work / "example/01_101_A_B.png"
+            with Image.open(result) as png, Image.open(snapshot / rel) as jpg:
+                self.assertEqual(png.tobytes(), jpg.crop(face["box"]).tobytes())
+            result.write_bytes(b"manual")
+            with self.assertRaisesRegex(ValueError, "refusing to overwrite"):
+                split.export(snapshot, work)
+            self.assertEqual(result.read_bytes(), b"manual")
+
     def test_reuse_across_commits_checks_files(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
