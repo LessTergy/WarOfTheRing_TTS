@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import build_atlases as atlas
 import card_png
+import community_sync as sync
 import illustrator_export
 from PIL import Image
 
@@ -222,6 +223,88 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(cards["companions"]["cards"][30]["page"], 33)
         for key in atlas.PROMOS:
             self.assertEqual(set(cards[key]["cards"]), set(range(20)))
+
+
+class CommunitySyncTests(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.drive = root / "Война Кольца Карты"
+        self.drive.mkdir()
+        self.cards = root / "cards"
+        self.paths = [Path("Base/Карта.png"), Path("WoME/Фракции/Верх.png")]
+        self.targets = [self.drive / sync.CURRENT / card_png.community_path(p) for p in self.paths]
+        for path in self.paths:
+            (self.cards / path).parent.mkdir(parents=True)
+            Image.new("RGB", (4, 3), "red").save(self.cards / path)
+
+    def publish(self, preview=False):
+        sync.sync_community(self.cards, self.paths, self.drive, preview)
+
+    def test_preview_partial_update_and_repeat(self):
+        legacy = self.drive / "Для сравнения"
+        legacy.mkdir()
+        old = legacy / "Карта.png"
+        old.write_bytes(b"old")
+        self.publish(True)
+        self.assertFalse((self.drive / sync.CURRENT).exists())
+        self.publish()
+        first, second = self.targets
+        self.assertEqual(second.relative_to(self.drive), Path("Актуальные/Войны/Фракции/Верх.png"))
+        untouched = first.stat().st_mtime_ns
+        Image.new("RGB", (4, 3), "green").save(self.cards / self.paths[1])
+        previous = second.read_bytes()
+        self.publish(True)
+        self.assertEqual(second.read_bytes(), previous)
+        sync.sync_community(self.cards, self.paths[1:], self.drive)
+        self.assertEqual(second.read_bytes(), (self.cards / self.paths[1]).read_bytes())
+        with patch.object(sync, "install") as write:
+            self.publish()
+            write.assert_not_called()
+        self.assertEqual(first.stat().st_mtime_ns, untouched)
+        self.assertEqual(old.read_bytes(), b"old")
+
+    def test_conflicts_before_writes_and_missing_drive(self):
+        with self.assertRaises(FileNotFoundError):
+            sync.sync_community(self.cards, self.paths, self.drive / "missing")
+        with self.assertRaises(FileExistsError):
+            sync.sync_community(self.cards, self.paths + [Path("Base/КАРТА.png")], self.drive)
+        self.targets[1].mkdir(parents=True)
+        with self.assertRaises(FileExistsError):
+            self.publish()
+        self.assertFalse(self.targets[0].exists())
+
+    def test_retry_after_interrupted_copy(self):
+        first, second = self.targets
+        second.parent.mkdir(parents=True)
+        second.write_bytes(b"previous")
+        copy = sync.shutil.copyfile
+
+        def interrupt(source, target):
+            if source.name == second.name:
+                target.write_bytes(b"incomplete")
+                raise OSError("drive unavailable")
+            return copy(source, target)
+
+        with patch.object(sync.shutil, "copyfile", side_effect=interrupt), self.assertRaises(OSError):
+            self.publish()
+        self.assertTrue(first.exists())
+        self.assertEqual(second.read_bytes(), b"previous")
+        self.assertFalse(list(self.drive.rglob("*.tmp")))
+        with patch.object(sync, "install", wraps=sync.install) as write:
+            self.publish()
+            self.assertEqual(write.call_count, 1)
+        self.assertEqual(second.read_bytes(), (self.cards / self.paths[1]).read_bytes())
+
+    def test_external_change_during_copy(self):
+        source, target = self.cards / self.paths[0], self.targets[0]
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b"other edit")
+        with self.assertRaises(FileExistsError):
+            sync.install(source, target, sync.digest(source), None)
+        self.assertEqual(target.read_bytes(), b"other edit")
+        self.assertFalse(list(self.drive.rglob("*.tmp")))
 
 
 class IncrementalTests(unittest.TestCase):

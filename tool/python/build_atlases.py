@@ -16,6 +16,7 @@ import pypdfium2 as pdf
 from PIL import Image
 
 import card_corrections
+import community_sync
 import illustrator_export
 from atlas_cache import AtlasCache, digest, signature
 from card_png import FACTION_DIR, FACTION_SOURCE, card_path, export_community, faction_sides
@@ -259,8 +260,19 @@ def main():
     parser.add_argument("--templates", type=Path)
     parser.add_argument("--full", action="store_true", help="Ignore cached exports for the selected cards")
     parser.add_argument("--promos", action="store_true", help="Stage WoME promo images in slot 20")
-    parser.add_argument("--community-dir", type=Path, help="Export PNGs to a new community folder")
+    publication = parser.add_mutually_exclusive_group()
+    publication.add_argument("--community-dir", type=Path, help="Export PNGs to a new community folder")
+    publication.add_argument("--sync-community", type=Path, nargs="?", const=community_sync.DRIVE_ROOT,
+                             help="Sync selected PNGs under an existing Google Drive community root")
+    parser.add_argument("--dry-run", action="store_true", help="Build locally and preview community sync")
     args = parser.parse_args()
+    if args.dry_run and not args.sync_community:
+        parser.error("--dry-run requires --sync-community")
+    if args.sync_community:
+        try:
+            community_sync.destination(args.sync_community)
+        except OSError as error:
+            parser.error(str(error))
     if args.community_dir and args.community_dir.exists():
         parser.error("Choose a new --community-dir to preserve earlier exports")
     factions_only = args.atlas == ["factionCards"]
@@ -305,6 +317,9 @@ def main():
                  {name: atlases[name] for name in names}, templates, stage,
                  args.community_dir, factions_only, AtlasCache(other))
     print(dest)
+    if args.sync_community:
+        selected = [path.relative_to("cards") for pages in targets.values() for path in pages.values()]
+        community_sync.sync_community(dest / "cards", selected, args.sync_community, args.dry_run)
 
 
 if __name__ == "__main__":

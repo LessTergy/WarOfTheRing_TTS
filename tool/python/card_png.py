@@ -110,17 +110,19 @@ def faction_sides(doc):
             yield index, f"{code}_{number:02d}_{title.replace(' ', '_')}_{side}.png"
 
 
+def community_path(relative):
+    edition, *parts = relative.parts
+    return Path(COMMUNITY_FOLDERS[edition], *parts)
+
+
 def export_community(cards, destination, *, factions_only=False):
     """Publish only the current build's PNGs, never overwrite a previous export."""
     destination.mkdir()
     count = 0
     for source in sorted(cards.rglob("*.png")):
-        folder = destination
-        if not factions_only:
-            edition, *subdirs = source.parent.relative_to(cards).parts
-            folder = destination.joinpath(COMMUNITY_FOLDERS[edition], *subdirs)
-            folder.mkdir(parents=True, exist_ok=True)
-        target = folder / source.name
+        path = source.name if factions_only else community_path(source.relative_to(cards))
+        target = destination / path
+        target.parent.mkdir(parents=True, exist_ok=True)
         data = source.read_bytes()
         with target.open("xb") as stream:
             stream.write(data)
