@@ -48,6 +48,23 @@ function verifyEdition(language: keyof typeof controls, data: string) {
     assert.strictEqual(hash(prefs.LuaScript), controls[language].preferences, language + " preferences script");
     delete prefs.LuaScript;
     delete panel.LuaScript;
+    if (language === "ru") {
+        // Preserve the original full-save hash while checking every published face.
+        const templates = fs.readJsonSync("tool/python/atlas_templates.json");
+        const profile = new Map<string, string>(fs.readJsonSync("mod/locales/ru.json"));
+        const original = new Map(Object.keys(templates).map(key => [profile.get(key), templates[key]]));
+        let faces = 0;
+        const visit = (item: any) => {
+            if (!item || typeof item !== "object") return;
+            if (typeof item.FaceURL === "string" && original.has(item.FaceURL)) {
+                item.FaceURL = original.get(item.FaceURL);
+                faces++;
+            }
+            Object.values(item).forEach(visit);
+        };
+        visit(save);
+        assert.strictEqual(faces, 265);
+    }
     assert.strictEqual(hash(save), controls[language].rest, language + " outside panel script");
 }
 

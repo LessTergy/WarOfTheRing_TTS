@@ -179,6 +179,7 @@ def publish(client, remote, rows, edition, execute):
         snapshot = backup.create(remote, sizes, hashes)
         print("Backup:", snapshot.name, flush=True)
     additions, verified = {}, []
+    active_urls = {row["key"]: row["url"] for row in rows}
     for path, journal, record in jobs:
         storage = record["storage"]
         if record["status"] == "new":
@@ -192,7 +193,8 @@ def publish(client, remote, rows, edition, execute):
         result = verify_shared(client, path, record)
         if result != record:
             save(journal, result)
-        verified.append(result)
+        # The receipt retains its original history. The batch binds to today's profile.
+        verified.append(result | {"oldUrl": active_urls[result["key"]]})
         print("Verified", result["key"], result["url"], flush=True)
         if storage not in items:
             additions[storage] = dict(URL=result["url"], Folder=result["folder"].strip("/").replace("/", "\\"),

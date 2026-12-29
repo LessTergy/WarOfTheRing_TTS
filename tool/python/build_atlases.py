@@ -284,6 +284,11 @@ def main():
         parser.error("Choose all, factionCards or: " + ", ".join(sorted(atlases)))
     if args.promos and not PROMOS.keys() <= set(names):
         parser.error("--promos requires both freeFactions and shadowFactions")
+    # Published faction faces may already contain the optional cards in slot 20.
+    # Keep the original clean templates independent of the current play URLs.
+    originals = read(Path(__file__).with_name("atlas_templates.json"))
+    for name in names:
+        atlases[name]["url"] = originals["atlas." + name]
     templates = args.templates
     if not templates:
         home = Path.home()

@@ -369,5 +369,85 @@
     "cloudPath": "/WarOfTheRing_RU/Cards/RU_fateOfErebor_6f71862d5d9c84b6.jpg",
     "sha256": "6f71862d5d9c84b6f1a63cfa188c2f90f87564a8e13d55ae879de580ad27e0d6",
     "size": 8617191
+  },
+  {
+    "language": "ru",
+    "key": "atlas.companions",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447234026482590491/FC0FBED514E0AE20BC23E8E8939100E8614274A6/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/10136229715838279724/EB0A5963B0D4379603B2AC6908B2DE4EA9D9137C/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Character_Cards_Text.jpg",
+    "size": 24727137,
+    "sha256": "adea4c7d0ac4e7f5a0e00295840952901965b43279174a955c733c83db8e5a5e"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.fateOfErebor",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2449475694174044395/08CEBAC2BF9DEB76D7B454FEC379801159D55662/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/13779939616708706548/7DE16A33906FE51BA850B8FCCE3B7462EECBA5D3/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/TFoE_Cards.jpg",
+    "size": 3522855,
+    "sha256": "6162b3778c83465b600a4ea5b5f502fc4d3691e1dfe04aefd3d08ad801642c5a"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.freeCharacters",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447234026482686735/E75D9B1CA8C61C413097244425289B74856A4FC7/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/10972984556394467553/8C50A39EA12FDCC7B597D5A04C03060DB83C5245/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/FP_Character_Event_Cards.jpg",
+    "size": 23092886,
+    "sha256": "e840192b9069aed2278ec48fd51d522210d712931a0ac994bff47e730ecb69a6"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.freeFactions",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2449475694172489580/D2CF71D1AF10397010205667454EB08457FE0E1C/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/17935909437152820789/70E80EDDA163CB9D5C162E28B58621539475B997/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/FP_Faction_Deck.jpg",
+    "size": 9537349,
+    "sha256": "f6673641e25b2fc2522a445bfb169fdb229fd86d397caed342611e9850f2c3e0"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.freeStrategy",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447234026482687369/239A1C467904095EBC9F0A38C974362110A64A44/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/13504488329749172558/715CC1EECAA4EB03A8AFEA727D5D10C7AB5CDFA9/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/FP_Strategy_Event_Cards.jpg.jpg",
+    "size": 19502074,
+    "sha256": "3b2ddf25ec37c965971fd74dbcc962ce27d6093f36451758e3a798953d52976b"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.shadowCharacters",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2397696969483984497/9A990E8A8DF9976808844DF79075FC921CCAB822/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/17951610334911932275/3E5613CA0FC7847FAFC9543DF9D739F6045DB1F3/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/SH_Character_Event_Cards.jpg",
+    "size": 21917542,
+    "sha256": "ced15bd5282587667d9430e8452b6e8347518872b873ebf712bf9b2dfc84a624"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.shadowFactions",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2449475694172490490/A1ABC67E51091880D6C2771C9870275F91D88D78/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/13359073187765280959/BDBF7171477CAE605C1C9F8FD9A3FC7A07291149/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/Warriors DLC/SH_Faction_Deck.jpg",
+    "size": 8656547,
+    "sha256": "21a3553e1794fbfcdf0c738900839baf1b849700535c28e59de3fe83da9408c1"
+  },
+  {
+    "language": "ru",
+    "key": "atlas.shadowStrategy",
+    "oldUrl": "https://steamusercontent-a.akamaihd.net/ugc/2447234026482688056/8B407144F816BFCC90C04A3B784B382A7F2E6074/",
+    "newUrl": "https://steamusercontent-a.akamaihd.net/ugc/14001362684236681490/345B607AEA883718F007B3C89F2E3B05CD94C7C5/",
+    "replacedAt": "2026-12-29",
+    "cloudPath": "/WarOfTheRing_RU/Cards/SH_Strategy_Event_Cards.jpg",
+    "size": 22703751,
+    "sha256": "286181a53cfe3fa11c01736ace47619d700c7ea3365d8a8efea2a8f736be20e4"
   }
 ]

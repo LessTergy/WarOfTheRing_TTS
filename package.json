@@ -16,6 +16,7 @@
         "cloud:erebor": "uv run --script tool/python/share_erebor.py",
         "cloud:register-erebor": "uv run --script tool/python/register_erebor.py",
         "cloud:upload": "uv run --script tool/python/publish_atlases.py",
+        "cloud:apply": "uv run --script tool/python/apply_atlases.py",
         "cloud:format": "uv run --script tool/python/check_cloud_format.py",
         "cloud:usage": "uv run --script tool/python/cloud_usage.py",
         "atlases:upload": "uv run --script tool/python/upload_atlases.py",
