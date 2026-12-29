@@ -122,6 +122,19 @@ def scan(remote, texts, sizes, metadata, history=False):
     return dict(indexed=rows, withoutUrl=extras, metadata=list(metadata))
 
 
+def protect_pending(rows, receipt, current):
+    if receipt.get("status") != "verified" or receipt.get("oldUrl") != current:
+        return
+    for row in rows:
+        if (not row["usedBy"] and row["file"] == receipt["storage"]
+                and row["oldUrl"] == receipt["url"] and row["sha256"] == receipt["sha256"]):
+            row["pendingPublication"] = True
+
+
+def candidate(row):
+    return not row["usedBy"] and not row.get("pendingPublication")
+
+
 def merge(previous, rows):
     if not isinstance(previous, list) or not all(isinstance(r, dict) and isinstance(r.get("oldUrl"), str)
                                                  for r in previous):
@@ -130,11 +143,11 @@ def merge(previous, rows):
         url = row["oldUrl"]
         return url.rstrip("/").split("/")[-2] if STEAM_URL.fullmatch(url) else url
 
-    active = {identity(r) for r in rows if r["usedBy"]}
+    active = {identity(r) for r in rows if not candidate(r)}
     result = [r for r in previous if identity(r) not in active]
     known = {identity(r) for r in result}
     for row in rows:
-        if not row["usedBy"] and identity(row) not in known:
+        if candidate(row) and identity(row) not in known:
             result.append(dict(reason="missingFromCurrentMod", detectedAt=date.today().isoformat(),
                                oldUrl=row["oldUrl"], cloudPath=row["cloudPath"], sha256=row["sha256"],
                                size=row["size"], sameContentIn=row["sameContentIn"]))
@@ -162,10 +175,14 @@ def main():
     else:
         remote, sizes, metadata = check_steam_cloud.snapshot(args.game_dir)
     report = scan(remote, texts, sizes, metadata, args.history)
+    receipt = ROOT / "dist/atlas-publication/erebor-steam.json"
+    if receipt.exists():
+        profile = dict(json.loads((ROOT / "mod/locales/ru.json").read_text(encoding="utf-8-sig")))
+        protect_pending(report["indexed"], json.loads(receipt.read_bytes()), profile["atlas.fateOfErebor"])
     path = ROOT / "dist/cloud-usage.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-    unused = [r for r in report["indexed"] if not r["usedBy"]]
+    unused = [r for r in report["indexed"] if candidate(r)]
     print(f"{len(sizes)} files, {len(unused)} unused URLs ({sum(r['size'] for r in unused)} bytes), "
           f"{len(report['withoutUrl'])} unindexed. See dist/cloud-usage.json")
     if args.update_legacy:

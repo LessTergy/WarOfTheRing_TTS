@@ -56,6 +56,17 @@ class UsageTests(unittest.TestCase):
         self.texts.update(ru="/ugc/22222/", source="/ugc/33333/")
         self.assertEqual(usage.merge(entries, self.scan()["indexed"]), [old])
 
+    def test_pending_publication_is_not_legacy(self):
+        rows = self.scan()["indexed"]
+        row = next(r for r in rows if not r["usedBy"])
+        receipt = dict(status="verified", oldUrl="original", storage=row["file"],
+                       url=row["oldUrl"], sha256=row["sha256"])
+        usage.protect_pending(rows, receipt, "other")
+        self.assertTrue(usage.candidate(row))
+        usage.protect_pending(rows, receipt, "original")
+        self.assertFalse(usage.candidate(row))
+        self.assertEqual(len(usage.merge([], rows)), 1)
+
     def test_incomplete_inventory(self):
         del self.sizes[b"other"]
         with self.assertRaisesRegex(ValueError, "differ"):
