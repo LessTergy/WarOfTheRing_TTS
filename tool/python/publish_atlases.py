@@ -8,6 +8,7 @@ import hashlib
 import http.client
 import sys
 import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -214,23 +215,36 @@ def publish(client, remote, rows, edition, execute):
     print(f"Uploaded {needed} bytes, registered {len(additions)}, verified {len(verified)}")
 
 
-def main():
+@contextmanager
+def publication_lock():
     import msvcrt
+    DIRECTORY.mkdir(parents=True, exist_ok=True)
+    with (DIRECTORY / "upload.lock").open("a+b") as lock:
+        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        yield
+
+
+def run_batch(edition, execute, game_dir=None, preview=None):
+    base, game = steam.installation(game_dir)
+    client = Publisher(steam.load_client(game))
+    with steam.session(client, base) as remote:
+        rows = planner.plan(planner.ROOT, "ru", edition, ["all"], None, remote)
+        if {r["key"] for r in rows} != ROUTES.keys():
+            raise ValueError("Incomplete RU publication set")
+        if preview is not None and preview != (remote, rows):
+            raise ValueError("Steam account or publication plan changed. Preview again.")
+        publish(client, remote, rows, edition, execute)
+        return remote, rows
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--edition", required=True, choices=["standard", "with-promos"])
     parser.add_argument("--game-dir", type=Path)
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    base, game = steam.installation(args.game_dir)
-    DIRECTORY.mkdir(parents=True, exist_ok=True)
-    with (DIRECTORY / "upload.lock").open("a+b") as lock:
-        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-        client = Publisher(steam.load_client(game))
-        with steam.session(client, base) as remote:
-            rows = planner.plan(planner.ROOT, "ru", args.edition, ["all"], None, remote)
-            if {r["key"] for r in rows} != ROUTES.keys():
-                raise ValueError("Incomplete RU publication set")
-            publish(client, remote, rows, args.edition, args.execute)
+    with publication_lock():
+        run_batch(args.edition, args.execute, args.game_dir)
 
 
 if __name__ == "__main__":

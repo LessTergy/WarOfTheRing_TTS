@@ -6,6 +6,7 @@
 import hashlib
 import sys
 import unittest
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
@@ -14,6 +15,7 @@ import bson
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import publish_atlases as batch
+import publish_cards as menu
 
 
 class BatchTests(unittest.TestCase):
@@ -60,6 +62,50 @@ class BatchTests(unittest.TestCase):
 
     def publish(self, execute=True):
         batch.publish(self.client, self.remote, self.rows, "with-promos", execute)
+
+    def interactive(self, answer):
+        self.enterContext(patch.object(menu, "build"))
+        self.apply = self.enterContext(patch.object(menu, "apply"))
+        self.enterContext(patch.object(batch.steam, "installation", return_value=(None, None)))
+        self.enterContext(patch.object(batch.steam, "load_client"))
+        self.enterContext(patch.object(batch, "Publisher", return_value=self.client))
+        self.enterContext(patch.object(batch.steam, "session", side_effect=lambda *_: nullcontext(self.remote)))
+        self.enterContext(patch.object(batch.planner, "plan", side_effect=lambda *_: [dict(r) for r in self.rows]))
+        self.enterContext(patch("builtins.input", side_effect=answer))
+        menu.review("with-promos")
+
+    def test_interactive_cancel(self):
+        self.interactive(["0"])
+        self.client.write.assert_not_called()
+        self.apply.assert_not_called()
+
+    def test_interactive_stale_preview(self):
+        def change(_):
+            self.rows[0]["status"] = "unchanged"
+            return "1"
+        with self.assertRaisesRegex(ValueError, "plan changed"):
+            self.interactive(change)
+        self.client.write.assert_not_called()
+        self.apply.assert_not_called()
+
+    def test_interactive_publish_and_apply(self):
+        self.interactive(["1"])
+        self.assertEqual(self.client.share.call_count, 20)
+        self.apply.assert_called_once_with("with-promos", self.remote, True)
+
+    def test_interactive_failed_upload(self):
+        self.http.side_effect = ValueError("wrong bytes")
+        with self.assertRaisesRegex(ValueError, "wrong bytes"):
+            self.interactive(["1"])
+        self.apply.assert_not_called()
+        self.assertEqual(self.info.read_bytes(), bson.encode(self.items))
+
+    def test_interactive_unchanged(self):
+        for row in self.rows:
+            row["status"] = "unchanged"
+        self.interactive([])
+        self.client.write.assert_not_called()
+        self.apply.assert_not_called()
 
     def test_preview_repeat_and_isolation(self):
         tree = self.tree.read_bytes()

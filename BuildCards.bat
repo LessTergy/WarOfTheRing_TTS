@@ -12,11 +12,15 @@ echo   1   Собрать локально без промокарт
 echo   2   Собрать локально с промокартами
 echo   3   Собрать с промокартами и показать план синхронизации
 echo   4   Собрать с промокартами и обновить Google Диск
+echo   5   Steamworks — собрать и проверить публикацию RU с промокартами
+echo   6   Steamworks — собрать и проверить публикацию RU без промокарт
 echo   0   Выход
 echo.
-choice /c 12340 /n /m "Выберите номер: "
-if errorlevel 6 goto inputError
-if errorlevel 5 goto cancel
+choice /c 1234560 /n /m "Выберите номер: "
+if errorlevel 8 goto inputError
+if errorlevel 7 goto cancel
+if errorlevel 6 goto standardSteam
+if errorlevel 5 goto promoSteam
 if errorlevel 4 goto sync
 if errorlevel 3 goto preview
 if errorlevel 2 goto promos
@@ -42,12 +46,20 @@ if errorlevel 3 goto inputError
 if errorlevel 2 goto cancel
 if not errorlevel 1 goto cancel
 call npm.cmd run cards:sync
+goto summary
+
+:standardSteam
+call npm.cmd run cards:publish -- --edition standard
+goto summary
+
+:promoSteam
+call npm.cmd run cards:publish -- --edition with-promos
 
 :summary
 set "result=%errorlevel%"
 echo.
 if "%result%"=="0" (
-    echo Готово. Итог и путь к результатам указаны выше.
+    echo Готово. Проверьте итог операции выше.
 ) else (
     echo Операция не завершена. Код ошибки %result%. Подробности выше.
 )

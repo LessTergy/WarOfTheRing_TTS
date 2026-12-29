@@ -34,7 +34,9 @@ class LauncherTests(unittest.TestCase):
 
     def test_menu(self):
         for keys, args in [("1", "run atlases -- all"), ("2", "run atlases -- all --promos"),
-                           ("3", "run cards:sync -- --dry-run"), ("41", "run cards:sync")]:
+                           ("3", "run cards:sync -- --dry-run"), ("41", "run cards:sync"),
+                           ("5", "run cards:publish -- --edition with-promos"),
+                           ("6", "run cards:publish -- --edition standard")]:
             with self.subTest(keys=keys):
                 self.assertIn("Готово", self.launch(keys))
                 self.assertEqual(self.log.read_text().splitlines(), [args])
@@ -46,7 +48,7 @@ class LauncherTests(unittest.TestCase):
             self.assertFalse(self.log.exists())
 
     def test_exit_code(self):
-        for keys in ("1", "2", "3", "41"):
+        for keys in ("1", "2", "3", "41", "5", "6"):
             with self.subTest(keys=keys):
                 self.assertIn("Код ошибки 17", self.launch(keys, 17))
 

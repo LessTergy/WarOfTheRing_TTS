@@ -92,14 +92,15 @@ def reconcile(previous, changes, saves):
     return result
 
 
+def compile_save(root, stage, lang):
+    subprocess.run(["node", "node_modules/ts-node/dist/bin.js", "tool/main.ts", "compile",
+                    str(root / "src" / SAVE), str(stage / SAVE), "--lang", lang],
+                   cwd=ROOT, check=True)
+    return stage / lang / SAVE
+
+
 def compile_pair(root, stage):
-    saves = {}
-    for lang in ("en", "ru"):
-        subprocess.run(["node", "node_modules/ts-node/dist/bin.js", "tool/main.ts", "compile",
-                        str(root / "src" / SAVE), str(stage / SAVE), "--lang", lang],
-                       cwd=ROOT, check=True)
-        saves[lang] = (stage / lang / SAVE).read_bytes()
-    return saves
+    return {lang: compile_save(root, stage, lang).read_bytes() for lang in ("en", "ru")}
 
 
 def verify_builds(before, after, bindings, profile, changes):
