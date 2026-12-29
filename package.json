@@ -20,6 +20,7 @@
         "cards:publish": "uv run --script tool/python/publish_cards.py",
         "cards:sources": "uv run --script tool/python/card_sources.py",
         "cards:split": "uv run --script tool/python/split_card_sources.py",
+        "cards:reference": "uv run --script tool/python/card_reference.py",
         "cloud:format": "uv run --script tool/python/check_cloud_format.py",
         "cloud:usage": "uv run --script tool/python/cloud_usage.py",
         "atlases:upload": "uv run --script tool/python/upload_atlases.py",

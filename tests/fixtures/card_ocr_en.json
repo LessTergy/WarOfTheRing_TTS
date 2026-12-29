@@ -1,0 +1,222 @@
+[
+  {
+    "key": "0534ed/83e1eb/214337", "split": "dev", "layout": "event",
+    "sha256": "5b56f0143f5973c041be7f4dfd389f7fbd53bdcfde52b87fb8bf4a569c2cc7cb",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[264,107,639,259],"text":"Aid in Time of Need"},
+      {"field":"effect","box":[124,304,785,630],"text":"Move any or all Companions who are not in the Fellowship.\nThen, choose one non-Awakened, non-Corrupted Sovereign in the same region as a Companion, and awaken him in that region."},
+      {"field":"combatTitle","box":[264,875,782,948],"text":"The King’s Banner"},
+      {"field":"combatEffect","box":[141,951,782,1370],"text":"Play if Aragorn or an Awakened Sovereign is in the battle.\nBefore rolling the dice for your Leader re-roll, forfeit Aragorn’s or the Sovereign’s Leadership to cancel the Leader re-roll of the Shadow player."}
+    ]
+  },
+  {
+    "key": "4cd7e7/61d830/201201", "split": "test", "layout": "event",
+    "sha256": "d57a2626338e01d2d57474fb76f26130fce5c0ab9ffcc8c1d77059b2b4d0dde8",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[118,48,288,116],"text":"Book of Mazarbul"},
+      {"field":"effect","box":[49,135,359,332],"text":"Move any or all Companions who are not in the Fellowship.\nThen, if a Companion is in Iron Hills or Ered Luin, move the Dwarven Nation directly to the “At War” step, then recruit one Dwarf unit (Regular or Elite) in that region."},
+      {"field":"combatTitle","box":[126,401,359,461],"text":"Advantageous Position"},
+      {"field":"combatEffect","box":[57,463,359,632],"text":"Play if the defending Army is inside the borders of a Free Peoples Nation.\nSubtract 1 from all dice on the Combat Roll of the Shadow player (an unmodified ‘6’ is still considered a hit for him)."}
+    ]
+  },
+  {
+    "key": "b83789/3280dd/209724", "split": "dev", "layout": "event",
+    "sha256": "be929a7d294786c82bf8be09b324361e435b8aa844efd53c4627b4ee65af2244",
+    "symbols": [[132,948,225,1035]],
+    "blocks": [
+      {"field":"title","box":[253,110,644,256],"text":"Shadow of Dol Guldur"},
+      {"field":"effect","box":[118,304,788,782],"text":"Play if a Nazgûl is in Dol Guldur.\nRecruit a number of Sauron Regular units in Dol Guldur equal to the Nazgûl Leadership in that region (up to a maximum of 5, and respecting the stacking limit).\nYou may then move or attack with that Army."},
+      {"field":"combatTitle","box":[321,875,788,945],"text":"Mûmakil"},
+      {"field":"combatEffect","box":[132,948,788,1463],"text":"Play if a Southrons & Easterlings Elite unit is in the battle.\nAdd 1 to all dice on your Combat roll. If, after the Leader re-roll, you scored more total hits than your opponent (including hits from any Free Peoples pre–Combat attack from a Combat card), score one additional hit."}
+    ]
+  },
+  {
+    "key": "8c377e/31ade1/205613", "split": "test", "layout": "event",
+    "sha256": "700ee12902b5af525b626ab16a78860ff7be009cf78ef3b736673594cff1e062",
+    "symbols": [[135,1083,211,1170],[121,960,193,999]],
+    "blocks": [
+      {"field":"title","box":[259,113,647,304],"text":"The Breaking of the Fellowship"},
+      {"field":"effect","box":[121,307,788,999],"text":"Play if the Fellowship is revealed.\nDraw a Hunt tile.\nIf the tile shows an Eye or is a Fellowship Special tile, discard it without effect.\nOtherwise, the Free Peoples player must separate a number of Companions equal to the number on the tile (if possible), placing them in the same region as the Fellowship.\nIgnore any “Reveal” or “Stop” icons on the tile.\nIf Gollum is the Guide, add one Corruption point instead."},
+      {"field":"combatTitle","box":[276,1013,791,1078],"text":"Dread and Despair"},
+      {"field":"combatEffect","box":[135,1083,788,1472],"text":"Play if the total Nazgûl Leadership is 1 or more.\nBefore the Combat roll, forfeit one or more points of Nazgûl Leadership.\nDuring his Combat roll, the Free Peoples player rolls one die less (to a minimum of one) for every point you have chosen to forfeit."}
+    ]
+  },
+  {
+    "key": "6897dc/056d3f/206703", "split": "dev", "layout": "faction",
+    "sha256": "a6439e5aaef2ca4279a89c435c307c3fbac3b7ef92554cb986d503dfdf925a55",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[264,113,639,256],"text":"Wraiths of Fear"},
+      {"field":"effect","box":[118,295,785,816],"text":"Remove one or more figures from the Army of the Dead to move it up to an equal number of regions.\nThen, you may eliminate one figure from the Army of the Dead to attack a Shadow Army in an adjacent region, rolling three dice and scoring a hit for each result of 4+. You may repeat the attack multiple times. At the end of the last attack, the Shadow Army must retreat, if possible."}
+    ]
+  },
+  {
+    "key": "f8a472/1ae5d2/206603", "split": "test", "layout": "faction",
+    "sha256": "9f5741f3668039067ebae7d55525fce16b5cab180648564497883d75143cb504",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[256,113,644,304],"text":"Ships of Great Draught"},
+      {"field":"effect","box":[118,357,788,822],"text":"Transport Armies with Corsairs (each Corsairs figure may transport up to two Shadow units, and any number of Minions or Nazgûl, in its region): transport up to two Shadow Armies, up to four regions; or transport one Shadow Army up to two regions, and attack with that Army."}
+    ]
+  },
+  {
+    "key": "d9956f/12fc0a/210026", "split": "test", "layout": "battle",
+    "sha256": "48a7210f42ae0cbf685db1e99282cdd5c778e28b34e6f4459b52c8a87a1ee0f9",
+    "symbols": [],
+    "blocks": [
+      {"field":"combatTitle","box":[279,113,788,250],"text":"The King of the Dead"},
+      {"field":"combatEffect","box":[124,253,788,720],"text":"Play if the Army of the Dead is in the same region as, or in a region adjacent to, the defending Army.\nEliminate a Dead Men figure from the Army of the Dead. Before the Combat roll, roll an additional attack using three dice and scoring hits on rolls of 4+."}
+    ]
+  },
+  {
+    "key": "501b50/38a006/209432", "split": "dev", "layout": "battle",
+    "sha256": "9422d2fed9abdbc8a13a13b715ab9ce5381d7a0e3d5602f45141c6844bae9949",
+    "symbols": [[124,194,253,340]],
+    "blocks": [
+      {"field":"combatTitle","box":[276,113,788,191],"text":"Hideous Speed"},
+      {"field":"combatEffect","box":[124,194,788,791],"text":"Play if there are Spiders in the same region as the Shadow Army.\nBefore the Combat roll, roll one die. On a result of 1 or 2, eliminate one of these Spider figures. On a result of 5 or 6, eliminate a Free Peoples Leader or a Level 1 Companion in the battle.\nIf “Huge and Horrible” is in play, Spiders add to the Combat Strength of the Shadow Army in this round."}
+    ]
+  },
+  {
+    "key": "70fc9b/3ab353/214134", "split": "test", "layout": "event",
+    "sha256": "c57a6a2fea6362e1d0b6f4b5471217ef8dfa0e30c7557621a6b1f8439e97cacf",
+    "symbols": [[124,1477,191,1525]],
+    "blocks": [
+      {"field":"title","box":[259,118,644,312],"text":"Your Welcome Is Doubtful"},
+      {"field":"effect","box":[121,369,788,1007],"text":"Play on the table.\nWhile this card is in play, the Free Peoples player cannot remove Corruption from a Sovereign, and can only awaken a Sovereign if his Nation is “at War”.\nThe Free Peoples player can force “Your Welcome Is Doubtful” to be discarded by using a Will of the West Action die result, or a Character Action die result if a non-Corrupted Sovereign and a Companion are together in the same region."},
+      {"field":"combatTitle","box":[281,1024,788,1145],"text":"Servant of the Shadow"},
+      {"field":"combatEffect","box":[124,1154,788,1525],"text":"Play if a Shadow Minion is in the battle.\nBefore the Combat roll, forfeit the Leadership of one Minion. During his Combat roll, the Free Peoples player rolls one die less (to a minimum of one) for every point of Leadership forfeited."}
+    ]
+  },
+  {
+    "key": "846b48/5f9d15/209025", "split": "test", "layout": "event",
+    "sha256": "bbfc666dfa39e90587b45c9ddbe26e9b8fc35dff2b74cc08b86978f48720f578",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[262,115,650,259],"text":"Safe Paths in the Dark"},
+      {"field":"effect","box":[118,304,785,537],"text":"Heal one Corruption point.\nDiscard “We Shall Get It” or “We Won’t Go Back” without effect if either of them is in play."},
+      {"field":"combatTitle","box":[281,878,788,945],"text":"It Is a Gift"},
+      {"field":"combatEffect","box":[132,954,788,1218],"text":"Play if the defending Army is in the same region as the Fellowship.\nAdd 1 to all dice on your Combat roll and Leader re-roll."}
+    ]
+  },
+  {
+    "key": "a3e82e/43d713/201206", "split": "dev", "layout": "event",
+    "sha256": "7032dab313615d529bf187589cc4e7eb2041c44167a85828983e2f68554a948c",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[114,44,291,109],"text":"Monsters Roused"},
+      {"field":"effect","box":[48,133,359,369],"text":"Recruit one Sauron Regular unit in each of Angmar, Ettenmoors, and Weather Hills, and one Sauron Elite unit in Trollshaws;\nor recruit one Sauron Regular unit in each of Western Mirkwood, Northern Mirkwood and Withered Heath, and one Sauron Elite unit in one of these three regions."},
+      {"field":"combatTitle","box":[121,397,360,430],"text":"Desperate Battle"},
+      {"field":"combatEffect","box":[116,431,359,507],"text":"Both Armies add 1 to all dice on their Combat roll and Leader re-roll."}
+    ]
+  },
+  {
+    "key": "78f279/78f279/208500", "split": "dev", "layout": "character",
+    "sha256": "7f8a35b5778f4feb883eeb4eb923326b5d66ee39cd7182296c0e2b465db709cb",
+    "symbols": [[714,634,791,692]],
+    "blocks": [
+      {"field":"title","box":[275,118,755,187],"text":"Gimli"},
+      {"field":"subtitle","box":[275,187,722,242],"text":"Son of Gloin"},
+      {"field":"ability1","box":[121,266,673,582],"text":"Captain of the West. If Gimli is in a battle, add one to the Combat Strength of the Free Peoples Army (you can still roll a maximum of 5 Combat dice)."},
+      {"field":"ability2","box":[121,634,791,947],"text":"Dwarf of Erebor. If Gimli is in Erebor, and Erebor is unconquered, you may use any Action die result to advance the Dwarven Nation one step on the Political Track."}
+    ]
+  },
+  {
+    "key": "de958e/de958e/201204", "split": "test", "layout": "character",
+    "sha256": "b7206fb10a163ec8cbbff3df49cc9dea05c5836ffca05fdc5b4cd8ca00a6c86c",
+    "symbols": [[46,187,106,258]],
+    "blocks": [
+      {"field":"title","box":[120,48,339,79],"text":"Gimli"},
+      {"field":"subtitle","box":[120,79,333,105],"text":"Dwarven Lord"},
+      {"field":"condition","box":[47,117,302,185],"text":"Gimli, Dwarven Lord may start the game in Iron Hills or Ered Luin."},
+      {"field":"guide","box":[46,187,302,306],"text":"Guide. During the Hunt, separate Gimli from the Fellowship to reduce the Hunt damage by one (to a minimum of zero)."},
+      {"field":"ability1","box":[46,322,355,458],"text":"Dwarven Champion. If Gimli is in a battle, and the defending Army is in a region of the Dwarven Nation, add one to the Combat strength of the Free Peoples Army (you can still roll a maximum of 5 Combat dice)."},
+      {"field":"ability2","box":[46,459,355,571],"text":"Messenger of Elrond. If Gimli is in Iron Hills or Ered Luin, you may use any Action die to activate the Dwarf Nation and advance it one step on the political track."},
+      {"field":"note","box":[46,575,355,643],"text":"Gimli, Dwarven Lord is considered to be Level 2 for purposes of movement only."}
+    ]
+  },
+  {
+    "key": "077edc/077edc/206829", "split": "dev", "layout": "special",
+    "sha256": "53157e9ce1e0ea462b603ac5af596abc965ba4c43a9b0cd8e9f3206e46c52cfd",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[264,110,642,250],"text":"We Shall Get It"},
+      {"field":"effect","box":[118,294,791,785],"text":"Play on the table.\nIf Gollum is the Guide, discard “We Shall Get It,” after a Hunt tile has been drawn and before Hunt resolution begins, to draw another Hunt tile.\nApply the effects of the second tile normally, and place the first tile back in the Hunt Pool."}
+    ]
+  },
+  {
+    "key": "8d8838/8d8838/213836", "split": "test", "layout": "character",
+    "sha256": "57c7651601368e224fa52948f29796ec499a7eeca32b7de49720aa150a198aea",
+    "symbols": [[601,1356,777,1469]],
+    "blocks": [
+      {"field":"title","box":[275,121,752,189],"text":"Denethor"},
+      {"field":"subtitle","box":[275,189,686,247],"text":"Corrupted Ruler"},
+      {"field":"condition","box":[118,275,673,420],"text":"If Denethor becomes Corrupted, place him in Minas Tirith."},
+      {"field":"ability1","box":[118,450,673,686],"text":"Corrupted Steward. The Free Peoples player cannot recruit Leaders or Elite units in Minas Tirith, except as an effect of an Event card."},
+      {"field":"ability2","box":[118,711,791,991],"text":"Fate of the White Tower. If Minas Tirith is under siege, you can extend a siege battle there by removing a Shadow Regular unit, instead of reducing an Elite unit, once per siege battle."},
+      {"field":"note","box":[187,1019,791,1469],"text":"When a Companion with a Gondor or Free Peoples icon is in the same region as Denethor, Corrupted Ruler, the Free Peoples player may use a Character Action die result to remove Denethor from play. His figure is removed, this card is discarded, and his Weaknesses immediately cease their effect."}
+    ]
+  },
+  {
+    "key": "a456d0/a456d0/208910", "split": "dev", "layout": "character",
+    "sha256": "8de1142dc7e3ba943f5eeb0f6eb645325a77c8a14d17031b06500cf6ab04497a",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[275,118,760,187],"text":"The Ring-bearers"},
+      {"field":"subtitle","box":[275,187,755,244],"text":"Frodo & Samwise"},
+      {"field":"ability1","box":[118,269,785,601],"text":"Master of the Precious. As soon as no Companions are left in the Fellowship, immediately add Gollum to the Fellowship.\nGollum becomes the Guide of the Fellowship."}
+    ]
+  },
+  {
+    "key": "43b95c/43b95c/208217", "split": "dev", "layout": "character",
+    "sha256": "52fc27cc430698ae6256c38c855920736ece12dc815837749afa1c8b03cb691a",
+    "symbols": [[118,395,256,532],[667,774,791,810],[681,1380,791,1447]],
+    "blocks": [
+      {"field":"title","box":[275,121,785,189],"text":"Gandalf the Grey"},
+      {"field":"subtitle","box":[275,189,728,247],"text":"Keeper of Narya"},
+      {"field":"guide","box":[118,272,686,703],"text":"Guide. If Gandalf the Grey is the Guide during the Recover Action Dice phase, and you recovered at least one Free Peoples Action die from the Hunt Box, add the Narya die to the Action Dice pool."},
+      {"field":"ability1","box":[118,774,791,1156],"text":"Narya the Great. If Gandalf the Grey is in an unconquered Settlement of a Free Peoples Nation, use the Narya Elven Ring counter and any one Action die result to activate that Nation and move it directly to the “At War” step."},
+      {"field":"ability2","box":[118,1159,791,1447],"text":"Emissary from the West. If Gandalf the Grey is not in the Fellowship, he can be replaced by Gandalf the White (instructions are provided on the Gandalf the White card)."}
+    ]
+  },
+  {
+    "key": "theBroodsOfShelob.ImageURL", "split": "dev", "layout": "front",
+    "sha256": "879d3e6c42c585ce89137be6d055c5db9d91290939f55e4bf4d8c737df05d271",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[328,158,1709,279],"text":"The Broods of Shelob (Spiders)"},
+      {"field":"condition","box":[208,306,1843,472],"text":"If the Fellowship’s last known position is not in Rivendell, you may use one Muster or Recruit Faction die result to bring the Spiders into play."}
+    ]
+  },
+  {
+    "key": "theBroodsOfShelob.ImageSecondaryURL", "split": "dev", "layout": "back",
+    "sha256": "f3966e21818fe11273a0abb3f7086d3d8f7b17e7961c73c07adef565b9c386b8",
+    "symbols": [[167,319,262,382],[1750,319,1887,385]],
+    "blocks": [
+      {"field":"title","box":[328,158,1709,279],"text":"The Broods of Shelob (Spiders)"},
+      {"field":"left","box":[167,319,1008,1535],"text":"Starting Setup\nOne in Dol Guldur, one in Minas Morgul.\nRecruitment\nOne in Dol Guldur, one in Minas Morgul.\nStacking Limit\nNone.\nRestrictions\nSpiders cannot move into a region with a Free Peoples Army or into an unconquered Free Peoples Settlement (unless it is a Stronghold under siege by the Shadow player).\nCall to Battle\nSpiders are in the same region as the Shadow Army.\nElimination\nNo Spiders in play."},
+      {"field":"right","box":[1043,319,1887,1338],"text":"Special Rules\nWhen Spiders move alone, as an effect of a Faction Event card, they move up to two regions, individually or together.\nWhen the “Huge and Horrible” Faction Event card is in play, Spiders follow special rules, and count against the Army stacking limit.\nSpiders do not form a Shadow Army by themselves but, if they are in the same region with a Shadow Army, they can move and attack with that Army. Spiders with a Shadow Army advance, or retreat, with that Army, and if the Army is completely eliminated they are also eliminated."}
+    ]
+  },
+  {
+    "key": "theEaglesOfTheMistyMountains.ImageURL", "split": "test", "layout": "front",
+    "sha256": "25883b37cc5e27a0d24a5422a876140749bfa0e298eb4b211825e6e19c2d00ed",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[328,158,1709,279],"text":"The Eagles of the Misty Mountains (Eagles)"},
+      {"field":"condition","box":[208,306,1843,472],"text":"If the Fellowship’s last known position is not in Rivendell or Gandalf the White is in play, you may use one Muster or Recruit Faction die result to bring the Eagles into play."}
+    ]
+  },
+  {
+    "key": "theEaglesOfTheMistyMountains.ImageSecondaryURL", "split": "test", "layout": "back",
+    "sha256": "4fee24276f6d7a01e6c2d932bdadc2c59a8628215b1366a6f6825e3fd7a8f336",
+    "symbols": [],
+    "blocks": [
+      {"field":"title","box":[328,158,1709,279],"text":"The Eagles of the Misty Mountains (Eagles)"},
+      {"field":"left","box":[167,319,1008,1390],"text":"Starting Setup\nTwo in Eagle’s Eyrie.\nRecruitment\nOne in Eagle’s Eyrie.\nStacking Limit\nNone.\nRestrictions\nNone.\nCall to Battle\nEagles are within four regions from the defending Army. Ignore mountain borders. Move some or all of the Eagles within range to the region with the battle.\nElimination\nNo Eagles in play."},
+      {"field":"right","box":[1043,319,1887,683],"text":"Special Rules\nWhen a Faction Event card allows you to “move all Eagles,” you may move all the Eagle figures in play anywhere on the board, without restrictions."}
+    ]
+  }
+]
