@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сверка карт · Война Кольца</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b342f;background:#f2f1ea;font:16px/1.48 system-ui}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#123c34;color:white;padding:14px 3%}header strong{font:24px Georgia}
+nav,footer{padding:14px 3%}footer{position:sticky;bottom:0;background:#f2f1ea;border-top:1px solid #d5d7ce}
+button,select,input,textarea,.file{font:inherit;padding:8px 12px;border:1px solid #bdc9bf;background:white;border-radius:7px;color:#16382f;max-width:100%}
+button,select,.file{cursor:pointer}button:hover,.file:hover{background:#dcf0e9}button:disabled{opacity:.45}
+.fill{flex:1}main{display:grid;grid-template-columns:45% 1fr;gap:22px;margin:0 3%}
+aside{align-self:start;position:sticky;top:10px}section{min-width:0}
+article,aside{background:white;border:1px solid #daddd5;border-radius:12px;padding:17px}
+article{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+h1{font: bold 26px Georgia;margin:5px 0}small,#meta{font-size:14px;color:#526960}
+canvas{display:block;width:100%;margin:12px auto;cursor:zoom-in}
+#detail{background:#122d29;overflow:auto;max-height:58vh}#detail.wide canvas{width:auto;cursor:zoom-out}
+mark{color:#7a2e0d;background:#ffe0bf;border-radius:3px}
+#flags{color:#9e4619;font-weight:600}textarea{width:100%;min-height:145px;resize:vertical;line-height:1.55}
+.primary{color:white;background:#11634e}.primary:hover{background:#134a3c}
+#msg{color:#ffe1a3}a{color:#11634e}progress{accent-color:#e4b96c;width:115px}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{position:static}footer{position:static}}
+</style>
+<header><strong>Война Кольца · Сверка EN</strong><span id="status"></span><progress id="progress"></progress>
+<span class="fill" id="msg"></span><label class="file">Импорт<input type="file" id="file" hidden accept=".json"></label><button id="save">Скачать правки</button></header>
+<nav><select id="filter"></select><select id="edition"><option value="">Все издания</option></select>
+<input type="search" id="search" placeholder="Название, текст или ID" class="fill"><span id="count"></span></nav>
+<main id="main">
+<aside><div class="row"><b class="fill" id="field"></b><a id="open" target="_blank">Оригинал ↗</a></div>
+<div id="detail"><canvas id="crop"></canvas></div>
+<small>Нажми на фрагмент для масштаба 1:1. На карте ниже можно выбрать другое поле.</small>
+<canvas id="map" style="max-width:310px;cursor:pointer"></canvas></aside>
+<section><div id="meta"></div><h1 id="name"></h1><div id="ru"></div><div id="flags"></div>
+<div class="row" id="siblings"></div>
+<article id="ref"></article><article id="tts"></article>
+<article id="a"></article><article id="b"></article>
+<div class="row"><b class="fill">Текст для каталога</b><button id="strong"><b>Жирный</b></button>
+<button id="italic"><i>Курсив</i></button><button id="symbol">[Значок]</button></div>
+<textarea id="edit" spellcheck="false"></textarea>
+<small>Сохраняй абзацы, **жирный текст**, *курсив* и [символ] в месте значка. Проверь числа и выделения по оригиналу. Изменения остаются в этом браузере. Для передачи и резервной копии скачай JSON.</small>
+</section></main>
+<footer><button id="prev">← Назад</button><button id="next">Далее →</button><span class="fill" id="state"></span>
+<button id="undo">Снять подтверждение</button><button class="primary" id="ok">Подтвердить и далее</button></footer>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const labels={title:'Название',subtitle:'Титул',effect:'Верхний эффект',combatTitle:'Боевой заголовок',combatEffect:'Боевой эффект',condition:'Условие',guide:'Проводник',left:'Левая колонка',right:'Правая колонка',note:'Примечание'};
+const reasons={missing:'Пустой ответ',digits:'Проверить числа',name:'Отличается от TTS',disagree:'Разные ответы',condition:'Условие',low:'Низкая уверенность',changed:'Источник изменился'};
+const items=data.cards.flatMap(c=>c.fields.map(f=>({c,f,id:c.key+'#'+f.field})));
+const key='wotr-review-'+data.snapshot;
+let edits={},current,list=[],image;
+function title(f){return labels[f.field]||f.field.replace('body','Блок ').replace('ability','Способность ')}
+function approved(i){const d=edits[i.id];return d?.version===i.f.version&&d.approved}
+function accept(obj){
+ if(obj.snapshot!==data.snapshot||!obj.decisions)throw Error('Другой снимок');
+ const known=new Set(items.map(i=>i.id));
+ for(const [id,d] of Object.entries(obj.decisions)){
+  if(!known.has(id)||typeof d.text!=='string'||typeof d.version!=='string'||typeof d.approved!=='boolean'||(d.approved&&!d.text.trim()))throw Error('Ошибка поля '+id);
+ }
+ Object.assign(edits,obj.decisions);
+}
+for(const {id,f} of items)if(f.edit!=null)edits[id]={version:f.version,text:f.edit,approved:!!f.approved};
+try{accept(JSON.parse(localStorage.getItem(key)||'{"snapshot":"'+data.snapshot+'","decisions":{}}'))}catch{$('msg').textContent='Локальная история недоступна'}
+function pack(){return JSON.stringify({snapshot:data.snapshot,decisions:edits},null,2)}
+function persist(){
+ try{localStorage.setItem(key,pack())}catch{$('msg').textContent='Скачай JSON перед выходом'}
+ update();
+}
+function update(){
+ const done=items.filter(approved).length;
+ $('status').textContent=done+' / '+items.length+' подтверждено';
+ $('progress').value=done/items.length;
+ $('count').textContent=list.length?(list.indexOf(current)+1)+' из '+list.length:'Нет совпадений';
+ if(!current)return;
+ $('state').textContent=approved(current)?'Подтверждено':edits[current.id]?'Черновик':'Ожидает проверки';
+ $('undo').disabled=!approved(current);
+ $('ok').disabled=!$('edit').value.trim();
+}
+function diff(text,other){
+ const words=t=>t.split(/(\s+)/).filter(Boolean);
+ const a=words(text),b=words(other),table=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)
+  table[i][j]=a[i]===b[j]?1+table[i+1][j+1]:Math.max(table[i+1][j],table[i][j+1]);
+ let j=0;
+ return a.map((word,i)=>{
+  while(j<b.length&&a[i]!==b[j]&&table[i][j+1]>table[i+1][j])j++;
+  if(word===b[j]){j++;return word}
+  if(!word.trim())return word;
+  const m=document.createElement('mark');m.textContent=word;return m;
+ });
+}
+function candidate(el,label,text,other){
+ el.replaceChildren();el.hidden=text==null;if(el.hidden)return;
+ const button=document.createElement('button');button.textContent='Взять · '+label;button.disabled=!text;
+ button.onclick=()=>{if(!edits[current.id]||confirm('Заменить текущую правку?')){$('edit').value=text;edit()}};
+ el.append(button,'\n',...diff(text,other));
+}
+function draw(){
+ const {c,f}=current,[x,y,r,b]=f.box,canvas=$('crop');
+ canvas.width=r-x;canvas.height=b-y;
+ canvas.getContext('2d').drawImage(image,x,y,r-x,b-y,0,0,r-x,b-y);
+ const map=$('map');[map.width,map.height]=c.size;
+ const g=map.getContext('2d');g.drawImage(image,0,0);
+ g.strokeStyle='#ff7a00';g.lineWidth=5;g.strokeRect(x,y,r-x,b-y);
+}
+function show(item){
+ current=item;$('main').hidden=!item;$('main').style.display=item?'':'none';
+ for(const id of ['prev','next','ok','undo'])$(id).disabled=!item;
+ if(!item){$('state').textContent='';update();return}
+ const {c,f,id}=item;
+ $('name').textContent=c.enName||c.ru.title;
+ $('ru').textContent=Object.values(c.ru).join(' / ');
+ $('field').textContent=title(f);
+ $('meta').textContent=c.file+' · '+c.page+' · '+c.key;
+ const flags=new Set(f.flags);
+ if(edits[id]&&edits[id].version!==f.version)flags.add('changed');
+ $('flags').textContent=[...flags].map(x=>reasons[x]).join(' · ');
+ $('siblings').replaceChildren();
+ for(const sibling of items.filter(x=>x.c===c)){
+  const btn=document.createElement('button');btn.textContent=(approved(sibling)?'✓ ':'')+title(sibling.f);
+  btn.disabled=sibling===item;btn.onclick=()=>jump(sibling);$('siblings').append(btn);
+ }
+ $('open').href='../en/'+c.path;
+ $('detail').classList.remove('wide');
+ $('crop').width=0;$('map').width=0;
+ const img=new Image();image=img;img.onload=()=>{if(image===img)draw()};img.src=$('open').href;
+ candidate($('ref'),'Эталон',f.reference,f.reference);
+ candidate($('tts'),'Имя TTS',f.expectedName||null,f.paddle);
+ candidate($('a'),'PaddleOCR',f.paddle,f.tesseract);
+ candidate($('b'),'Tesseract',f.tesseract,f.paddle);
+ const source=f.reference??f.paddle;
+ const suggested=/^(combatEffect|effect)$/.test(f.field)
+  ? source.replace(/^(Play (?:if|only if|on|when)\b[^.!?]+[.!?])(?=\s|$)/i,'**$1**')
+  : source;
+ $('edit').value=edits[id]?.text??suggested;
+ update();
+}
+function jump(item){
+ if(!list.includes(item)){$('filter').value='all';$('search').value='';filter()}
+ show(item)
+}
+$('map').onclick=e=>{
+ const [x,y]=[e.offsetX/e.target.clientWidth*current.c.size[0],e.offsetY/e.target.clientHeight*current.c.size[1]];
+ const item=items.find(i=>{const [l,t,r,b]=i.f.box;return i.c===current.c&&l<=x&&x<r&&t<=y&&y<b});
+ if(item)jump(item);
+};
+$('crop').onclick=()=>$('detail').classList.toggle('wide');
+const filters={pending:'Все непроверенные',issues:'Расхождения',digits:'Числа',missing:'Пропуски',name:'Имена TTS',condition:'Условия',low:'Уверенность',titles:'Заголовки',done:'Подтверждено',all:'Все поля'};
+for(const [v,t] of Object.entries(filters))$('filter').add(new Option(t,v));
+for(const file of new Set(items.map(i=>i.c.file)))$('edition').add(new Option(file.replace('.ai',''),file));
+function filter(){
+ const v=$('filter').value,q=$('search').value.toLowerCase(),edition=$('edition').value;
+ list=items.filter(i=>{
+  const {c,f}=i;
+  if(edition&&c.file!==edition)return false;
+  if(q&&![c.key,c.enName,...Object.values(c.ru),f.paddle,f.tesseract,edits[i.id]?.text].join(' ').toLowerCase().includes(q))return false;
+  if(v==='all')return true;
+  if(v==='done')return approved(i);
+  if(approved(i))return false;
+  if(v==='pending')return true;
+  if(v==='titles')return /title/i.test(f.field);
+  if(v==='issues')return f.flags.some(x=>['missing','name','disagree','changed'].includes(x))||
+   (edits[i.id]&&edits[i.id].version!==f.version);
+  return f.flags.includes(v);
+ });
+ if(v==='issues'){
+  const priority=i=>i.f.flags.includes('missing')?0:i.f.flags.includes('digits')?1:i.f.flags.includes('name')?2:3;
+  list.sort((a,b)=>priority(a)-priority(b));
+ }
+ show(list[0]);
+}
+function edit(){
+ edits[current.id]={text:$('edit').value,approved:false,version:current.f.version};persist();
+}
+$('edit').oninput=edit;
+function wrap(left,right,placeholder){
+ const t=$('edit'),a=t.selectionStart,b=t.selectionEnd;
+ const part=t.value.slice(a,b)||placeholder;
+ t.setRangeText(left+part+right,a,b);
+ t.focus();t.setSelectionRange(a+left.length,a+left.length+part.length);edit();
+}
+$('strong').onclick=()=>wrap('**','**','условие');
+$('italic').onclick=()=>wrap('*','*','текст');
+$('symbol').onclick=()=>wrap('[',']','символ');
+$('undo').onclick=()=>{edit();show(current)};
+$('ok').onclick=()=>{
+ const next=list[list.indexOf(current)+1];
+ edits[current.id]={text:$('edit').value,approved:true,version:current.f.version};
+ persist();filter();if(list.includes(next))show(next);
+};
+function move(n){if(list.length)show(list[(list.indexOf(current)+n+list.length)%list.length])}
+$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);
+for(const el of ['edition','filter','search'])$(el).oninput=filter;
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.download='card-decisions.json';
+ a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('file').onchange=async e=>{
+ try{const file=e.target.files[0];if(file&&confirm('Объединить правки? При совпадении полей приоритет у файла.')){
+  accept(JSON.parse(await file.text()));persist();filter()
+ }}catch(err){alert(err.message)}e.target.value='';
+};
+$('filter').value='issues';filter();
+</script></html>
