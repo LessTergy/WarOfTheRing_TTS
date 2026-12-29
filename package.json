@@ -9,6 +9,7 @@
         "analyze": "ts-node ./tool/analyze.ts",
         "atlases": "uv run --script tool/python/build_atlases.py",
         "atlases:plan": "uv run --script tool/python/plan_atlases.py --dry-run",
+        "cloud:check": "uv run --script tool/python/check_steam_cloud.py",
         "atlases:upload": "uv run --script tool/python/upload_atlases.py",
         "cards:sync": "uv run --script tool/python/build_atlases.py all --promos --sync-community",
         "compile": "npx ts-node tool/main.ts compile mod/src/WarOfTheRing.json dist/WarOfTheRing.json",
