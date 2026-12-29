@@ -13,6 +13,7 @@
         "cloud:backup": "uv run --script tool/python/cloud_backup.py create",
         "cloud:restore": "uv run --script tool/python/cloud_backup.py restore",
         "cloud:compare": "uv run --script tool/python/cloud_backup.py compare",
+        "cloud:erebor": "uv run --script tool/python/share_erebor.py",
         "cloud:format": "uv run --script tool/python/check_cloud_format.py",
         "cloud:usage": "uv run --script tool/python/cloud_usage.py",
         "atlases:upload": "uv run --script tool/python/upload_atlases.py",

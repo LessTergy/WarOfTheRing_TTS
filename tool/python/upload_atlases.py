@@ -15,35 +15,15 @@ import shutil
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import bson
 
 import plan_atlases as planner
 from cloud_manager import CloudManager
+from steam_https import verify_url
 
 CARDS = "/WarOfTheRing_RU/Cards"
 FACTIONS = CARDS + "/Warriors DLC"
-
-
-def verify_url(url, path, expected):
-    match = planner.STEAM_URL.fullmatch(url)
-    if not match:
-        raise ValueError("Unexpected Steam URL")
-    address = urlsplit(url)
-    connection = http.client.HTTPSConnection(address.hostname, timeout=30)
-    try:
-        connection.request("GET", address.path)
-        response = connection.getresponse()
-        if response.status != 200:
-            raise RuntimeError(f"Steam HTTP {response.status}")
-        size = path.stat().st_size
-        data = response.read(size + 1)
-        if (len(data) != size or hashlib.sha256(data).hexdigest() != expected
-                or hashlib.sha1(data).hexdigest() != match[1].lower()):
-            raise ValueError(f"Steam content mismatch: {path.name}")
-    finally:
-        connection.close()
 
 
 def find_upload(remote, row, name, token):

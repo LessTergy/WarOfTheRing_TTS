@@ -9,7 +9,7 @@ import hashlib
 import os
 import subprocess
 import sys
-from contextlib import chdir
+from contextlib import chdir, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -43,14 +43,18 @@ def load_client(game):
     return c.CDLL(str(dll))
 
 
+def bind_api(dll, name, result, *args):
+    fn = getattr(dll, "SteamAPI_" + name)
+    fn.restype, fn.argtypes = result, args
+    return fn
+
+
 class Reader:
     """Flat API declarations for the interfaces shipped with the current TTS build."""
 
     def __init__(self, dll):
         def bind(name, result, *args):
-            fn = getattr(dll, "SteamAPI_" + name)
-            fn.restype, fn.argtypes = result, args
-            return fn
+            return bind_api(dll, name, result, *args)
 
         ptr = c.c_void_p
         self.init_flat = bind("InitFlat", c.c_int, c.c_char_p)
@@ -99,6 +103,7 @@ class Reader:
         if not self.quota(self.handle, c.byref(total), c.byref(free)) or free.value > total.value:
             raise RuntimeError("Invalid Steam Cloud quota")
         print(f"AppID {APP_ID}, Steam Cloud enabled, {free.value:,} / {total.value:,} bytes available")
+        return free.value
 
     def inventory(self):
         files = {}
@@ -159,7 +164,8 @@ def compare(reader, remote, urls):
     return sizes, metadata
 
 
-def probe(reader, steam, urls):
+@contextmanager
+def session(reader, steam):
     # A standalone development process needs an AppID hint in its working directory.
     with TemporaryDirectory() as temp, chdir(temp):
         Path("steam_appid.txt").write_text(str(APP_ID), encoding="ascii")
@@ -167,16 +173,26 @@ def probe(reader, steam, urls):
         try:
             account = reader.connect()
             remote = steam / "userdata" / str(account) / str(APP_ID) / "remote"
-            return remote, *compare(reader, remote, urls)
+            yield remote
         finally:
             reader.shutdown()
 
 
-def snapshot(game_dir=None):
+def probe(reader, steam, urls):
+    with session(reader, steam) as remote:
+        return remote, *compare(reader, remote, urls)
+
+
+def installation(game_dir=None):
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
         steam = Path(winreg.QueryValueEx(key, "SteamPath")[0])
     game = game_dir or steam / "steamapps/common/Tabletop Simulator"
+    return steam, game
+
+
+def snapshot(game_dir=None):
+    steam, game = installation(game_dir)
     urls = planner.select(planner.read(planner.ROOT / "mod/locales/ru.json"), ["all"])
     return probe(Reader(load_client(game)), steam, urls)
 
