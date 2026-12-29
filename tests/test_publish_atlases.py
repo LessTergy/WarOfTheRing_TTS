@@ -4,6 +4,7 @@
 # ///
 """Run the Steamworks batch workflow on a temporary catalog with no network."""
 import hashlib
+import json
 import sys
 import unittest
 from contextlib import nullcontext
@@ -16,6 +17,7 @@ import bson
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
 import publish_atlases as batch
 import publish_cards as menu
+import apply_atlases as app
 
 
 class BatchTests(unittest.TestCase):
@@ -58,7 +60,7 @@ class BatchTests(unittest.TestCase):
         client.exists.side_effect = lambda handle, k: (self.remote / k.decode()).exists()
         client.write.side_effect = lambda handle, k, data, size: (self.remote / k.decode()).write_bytes(data)
         client.share.return_value = 123
-        client.wait_share.side_effect = range(100, 120)
+        client.wait_share.side_effect = range(100, 200)
 
     def publish(self, execute=True):
         batch.publish(self.client, self.remote, self.rows, "with-promos", execute)
@@ -141,6 +143,100 @@ class BatchTests(unittest.TestCase):
         self.http.side_effect = None
         self.publish()
         self.assertEqual(self.client.share.call_count, 20)
+
+    def test_interrupted_first_upload_reuses_same_handle(self):
+        self.http.side_effect = ValueError("wrong bytes")
+        with self.assertRaisesRegex(ValueError, "wrong bytes"):
+            self.publish()
+        self.assertEqual(self.client.share.call_count, 1)
+        self.assertEqual(self.info.read_bytes(), bson.encode(self.items))
+        self.http.side_effect = None
+        self.publish()
+        self.assertEqual(self.client.share.call_count, 20)
+        urls = [item["URL"] for item in bson.decode(self.info.read_bytes()).values()]
+        self.assertEqual(len(set(urls)), len(self.items) + 20)
+        self.assertEqual(sum("/ugc/100/" in url for url in urls), 1)
+
+    def test_publication_lifecycle(self):
+        # Exercise the real planner, receipts, profile and registry against two local editions.
+        root = batch.DIRECTORY
+        self.enterContext(patch.object(app, "ROOT", root))
+        self.enterContext(patch.object(app, "DIRECTORY", root))
+        locales = root / "mod/locales"
+        locales.mkdir(parents=True)
+        profile = locales / "ru.json"
+        registry = root / "mod/legacy-textures.json"
+        initial = {r["key"]: r["url"] for r in self.rows}
+        shared = initial["atlas.companions"]
+        profile.write_text(json.dumps(list(initial.items())))
+        (locales / "en.json").write_text(json.dumps([["atlas.companions", shared]]))
+        registry.write_text("[]")
+        bindings = []
+        for key in initial:
+            if key.startswith("atlas."):
+                bindings.append([key, key, "CustomDeck.1.FaceURL"])
+            else:
+                tile, side = key.split(".")
+                bindings.append([key, tile, "CustomImage." + side])
+        (locales / "bindings.json").write_text(json.dumps(bindings))
+
+        def compile_pair(mod, _stage):
+            objects = {}
+            for key, url in batch.planner.read(mod / "locales/ru.json"):
+                if key.startswith("atlas."):
+                    objects[key] = dict(GUID=key, CustomDeck={"1": dict(FaceURL=url, BackURL="back")})
+                else:
+                    tile, side = key.split(".")
+                    obj = objects.setdefault(tile, dict(GUID=tile, Name="Custom_Tile", CustomImage={}))
+                    obj["CustomImage"][side] = url
+            return dict(ru=json.dumps(list(objects.values())).encode(), en=(mod / "locales/en.json").read_bytes())
+
+        self.enterContext(patch.object(app, "compile_pair", compile_pair))
+
+        def cycle(edition, versions, expected_uploads):
+            folder = root / "dist/atlases/ru" / edition
+            (folder / ".cache").mkdir(parents=True, exist_ok=True)
+            manifest = {}
+            for key in initial:
+                jpg = folder / (key.removeprefix("atlas.") + ".jpg")
+                jpg.write_bytes(b"\xff\xd8" + (key + versions.get(key, "")).encode() + b"\xff\xd9")
+                manifest[jpg.name] = {"hash": batch.planner.file_hash(jpg)}
+            (folder / ".cache/build.json").write_text(json.dumps(manifest))
+            rows = batch.planner.plan(root, "ru", edition, ["all"], None, self.remote)
+            calls = self.client.share.call_count
+            batch.publish(self.client, self.remote, rows, edition, True)
+            self.assertEqual(self.client.share.call_count - calls, expected_uploads)
+            app.apply(edition, self.remote, True)
+            active = dict(batch.planner.read(profile))
+            retired = [item["oldUrl"] for item in batch.planner.read(registry)]
+            self.assertNotIn(shared, retired)
+            self.assertEqual(len(retired), len(set(retired)))
+            self.assertFalse(set(retired).intersection(active.values()))
+            return active, retired
+
+        first, retired = cycle("with-promos", {}, 20)
+        self.assertEqual(set(retired), set(initial.values()) - {shared})
+        files = [self.info, self.tree, profile, registry]
+        before = [f.read_bytes() for f in files]
+        writes = self.client.write.call_count
+        cycle("with-promos", {}, 0)
+        self.assertEqual(self.client.write.call_count, writes)
+        self.assertEqual([f.read_bytes() for f in files], before)
+        key = "atlas.fateOfErebor"
+        second, retired = cycle("with-promos", {key: "v2"}, 1)
+        self.assertIn(first[key], retired)
+        third, retired = cycle("with-promos", {key: "v3"}, 1)
+        self.assertIn(second[key], retired)
+        sides = {"atlas.freeFactions": "standard", "atlas.shadowFactions": "standard"}
+        standard, _ = cycle("standard", {key: "v3", **sides}, 2)
+        self.assertEqual({k for k in third if standard[k] != third[k]}, set(sides))
+        reverted, retired = cycle("with-promos", {}, 0)
+        self.assertEqual(reverted, first)
+        self.assertIn(third[key], retired)
+        self.assertTrue(all(standard[k] in retired for k in sides))
+        tile = "theHillmenOfDunland.ImageSecondaryURL"
+        changed, _ = cycle("with-promos", {tile: "corrected"}, 1)
+        self.assertEqual({k for k in first if first[k] != changed[k]}, {tile})
 
     def test_no_retry_after_unknown_result(self):
         self.client.wait_share.side_effect = TimeoutError()

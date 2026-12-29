@@ -60,6 +60,17 @@ class ApplyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.changes()
 
+    def test_wrong_ugc_rejected_even_when_catalog_and_receipts_agree(self):
+        wrong = self.url.replace("/ugc/456/", "/ugc/457/")
+        self.receipt["url"] = wrong
+        (self.root / (self.receipt["sha256"] + ".json")).write_text(json.dumps(self.receipt))
+        catalog = self.root / "CloudInfo.bson"
+        items = bson.decode(catalog.read_bytes())
+        items[self.receipt["storage"]]["URL"] = wrong
+        catalog.write_bytes(bson.encode(items))
+        with self.assertRaisesRegex(ValueError, "Invalid publication URL"):
+            self.changes()
+
     def test_shared_url_and_rollback(self):
         changes = self.changes()
         self.assertEqual(app.reconcile([], changes, [self.old.encode(), self.url.encode()]), [])
