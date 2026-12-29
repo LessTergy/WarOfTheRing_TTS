@@ -229,14 +229,17 @@ def reuse_other_edition(cache, other, changed, stage):
             del changed[file]
 
 
+def export_recipe():
+    return signature(digest(illustrator_export.SCRIPT), digest(Path(illustrator_export.__file__)),
+                     digest(Path(__file__).with_name("atlas_cache.py")))
+
+
 def assemble(cache, source, docs, targets, atlases, templates, stage, community=None,
              factions_only=False, other=None):
     paths = [path for pages in targets.values() for path in pages.values()]
     if len(set(paths)) != len(paths):
         raise ValueError("Duplicate output PNG path")
-    recipe = signature(digest(illustrator_export.SCRIPT), digest(Path(illustrator_export.__file__)),
-                       digest(Path(__file__).with_name("atlas_cache.py")))
-    changed = cache.changed_pages(source, docs, targets, recipe)
+    changed = cache.changed_pages(source, docs, targets, export_recipe())
     if other and not cache.full:
         reuse_other_edition(cache, other, changed, stage)
     if changed:
