@@ -11,6 +11,19 @@ import card_review as review
 
 
 class CatalogTests(unittest.TestCase):
+    def test_catalog_matches_current_card_names(self):
+        locales = review.ROOT / "mod/locales"
+        cards = review.load(locales / "cards/catalog.json")["cards"]
+        keys = set()
+        for group in ("events", "cards"):
+            for key, name in review.load(locales / group / "en.json"):
+                if "/" not in key:
+                    continue
+                self.assertNotIn(key, keys)
+                keys.add(key)
+                self.assertEqual(cards[key]["enName"], name, key)
+        self.assertEqual(keys, {key for key in cards if "/" in key})
+
     def setUp(self):
         self.index = {"images": {"key": {"source": "en.png", "box": [0, 0, 4, 4]}}, "missing": []}
         self.snapshot = {"cards": {"key": {"en": {"path": "en.png", "box": [0, 0, 4, 4]}}},

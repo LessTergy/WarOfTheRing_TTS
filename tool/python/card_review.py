@@ -10,7 +10,7 @@ from PIL import Image
 
 from benchmark_ocr import normalize, save
 from card_png import battle_title
-from card_reference import ORDER
+from card_reference import ORDER, ROOT
 
 
 def unique(pairs):
@@ -146,6 +146,9 @@ def check_fields(kind, blocks):
 
 def publish(work, index, sources, layouts, titles, decisions, registry):
     out = work / "catalog"
+    # Card artwork is pinned, but the live TTS label can be corrected after capture.
+    labels = unique(pair for group in ("events", "cards")
+                    for pair in load(ROOT / "mod/locales" / group / "en.json") if "/" in pair[0])
     rows, bindings = [], {}
     remaining = set(decisions)
     for key, source in sources.items():
@@ -155,7 +158,7 @@ def publish(work, index, sources, layouts, titles, decisions, registry):
             raise ValueError(f"Stale OCR: {key}")
         kind = layouts[key]
         check_fields(kind, raw["fields"])
-        name = source["en"]["title"] if isinstance(source["en"], dict) else ""
+        name = labels.get(key, source["en"]["title"]) if isinstance(source["en"], dict) else ""
         binding = dict(sha256=image["sha256"], file=source["file"], page=source["page"],
                        layout=kind, enName=name, ru=titles[key], fields=[])
         fields = []

@@ -10,7 +10,7 @@ import { linkHandlers } from "../src/handlerGraph";
 import { defaultManifest, editions, withLocalizedSource } from "../src/compileLocalized";
 
 // Verify the source walk against the expander's independently assembled save.
-async function verifyTree(manifest: string, objects: ObjectState[]) {
+async function verifyTree(manifest: string, objects: ObjectState[], language?: string) {
     const scripts = await readScriptGraph(manifest);
     const { tree, links, files } = scripts;
     const { handlers, definitions } = linkHandlers(scripts);
@@ -78,6 +78,20 @@ async function verifyTree(manifest: string, objects: ObjectState[]) {
     }
     for (const object of objects) check(object, tree.global.path);
     assert.strictEqual(index, tree.objects.length);
+    if (language) {
+        for (const group of ["events", "cards"]) {
+            const names: [string, string][] = await fs.readJson(path.join("mod/locales", group, language + ".json"));
+            for (const [key, name] of names) {
+                const [, guid, card] = key.split("/");
+                if (!card) continue;
+                const entry = tree.byGuid.get(guid)![0];
+                assert.strictEqual(entry.object.CardID, Number(card), key);
+                assert.strictEqual(entry.object.Nickname, name, key);
+            }
+        }
+        assert.strictEqual(tree.byGuid.get("95b968")![0].object.Nickname,
+            language === "ru" ? "Страх! Огонь! Враги!" : "Fear! Fire! Foes!");
+    }
     tree.byGuid.forEach((matches, guid) => {
         assert.strictEqual(matches.length, 1, `GUID ${guid}: ${matches.map(m => m.path).join(", ")}`);
     });
@@ -106,7 +120,7 @@ async function snapshot(folder: string, relative = "", files = new Map<string, B
     return files;
 }
 
-async function verifyMod(input: string) {
+async function verifyMod(input: string, language?: string) {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "wotr-mod-"));
     try {
         const source = path.join(root, "src");
@@ -116,7 +130,7 @@ async function verifyMod(input: string) {
         const originals = await snapshot(source);
         await compileSaveFile(manifest, save);
         const expected = await fs.readJson(save);
-        await verifyTree(manifest, expected.ObjectStates);
+        await verifyTree(manifest, expected.ObjectStates, language);
         for (let cycle = 1; cycle <= 2; cycle++) {
             await extractSaveFile(save, source);
             await compileSaveFile(manifest, save);
@@ -156,7 +170,7 @@ async function run() {
     if (args.length && (args.length !== 2 || args[0] !== "--lang")) throw new Error("Expected --lang en|ru");
     for (const language of editions(args[1])) {
         console.info(language.toUpperCase());
-        await withLocalizedSource(defaultManifest, language, file => verifyMod(path.dirname(file)));
+        await withLocalizedSource(defaultManifest, language, file => verifyMod(path.dirname(file), language));
     }
 }
 
