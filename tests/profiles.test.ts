@@ -5,10 +5,40 @@ import path from "path";
 import { profileValues, readProfile, resolveProfile } from "../src/localization";
 import { localizePositions } from "../src/localizedPositions";
 import { bindRoles } from "../src/roleIds";
-import { localizeObjects } from "../src/cardText";
+import { eventSearchName, localizeObjects } from "../src/cardText";
 
 const { test } = require("node:test");
 const manifest = "mod/src/WarOfTheRing.json";
+
+test("event headings preserve punctuation and require reviewed English text", () => {
+    const event = {
+        layout: "event", ru: { title: "А / Б", combatTitle: "А / Б" },
+        fields: [{ field: "title", text: "A / B" }, { field: "combatTitle", draft: "C!" }]
+    };
+    assert.strictEqual(eventSearchName(event, "ru", "key", "А / Б"), "А / Б");
+    assert.throws(() => eventSearchName(event, "en", "key", "A / B"), /unreviewed/);
+    event.fields[1].text = "D!";
+    assert.strictEqual(eventSearchName(event, "en", "key", "A / B"), "A / B / D!");
+    assert.throws(() => eventSearchName(event, "en", "key", "A"), /Mismatched/);
+});
+
+test("dual names change only event card Nicknames", async () => {
+    for (const language of ["en", "ru"]) {
+        const { tree } = await resolveProfile(manifest, await readProfile(language));
+        const expected = tree.objects.map(entry => ({ ...entry, object: { ...entry.object } }));
+        await localizeObjects(expected, "mod/locales", "events", language, new Map());
+        await localizeObjects(tree.objects, "mod/locales", "events", language);
+        const names: [string, string][] = await fs.readJson("mod/locales/events/" + language + ".json");
+        // The compiled-save test checks the actual strings. Allow only these fields to differ.
+        for (const [key] of names) {
+            const [, guid, id] = key.split("/");
+            if (!id) continue;
+            const index = expected.findIndex(e => e.object.GUID === guid && e.object.CardID === Number(id));
+            expected[index].object.Nickname = tree.objects[index].object.Nickname;
+        }
+        assert.deepStrictEqual(tree.objects, expected);
+    }
+});
 
 test("search names are scoped to a card and applied only after source validation", async () => {
     const key = "f8a472/96df91/206600";

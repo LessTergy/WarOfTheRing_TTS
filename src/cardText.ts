@@ -2,10 +2,31 @@ import fs from "fs-extra";
 import path from "path";
 import { SourceObject } from "./objectTree";
 
+interface CatalogEvent {
+    layout: string;
+    ru: { title: string; combatTitle: string };
+    fields: { field: string; text?: string; draft?: string; reviewedBy?: string }[];
+}
+
+export function eventSearchName(event: CatalogEvent, language: string, key: string, title: string) {
+    if (event?.layout !== "event") throw new Error("Missing event in card catalog: " + key);
+    const heading = (field: "title" | "combatTitle") => {
+        if (language === "ru") return event.ru[field];
+        const matches = event.fields.filter(item => item.field === field);
+        if (matches.length !== 1) throw new Error("Expected one " + field + " for " + key);
+        const item = matches[0];
+        return item.text ?? (item.reviewedBy === "Codex" ? item.draft : undefined);
+    };
+    const combat = heading("combatTitle");
+    if (heading("title") !== title || !combat?.trim())
+        throw new Error("Mismatched or unreviewed event headings: " + key);
+    return title === combat ? title : title + " / " + combat;
+}
+
 // The parent scopes reused GUIDs. A standalone card uses its own GUID as the parent.
 export async function localizeObjects(
     objects: SourceObject[], locales: string, group: string, language: string,
-    searchNames: ReadonlyMap<string, string> = new Map()
+    searchNames?: ReadonlyMap<string, string>
 ) {
     const read = async (locale: string) => {
         const file = path.join(locales, group, locale + ".json");
@@ -21,6 +42,15 @@ export async function localizeObjects(
     const en = await read("en");
     const ru = await read("ru");
     if (en.size !== ru.size) throw new Error(group + ": different dictionary sizes");
+    if (group === "events" && !searchNames) {
+        const { cards } = await fs.readJson(path.join(locales, "cards/catalog.json"));
+        const titles = language === "ru" ? ru : en;
+        const names = new Map<string, string>();
+        titles.forEach((title, key) => {
+            if (key.includes("/")) names.set(key, eventSearchName(cards[key], language, key, title));
+        });
+        searchNames = names;
+    }
     const field = group === "objectHints" ? "Description" : "Nickname";
     const changed = new Set<string>();
     for (const [key, name] of Array.from(en)) {
@@ -47,7 +77,7 @@ export async function localizeObjects(
             throw new Error(group + ": missing or mismatched card " + key + " " + name);
         // Validate the source English name above, before applying a localized search name.
         const title = language === "ru" ? ru.get(key)! : name;
-        target.Nickname = guid ? searchNames.get(key) ?? title : title;
+        target.Nickname = guid ? searchNames?.get(key) ?? title : title;
         changed.add(targets[0].path);
     }
     for (const entry of objects) {

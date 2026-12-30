@@ -79,6 +79,7 @@ async function verifyTree(manifest: string, objects: ObjectState[], language?: s
     for (const object of objects) check(object, tree.global.path);
     assert.strictEqual(index, tree.objects.length);
     if (language) {
+        const { cards } = await fs.readJson("mod/locales/cards/catalog.json");
         for (const group of ["events", "cards"]) {
             const names: [string, string][] = await fs.readJson(path.join("mod/locales", group, language + ".json"));
             for (const [key, name] of names) {
@@ -86,11 +87,18 @@ async function verifyTree(manifest: string, objects: ObjectState[], language?: s
                 if (!card) continue;
                 const entry = tree.byGuid.get(guid)![0];
                 assert.strictEqual(entry.object.CardID, Number(card), key);
-                assert.strictEqual(entry.object.Nickname, name, key);
+                const row = cards[key];
+                assert.ok(row, key);
+                const combat = row.fields.find((item: { field: string }) => item.field === "combatTitle");
+                const second: string | undefined = language === "ru" ? row.ru.combatTitle : combat?.text ?? combat?.draft;
+                const expected: string = row.layout === "event" && second && second !== name ? name + " / " + second : name;
+                assert.strictEqual(entry.object.Nickname, expected, key);
             }
         }
         assert.strictEqual(tree.byGuid.get("95b968")![0].object.Nickname,
-            language === "ru" ? "Страх! Огонь! Враги!" : "Fear! Fire! Foes!");
+            language === "ru" ? "Страх! Огонь! Враги! / Стена щитов" : "Fear! Fire! Foes! / Shield-Wall");
+        assert.strictEqual(tree.byGuid.get("ff6585")![0].object.Nickname,
+            language === "ru" ? "Мертвецы Дунхарга / Внезапный удар" : "Dead Men of Dunharrow / Sudden Strike");
     }
     tree.byGuid.forEach((matches, guid) => {
         assert.strictEqual(matches.length, 1, `GUID ${guid}: ${matches.map(m => m.path).join(", ")}`);
