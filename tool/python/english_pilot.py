@@ -49,8 +49,12 @@ def frame_regions(baseline, layout):
                            min(top, min(g[1] for g in ink)-pixel),
                            max(right, max(g[2] for g in ink)+pixel),
                            max(bottom, max(g[3] for g in ink)+pixel))
-                    specs.append(f"{number}:" + ",".join(
-                        f"{100*v/size:.6f}" for v, size in zip(box, (w, h, w, h))))
+                    # Check the old and approved frames separately, keeping any gap protected.
+                    x, y = rule["x"], rule["y"]
+                    target = (x, y, x + rule["width"], y + rule["height"])
+                    for bounds in (box, target):
+                        specs.append(f"{number}:" + ",".join(
+                            f"{100*v/size:.6f}" for v, size in zip(bounds, (w, h, w, h))))
     return specs
 
 
@@ -73,7 +77,7 @@ def rules():
 
 
 def run(folder, mode):
-    baseline, work, result = (folder / name for name in ("Backup.ai", "Working.ai", "EnglishPilot.ai"))
+    baseline, work, result = (folder / name for name in ("Backup.ai", "Working.ai", "EnglishPilot-GC.ai"))
     verify = mode == "verify"
     if digest(baseline) != BASE or digest(work) != BASE or profiles(baseline):
         raise ValueError("Expected identical copies of the untagged RGB base")
@@ -112,7 +116,8 @@ def run(folder, mode):
             doc = pdfium.PdfDocument(isolated)
             try:
                 for page in PAGES:
-                    export.collect_png(Path(tmp) / str(page), folder / f"{page}.png", doc.get_page_size(page-1))
+                    export.collect_png(Path(tmp) / str(page), folder / f"{result.stem}-{page}.png",
+                                       doc.get_page_size(page-1))
             finally:
                 doc.close()
     print(mode, "OK")

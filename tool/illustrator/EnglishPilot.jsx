@@ -26,11 +26,20 @@ function pilotTargets(frames, rules, verify) {
 
 function pilotStyle(target, index) {
     var rule = target.rule, text = target.run.text;
-    var title = rule.font === "TrajanPro3Bold";
+    var previous = text.charAt(index - 1);
+    var initial = !index || previous === "\r" || (previous === " " && /[A-Z]/.test(text.charAt(index)));
+    var tracking = rule.tracking;
+    if (rule.page === 22 && rule.field === "effect" && rule.font === "BookAntiqua-Bold") {
+        var start = text.indexOf("Strider/Aragorn");
+        if (start < 0 || text.lastIndexOf("Strider/Aragorn") !== start) throw Error("Unexpected condition");
+        if (index === start + 6) tracking = 175;
+        if (index === start + 7) tracking = 100;
+    }
     return {
         font: index < target.run.bold ? "BookAntiqua-Bold" :
             (rule.field === "body1" || rule.field === "body2" ? "BookAntiqua" : rule.font),
-        size: title && index && text.charAt(index - 1) !== "\r" ? 9 : rule.size
+        size: rule.small && !initial ? rule.small : rule.size,
+        tracking: tracking
     };
 }
 
@@ -52,6 +61,11 @@ function applyPilot(target) {
     var f = target.frame, rule = target.rule;
     if (!f.editable || f.kind !== TextType.AREATEXT || f.story.textFrames.length !== 1)
         throw Error("Cannot edit isolated area: " + rule.old);
+    var board = app.activeDocument.artboards[rule.page - 1].artboardRect;
+    f.textPath.width = rule.width;
+    f.textPath.height = rule.height;
+    f.left = board[0] + rule.x;
+    f.top = board[1] - rule.y;
     f.contents = target.run.text;
     var a = f.textRange.characterAttributes;
     a.autoLeading = false;
@@ -61,6 +75,9 @@ function applyPilot(target) {
         var style = pilotStyle(target, i), attrs = f.characters[i].characterAttributes;
         attrs.textFont = app.textFonts.getByName(style.font);
         attrs.size = style.size;
+        attrs.horizontalScale = rule.scale;
+        if (style.tracking !== rule.tracking) attrs.tracking = style.tracking;
+        attrs.verticalScale = 100;
     }
 }
 
@@ -75,7 +92,9 @@ function checkPilot(targets) {
         for (var k = 0; k < f.characters.length; k++) {
             if (f.contents.charAt(k) === "\r") continue;
             var a = f.characters[k].characterAttributes, style = pilotStyle(target, k);
-            if (a.textFont.name !== style.font || Math.abs(a.size-style.size) > 0.01)
+            if (a.textFont.name !== style.font || Math.abs(a.size-style.size) > 0.01 ||
+                Math.abs(a.horizontalScale-rule.scale) > 0.01 || a.tracking !== style.tracking ||
+                Math.abs(a.leading-rule.leading) > 0.01)
                 throw Error("Unexpected style: " + rule.field + " at " + k);
         }
     }
@@ -96,8 +115,11 @@ function englishPilot(job) {
             var rule = targets[t].rule, bounds = targets[t].frame.geometricBounds;
             var board = doc.artboards[rule.page - 1].artboardRect;
             var relative = [bounds[0]-board[0], board[1]-bounds[1], bounds[2]-board[0], board[1]-bounds[3]];
+            // top and left position the old text before reflow. Compare geometricBounds
+            // against the measured approved layout after reflow, in artboard coordinates.
+            var expected = job.verify ? rule.approvedBounds : rule.bounds;
             for (var axis = 0; axis < 4; axis++)
-                if (Math.abs(relative[axis]-rule.bounds[axis]) > 0.01)
+                if (Math.abs(relative[axis]-expected[axis]) > 0.01)
                     throw Error("Frame moved: " + rule.page + " " + rule.field);
         }
         if (!job.verify) {

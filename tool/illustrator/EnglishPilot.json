@@ -8,14 +8,26 @@
       "Dunharrow"
     ],
     "font": "TrajanPro3Bold",
-    "size": 10,
-    "leading": 9,
-    "tracking": -25,
+    "size": 11.8,
+    "leading": 11.9,
+    "tracking": 0,
     "bounds": [
       28.34646,
       31.1811,
       161.5748,
       55.55906
+    ],
+    "x": 28.35,
+    "y": 26.8,
+    "width": 133.2,
+    "height": 25,
+    "scale": 93,
+    "small": 9.5,
+    "approvedBounds": [
+      28.35,
+      29.12069,
+      161.55,
+      54.12069
     ]
   },
   {
@@ -28,14 +40,25 @@
       "Stronghold under siege).**"
     ],
     "font": "BookAntiqua-Bold",
-    "size": 8,
-    "leading": 8,
-    "tracking": -10,
+    "size": 8.35,
+    "leading": 9.4,
+    "tracking": 0,
     "bounds": [
       28.34646,
       55.55906,
       161.5748,
       82.20472
+    ],
+    "x": 28.1,
+    "y": 58.39,
+    "width": 133.5,
+    "height": 31.3,
+    "scale": 99,
+    "approvedBounds": [
+      28.10004,
+      59.30983,
+      161.60004,
+      90.60983
     ]
   },
   {
@@ -44,19 +67,29 @@
     "old": "Передвиньте Странника/Арагорна\r(и любое количество спутников\rв том же регионе) в Эрех, Ламедон\rили Пеларгир.\r",
     "lines": [
       "Move Strider/Aragorn (and any",
-      "number of Companions in the",
-      "same region) to Erech, Lamedon",
-      "or Pelargir."
+      "number of Companions in the same",
+      "region) to Erech, Lamedon or Pelargir."
     ],
     "font": "BookAntiqua",
-    "size": 8,
-    "leading": 7,
-    "tracking": -28,
+    "size": 8.1,
+    "leading": 9.5,
+    "tracking": -14,
     "bounds": [
       28.34646,
       82.20472,
       161.5748,
       113.95276
+    ],
+    "x": 28.1,
+    "y": 89.84,
+    "width": 134,
+    "height": 31.5,
+    "scale": 98,
+    "approvedBounds": [
+      28.10004,
+      90.77953,
+      162.10003,
+      122.27953
     ]
   },
   {
@@ -64,24 +97,34 @@
     "field": "effect",
     "old": "Если в этом регионе находится вой-\rско Тьмы, бросьте кубик. Засчитайте\rэтому войску количество попаданий,\rравное числу на кубике. Затем оно\rдолжно отступить. Если войско не\rможет отступить— оно уничтожено.\rЕсли войско уничтожено, уничтожь-\rте также назгулов и прислужников\rвместе с ним.\r",
     "lines": [
-      "If there is a Shadow Army in",
-      "that region, roll a die. That Army",
-      "takes a number of hits equal to",
-      "the die result and must then",
-      "retreat. If the Army cannot",
-      "retreat, it is destroyed. If the Army",
-      "is destroyed, so are any Nazgûl",
+      "If there is a Shadow Army in that",
+      "region, roll a die. That Army takes a",
+      "number of hits equal to the die result",
+      "and must then retreat. If the Army",
+      "cannot retreat, it is destroyed. If the",
+      "Army is destroyed, so are any Nazgûl",
       "and Minions along with it."
     ],
     "font": "BookAntiqua",
-    "size": 8,
-    "leading": 8,
-    "tracking": -30,
+    "size": 8.1,
+    "leading": 9.5,
+    "tracking": -14,
     "bounds": [
       28.34646,
       113.95276,
       161.5748,
       181.70079
+    ],
+    "x": 28.1,
+    "y": 121.61,
+    "width": 134,
+    "height": 69.5,
+    "scale": 97,
+    "approvedBounds": [
+      28.18012,
+      122.55,
+      162.18011,
+      192.05
     ]
   },
   {
@@ -89,19 +132,30 @@
     "field": "effect",
     "old": "Затем можете нанять до 3 обычных\rотрядов Гондора в этом регионе.\r         Если необходимо, получите\r              контроль над этими\r               регионами.\r",
     "lines": [
-      "You may then recruit up to three",
-      "Gondor Regular units in that region,",
-      "taking control if necessary."
+      "You may then recruit up to three Gondor",
+      "            Regular units in that region,",
+      "               taking control if necessary."
     ],
     "font": "BookAntiqua",
-    "size": 8,
-    "leading": 7,
-    "tracking": -29,
+    "size": 8.05,
+    "leading": 9,
+    "tracking": -14,
     "bounds": [
       28.34646,
       181.70079,
       161.5748,
       217.67752
+    ],
+    "x": 28.1,
+    "y": 192.3,
+    "width": 134,
+    "height": 27.8,
+    "scale": 92,
+    "approvedBounds": [
+      28.10004,
+      193.23998,
+      162.10003,
+      221.03998
     ]
   },
   {
@@ -112,14 +166,26 @@
       "Sudden Strike"
     ],
     "font": "TrajanPro3Bold",
-    "size": 10,
-    "leading": 9,
+    "size": 11.6,
+    "leading": 11.6,
     "tracking": 0,
     "bounds": [
       28.34646,
       228.18898,
       161.5748,
       239.52756
+    ],
+    "x": 28,
+    "y": 225.8,
+    "width": 134,
+    "height": 13,
+    "scale": 81,
+    "small": 9.5,
+    "approvedBounds": [
+      28.0,
+      228.12075,
+      162.0,
+      241.12075
     ]
   },
   {
@@ -127,19 +193,29 @@
     "field": "combatEffect",
     "old": "Разыграйте, если лидер\rсвободных народов или\rспутник участвует в битве.\r",
     "lines": [
-      "**Play if a Free Peoples",
-      "Leader or a Companion",
-      "is in the battle.**"
+      "**Play if a Free Peoples Leader",
+      "or a Companion is in the battle.**"
     ],
     "font": "BookAntiqua-Bold",
-    "size": 8,
-    "leading": 8,
-    "tracking": -10,
+    "size": 8.45,
+    "leading": 9.1,
+    "tracking": 0,
     "bounds": [
       28.34646,
       239.52756,
       161.5748,
       266.17323
+    ],
+    "x": 28,
+    "y": 240.3,
+    "width": 134,
+    "height": 21,
+    "scale": 97,
+    "approvedBounds": [
+      28.0,
+      241.22056,
+      162.0,
+      262.22056
     ]
   },
   {
@@ -148,20 +224,31 @@
     "old": "Перед боевым броском \rдополнительно бросьте кубики \rв количестве, равном вашему ли-\rдерству (но не более 5). Тут же\rпримените результат.\r",
     "lines": [
       "Before the Combat roll, roll an",
-      "additional attack using a number",
-      "of dice equal to your Leadership",
-      "(up to a maximum of 5) and apply",
-      "the result immediately."
+      "additional attack using a number of",
+      "dice equal to your Leadership (up to",
+      "a maximum of 5) and apply the result",
+      "immediately."
     ],
     "font": "BookAntiqua",
-    "size": 8,
-    "leading": 8,
+    "size": 8.15,
+    "leading": 9.1,
     "tracking": -10,
     "bounds": [
       28.34646,
       266.17323,
       161.5748,
       308.69291
+    ],
+    "x": 28,
+    "y": 261,
+    "width": 134,
+    "height": 47.5,
+    "scale": 97,
+    "approvedBounds": [
+      28.0,
+      261.93928,
+      162.0,
+      309.43928
     ]
   },
   {
@@ -172,14 +259,26 @@
       "Boromir"
     ],
     "font": "TrajanPro3Bold",
-    "size": 10,
-    "leading": 9,
-    "tracking": -15,
+    "size": 12.1,
+    "leading": 11,
+    "tracking": 0,
     "bounds": [
       59.81102,
       32.31496,
       161.5748,
       41.95276
+    ],
+    "x": 59.6,
+    "y": 27.9,
+    "width": 102,
+    "height": 13,
+    "scale": 86,
+    "small": 9.8,
+    "approvedBounds": [
+      59.60024,
+      30.22017,
+      161.60024,
+      43.22017
     ]
   },
   {
@@ -190,14 +289,25 @@
       "Son of Denethor"
     ],
     "font": "TrajanPro3Light",
-    "size": 7,
-    "leading": 7,
-    "tracking": -15,
+    "size": 8.5,
+    "leading": 9,
+    "tracking": 0,
     "bounds": [
       59.81102,
       42.51969,
       161.5748,
       52.15748
+    ],
+    "x": 59.6,
+    "y": 40.1,
+    "width": 102,
+    "height": 11.8,
+    "scale": 85,
+    "approvedBounds": [
+      59.60024,
+      41.79774,
+      161.60024,
+      53.59774
     ]
   },
   {
@@ -208,20 +318,31 @@
       "**Captain of the West.**",
       "If Boromir is in a battle,",
       "add one to the Combat",
-      "Strength of the Free Peoples",
-      "Army (you can still roll",
-      "a maximum of 5",
+      "Strength of the Free",
+      "Peoples Army (you can",
+      "still roll a maximum of 5",
       "Combat dice)."
     ],
     "font": "BookAntiqua-Bold",
-    "size": 8,
-    "leading": 8,
-    "tracking": 0,
+    "size": 9.3,
+    "leading": 10.05,
+    "tracking": -5,
     "bounds": [
       28.34646,
       59.52756,
       161.5748,
       120.75591
+    ],
+    "x": 28.2,
+    "y": 58.3,
+    "width": 111,
+    "height": 72,
+    "scale": 96,
+    "approvedBounds": [
+      28.20003,
+      59.21948,
+      139.20003,
+      131.21948
     ]
   },
   {
@@ -229,23 +350,34 @@
     "field": "body2",
     "old": "Страж Белой Башни. Если\rБоромир в незахваченном\rгондорском большом городе\rили крепости, можете исполь-\rзовать любой кубик действий, чтобы продвинуть Гондор на 1 деление по шкале политики.\r",
     "lines": [
-      "**High Warden of the White",
-      "Tower.** If Boromir is in an",
-      "unconquered Gondor City",
-      "or Stronghold, use any Action",
-      "die result to advance the Gondor",
-      "Nation one step on the",
-      "Political Track."
+      "**High Warden of the",
+      "White Tower.** If Boromir is in",
+      "an unconquered Gondor City or",
+      "Stronghold, use any Action die",
+      "result to advance the Gondor",
+      "Nation one step on the Political",
+      "Track."
     ],
     "font": "BookAntiqua-Bold",
-    "size": 8,
-    "leading": 8,
-    "tracking": -15,
+    "size": 9.3,
+    "leading": 10.05,
+    "tracking": -5,
     "bounds": [
       28.34646,
       120.75591,
       161.5748,
       200.30866
+    ],
+    "x": 28.2,
+    "y": 144.3,
+    "width": 134,
+    "height": 75,
+    "scale": 95,
+    "approvedBounds": [
+      28.27962,
+      145.23982,
+      162.27961,
+      220.23982
     ]
   }
 ]
