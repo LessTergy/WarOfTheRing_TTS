@@ -48,7 +48,43 @@ def objects(value):
             yield from objects(child)
 
 
-def catalog(save, profile, pages):
+def save_objects(parent):
+    for obj in parent.get("ObjectStates", []) + parent.get("ContainedObjects", []):
+        yield parent, obj
+        yield from save_objects(obj)
+
+
+def identities(save, labels):
+    result = {}
+    for parent, obj in save_objects(save):
+        if "CardID" not in obj:
+            continue
+        number, guid = obj["CardID"], obj["GUID"]
+        deck = guid if parent is save else parent["GUID"]
+        key = f"{deck}/{guid}/{number}"
+        if number in result or key not in labels:
+            raise ValueError(f"Ambiguous or stale card: {key}")
+        result[number] = key
+    if set(result.values()) != labels.keys():
+        raise ValueError("Missing card in save")
+    return result
+
+
+def card_labels(lang, load):
+    labels = {}
+    for group in ("events", "cards"):
+        for key, title in load(f"mod/locales/{group}/{lang}.json"):
+            if "/" not in key:
+                continue
+            if key in labels or not isinstance(title, str) or not title.strip():
+                raise ValueError(f"Duplicate or invalid card title: {key}")
+            labels[key] = title
+    return labels
+
+
+def catalog(save, profile, pages, labels):
+    # Nickname is for TTS search. Printed titles are scoped to a specific card.
+    keys = identities(save, labels)
     sources = {}
     for filename, ids in pages.items():
         for number, card_id in enumerate(ids, 1):
@@ -90,10 +126,10 @@ def catalog(save, profile, pages):
         if shape != entry["shape"] or slot >= shape[0] * shape[1] - 1 or slot in entry["cards"]:
             raise ValueError(f"{key}: inconsistent grid, reserved or duplicate slot {slot}")
         filename, page = sources.pop(card_id)
-        entry["cards"][slot] = dict(id=card_id, title=card["Nickname"], file=filename, page=page)
+        entry["cards"][slot] = dict(id=card_id, title=labels[keys[card_id]], file=filename, page=page)
     if sources or not atlases:
         raise ValueError(f"Missing cards in RU save: {list(sources)}")
-    return atlases
+    return atlases, keys
 
 
 def normalize(title):
@@ -308,7 +344,10 @@ def main():
         parser.error("Choose a new --community-dir to preserve earlier exports")
     factions_only = args.atlas == ["factionCards"]
     pages = read(Path(__file__).with_name("atlas_pages.json"))
-    atlases = {} if factions_only else catalog(read(args.save), read(ROOT / "mod/locales/ru.json"), pages)
+    atlases = {}
+    if not factions_only:
+        labels = card_labels("ru", lambda rel: read(ROOT / rel))
+        atlases, _ = catalog(read(args.save), read(ROOT / "mod/locales/ru.json"), pages, labels)
     names = sorted(atlases) if args.atlas == ["all"] or factions_only else sorted(set(args.atlas))
     if not set(names) <= atlases.keys():
         parser.error("Choose all, factionCards or: " + ", ".join(sorted(atlases)))

@@ -19,21 +19,30 @@ class AtlasTests(unittest.TestCase):
     def setUp(self):
         self.profile = [["atlas.sample", "template"]]
         self.pages = {"sample.ai": [701, 700]}
-        self.save = {
+        self.labels = {"deck/a/700": "Second", "deck/b/701": "First"}
+        self.save = {"ObjectStates": [{
+            "GUID": "deck",
             "CustomDeck": {"7": {"FaceURL": "template", "NumWidth": 2, "NumHeight": 2}},
             "ContainedObjects": [
-                {"CardID": 700, "Nickname": "Second"},
-                {"CardID": 701, "Nickname": "First"},
+                {"GUID": "a", "CardID": 700, "Nickname": "Second / Other"},
+                {"GUID": "b", "CardID": 701, "Nickname": "First / Other"},
             ],
-        }
+        }]}
 
     def catalog(self):
-        return atlas.catalog(self.save, self.profile, self.pages)["sample"]
+        return atlas.catalog(self.save, self.profile, self.pages, self.labels)[0]["sample"]
+
+    def test_printed_titles_ignore_search_names(self):
+        self.labels["deck/a/700"] = "One / Two (Title)"
+        cards = self.catalog()["cards"]
+        self.assertEqual(cards[0]["title"], "One / Two (Title)")
+        self.assertEqual(cards[1]["title"], "First")
 
     def test_bad_slots(self):
         for invalid in [700, 703, 704]:
             with self.subTest(card_id=invalid), self.assertRaises(ValueError):
-                self.save["ContainedObjects"][1]["CardID"] = invalid
+                self.save["ObjectStates"][0]["ContainedObjects"][1]["CardID"] = invalid
+                self.labels = {"deck/a/700": "Second", f"deck/b/{invalid}": "First"}
                 self.pages["sample.ai"][0] = invalid
                 self.catalog()
 
@@ -252,8 +261,9 @@ class AtlasTests(unittest.TestCase):
 
     def test_current_ru_manifest(self):
         pages = atlas.read(Path(atlas.__file__).with_name("atlas_pages.json"))
-        cards = atlas.catalog(atlas.read(atlas.ROOT / "dist/ru/WarOfTheRing.json"),
-                              atlas.read(atlas.ROOT / "mod/locales/ru.json"), pages)
+        labels = atlas.card_labels("ru", lambda rel: atlas.read(atlas.ROOT / rel))
+        cards, _ = atlas.catalog(atlas.read(atlas.ROOT / "dist/ru/WarOfTheRing.json"),
+                              atlas.read(atlas.ROOT / "mod/locales/ru.json"), pages, labels)
         self.assertEqual(len(cards), 8)
         self.assertEqual(sum(len(a["cards"]) for a in cards.values()), 243)
         self.assertEqual(cards["companions"]["cards"][14]["page"], 34)

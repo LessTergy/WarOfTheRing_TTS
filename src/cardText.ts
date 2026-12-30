@@ -3,7 +3,10 @@ import path from "path";
 import { SourceObject } from "./objectTree";
 
 // The parent scopes reused GUIDs. A standalone card uses its own GUID as the parent.
-export async function localizeObjects(objects: SourceObject[], locales: string, group: string, language: string) {
+export async function localizeObjects(
+    objects: SourceObject[], locales: string, group: string, language: string,
+    searchNames: ReadonlyMap<string, string> = new Map()
+) {
     const read = async (locale: string) => {
         const file = path.join(locales, group, locale + ".json");
         const result = new Map<string, string>();
@@ -42,7 +45,9 @@ export async function localizeObjects(objects: SourceObject[], locales: string, 
         if (!ru.has(key) || parents.length !== 1 || targets.length !== 1 || target.Nickname !== name ||
             (guid && (target.Name !== "Card" || target.CardID !== Number(card))))
             throw new Error(group + ": missing or mismatched card " + key + " " + name);
-        if (language === "ru") target.Nickname = ru.get(key)!;
+        // Validate the source English name above, before applying a localized search name.
+        const title = language === "ru" ? ru.get(key)! : name;
+        target.Nickname = guid ? searchNames.get(key) ?? title : title;
         changed.add(targets[0].path);
     }
     for (const entry of objects) {

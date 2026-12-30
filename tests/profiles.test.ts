@@ -5,9 +5,33 @@ import path from "path";
 import { profileValues, readProfile, resolveProfile } from "../src/localization";
 import { localizePositions } from "../src/localizedPositions";
 import { bindRoles } from "../src/roleIds";
+import { localizeObjects } from "../src/cardText";
 
 const { test } = require("node:test");
 const manifest = "mod/src/WarOfTheRing.json";
+
+test("search names are scoped to a card and applied only after source validation", async () => {
+    const key = "f8a472/96df91/206600";
+    for (const language of ["en", "ru"]) {
+        const { tree } = await resolveProfile(manifest, await readProfile(language));
+        const first = tree.byGuid.get("96df91")![0].object;
+        const title = language === "en" ? "A Great Fleet" : "Великий флот";
+        const search = title + " / A / B (C)";
+        const apply = (objects = tree.objects) =>
+            localizeObjects(objects, "mod/locales", "cards", language, new Map([[key, search]]));
+        for (const change of [{ CardID: 206601 }, { Nickname: search }]) {
+            const copy = tree.objects.map(entry => ({
+                ...entry, object: entry.object === first ? { ...first, ...change } : { ...entry.object }
+            }));
+            await assert.rejects(apply(copy), /mismatched card f8a472\/96df91/);
+        }
+        await apply();
+        assert.strictEqual(first.Nickname, search);
+        assert.strictEqual(tree.byGuid.get("ca392c")![0].object.Nickname, title);
+        assert.strictEqual(tree.byGuid.get("de958e")![0].object.Nickname,
+            language === "en" ? "Gimli: Dwarven Lord" : "Гимли — Владыка гномов");
+    }
+});
 
 test("Ring-bearer roles bind once to the correct objects", async () => {
     const { tree } = await resolveProfile(manifest, await readProfile("en"));

@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool/python"))
+import build_atlases as atlas
 import card_sources as sources
 import split_card_sources as split
 
@@ -70,10 +71,10 @@ class SourceTests(unittest.TestCase):
                                   dict(Name="DeckCustom", GUID="b", ContainedObjects=[card(301)])])
         keys = {100: "same/same/100", 201: "a/same/201", 301: "b/same/301"}
         labels = dict.fromkeys(keys.values(), "A")
-        self.assertEqual(sources.identities(save, labels), keys)
+        self.assertEqual(atlas.identities(save, labels), keys)
         save["ObjectStates"][1]["GUID"] = "b"
         with self.assertRaises(ValueError):
-            sources.identities(save, labels)
+            atlas.identities(save, labels)
 
     def test_same_heading_on_swapped_pages(self):
         card = dict(id=210214, title="Древобород", file="WoME.ai", page=34, png="a.png")

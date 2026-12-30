@@ -25,28 +25,6 @@ OUTPUT = ROOT / "dist/card-sources"
 LANGS = ("en", "ru")
 
 
-def objects(parent):
-    for obj in parent.get("ObjectStates", []) + parent.get("ContainedObjects", []):
-        yield parent, obj
-        yield from objects(obj)
-
-
-def identities(save, labels):
-    result = {}
-    for parent, obj in objects(save):
-        if "CardID" not in obj:
-            continue
-        number, guid = obj["CardID"], obj["GUID"]
-        deck = guid if parent is save else parent["GUID"]
-        key = f"{deck}/{guid}/{number}"
-        if number in result or key not in labels or obj["Nickname"] != labels[key]:
-            raise ValueError(f"Ambiguous or stale card: {key}")
-        result[number] = key
-    if set(result.values()) != labels.keys():
-        raise ValueError("Missing card in save")
-    return result
-
-
 def bounds(size, grid, slot):
     width, height = size
     cols, rows = grid
@@ -89,7 +67,7 @@ def tile_bindings(save, bindings, profile):
         if key not in TILE_KEYS:
             continue
         side = key.split(".")[1]
-        obj, = [o for _, o in objects(save) if o.get("GUID") == guid]
+        obj, = [o for _, o in atlas.save_objects(save) if o.get("GUID") == guid]
         if (field != "CustomImage." + side or obj["Name"] != "Custom_Tile"
                 or obj["CustomImage"][side] != profile[key] or key in tiles):
             raise ValueError(f"Wrong tile side: {key}")
@@ -143,15 +121,7 @@ def index(stage, files, source, images, stack):
         save = read(f"dist/{lang}/WarOfTheRing.json")
         profile = read(f"mod/locales/{lang}.json")
         urls = dict(profile)
-        labels = {}
-        for group in ("events", "cards"):
-            for key, title in read(f"mod/locales/{group}/{lang}.json"):
-                if "/" in key:
-                    if key in labels:
-                        raise ValueError(f"Duplicate key: {key}")
-                    labels[key] = title
-        keys = identities(save, labels)
-        decks = atlas.catalog(save, profile, pages)
+        decks, keys = atlas.catalog(save, profile, pages, atlas.card_labels(lang, read))
         guids = tile_bindings(save, bindings, urls)
         paths = {}
         for key in sorted(TILE_KEYS | {"atlas." + name for name in decks}):
