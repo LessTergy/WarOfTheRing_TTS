@@ -1,0 +1,251 @@
+[
+  {
+    "page": 22,
+    "field": "title",
+    "old": "Мертвецы\rДунхарга\r",
+    "lines": [
+      "Dead Men of",
+      "Dunharrow"
+    ],
+    "font": "TrajanPro3Bold",
+    "size": 10,
+    "leading": 9,
+    "tracking": -25,
+    "bounds": [
+      28.34646,
+      31.1811,
+      161.5748,
+      55.55906
+    ]
+  },
+  {
+    "page": 22,
+    "field": "effect",
+    "old": "Разыграйте, если Странник/\rАрагорн в роханском регионе\r(включая осажденные крепости).\r",
+    "lines": [
+      "**Play if Strider/Aragorn is in",
+      "a Rohan region (including a",
+      "Stronghold under siege).**"
+    ],
+    "font": "BookAntiqua-Bold",
+    "size": 8,
+    "leading": 8,
+    "tracking": -10,
+    "bounds": [
+      28.34646,
+      55.55906,
+      161.5748,
+      82.20472
+    ]
+  },
+  {
+    "page": 22,
+    "field": "effect",
+    "old": "Передвиньте Странника/Арагорна\r(и любое количество спутников\rв том же регионе) в Эрех, Ламедон\rили Пеларгир.\r",
+    "lines": [
+      "Move Strider/Aragorn (and any",
+      "number of Companions in the",
+      "same region) to Erech, Lamedon",
+      "or Pelargir."
+    ],
+    "font": "BookAntiqua",
+    "size": 8,
+    "leading": 7,
+    "tracking": -28,
+    "bounds": [
+      28.34646,
+      82.20472,
+      161.5748,
+      113.95276
+    ]
+  },
+  {
+    "page": 22,
+    "field": "effect",
+    "old": "Если в этом регионе находится вой-\rско Тьмы, бросьте кубик. Засчитайте\rэтому войску количество попаданий,\rравное числу на кубике. Затем оно\rдолжно отступить. Если войско не\rможет отступить— оно уничтожено.\rЕсли войско уничтожено, уничтожь-\rте также назгулов и прислужников\rвместе с ним.\r",
+    "lines": [
+      "If there is a Shadow Army in",
+      "that region, roll a die. That Army",
+      "takes a number of hits equal to",
+      "the die result and must then",
+      "retreat. If the Army cannot",
+      "retreat, it is destroyed. If the Army",
+      "is destroyed, so are any Nazgûl",
+      "and Minions along with it."
+    ],
+    "font": "BookAntiqua",
+    "size": 8,
+    "leading": 8,
+    "tracking": -30,
+    "bounds": [
+      28.34646,
+      113.95276,
+      161.5748,
+      181.70079
+    ]
+  },
+  {
+    "page": 22,
+    "field": "effect",
+    "old": "Затем можете нанять до 3 обычных\rотрядов Гондора в этом регионе.\r         Если необходимо, получите\r              контроль над этими\r               регионами.\r",
+    "lines": [
+      "You may then recruit up to three",
+      "Gondor Regular units in that region,",
+      "taking control if necessary."
+    ],
+    "font": "BookAntiqua",
+    "size": 8,
+    "leading": 7,
+    "tracking": -29,
+    "bounds": [
+      28.34646,
+      181.70079,
+      161.5748,
+      217.67752
+    ]
+  },
+  {
+    "page": 22,
+    "field": "combatTitle",
+    "old": "Внезапный удар",
+    "lines": [
+      "Sudden Strike"
+    ],
+    "font": "TrajanPro3Bold",
+    "size": 10,
+    "leading": 9,
+    "tracking": 0,
+    "bounds": [
+      28.34646,
+      228.18898,
+      161.5748,
+      239.52756
+    ]
+  },
+  {
+    "page": 22,
+    "field": "combatEffect",
+    "old": "Разыграйте, если лидер\rсвободных народов или\rспутник участвует в битве.\r",
+    "lines": [
+      "**Play if a Free Peoples",
+      "Leader or a Companion",
+      "is in the battle.**"
+    ],
+    "font": "BookAntiqua-Bold",
+    "size": 8,
+    "leading": 8,
+    "tracking": -10,
+    "bounds": [
+      28.34646,
+      239.52756,
+      161.5748,
+      266.17323
+    ]
+  },
+  {
+    "page": 22,
+    "field": "combatEffect",
+    "old": "Перед боевым броском \rдополнительно бросьте кубики \rв количестве, равном вашему ли-\rдерству (но не более 5). Тут же\rпримените результат.\r",
+    "lines": [
+      "Before the Combat roll, roll an",
+      "additional attack using a number",
+      "of dice equal to your Leadership",
+      "(up to a maximum of 5) and apply",
+      "the result immediately."
+    ],
+    "font": "BookAntiqua",
+    "size": 8,
+    "leading": 8,
+    "tracking": -10,
+    "bounds": [
+      28.34646,
+      266.17323,
+      161.5748,
+      308.69291
+    ]
+  },
+  {
+    "page": 98,
+    "field": "title",
+    "old": "Боромир",
+    "lines": [
+      "Boromir"
+    ],
+    "font": "TrajanPro3Bold",
+    "size": 10,
+    "leading": 9,
+    "tracking": -15,
+    "bounds": [
+      59.81102,
+      32.31496,
+      161.5748,
+      41.95276
+    ]
+  },
+  {
+    "page": 98,
+    "field": "subtitle",
+    "old": "Сын Денетора",
+    "lines": [
+      "Son of Denethor"
+    ],
+    "font": "TrajanPro3Light",
+    "size": 7,
+    "leading": 7,
+    "tracking": -15,
+    "bounds": [
+      59.81102,
+      42.51969,
+      161.5748,
+      52.15748
+    ]
+  },
+  {
+    "page": 98,
+    "field": "body1",
+    "old": "Предводитель Запада.\rЕсли Боромир участвует\rв битве, прибавьте 1 к бое-\rвой силе войска свободных\rнародов (вы по-прежнему\rне можете бросать больше\r5 кубиков боя).\r",
+    "lines": [
+      "**Captain of the West.**",
+      "If Boromir is in a battle,",
+      "add one to the Combat",
+      "Strength of the Free Peoples",
+      "Army (you can still roll",
+      "a maximum of 5",
+      "Combat dice)."
+    ],
+    "font": "BookAntiqua-Bold",
+    "size": 8,
+    "leading": 8,
+    "tracking": 0,
+    "bounds": [
+      28.34646,
+      59.52756,
+      161.5748,
+      120.75591
+    ]
+  },
+  {
+    "page": 98,
+    "field": "body2",
+    "old": "Страж Белой Башни. Если\rБоромир в незахваченном\rгондорском большом городе\rили крепости, можете исполь-\rзовать любой кубик действий, чтобы продвинуть Гондор на 1 деление по шкале политики.\r",
+    "lines": [
+      "**High Warden of the White",
+      "Tower.** If Boromir is in an",
+      "unconquered Gondor City",
+      "or Stronghold, use any Action",
+      "die result to advance the Gondor",
+      "Nation one step on the",
+      "Political Track."
+    ],
+    "font": "BookAntiqua-Bold",
+    "size": 8,
+    "leading": 8,
+    "tracking": -15,
+    "bounds": [
+      28.34646,
+      120.75591,
+      161.5748,
+      200.30866
+    ]
+  }
+]
