@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Карты базы · Illustrator и TTS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111719;color:#f2efe7;font:14px/1.4 "Segoe UI",sans-serif;display:grid;grid-template-columns:305px 1fr;height:100dvh}
+button,select,input{font:inherit;color:inherit;background:#253034;border:1px solid #3b484b;border-radius:7px;padding:7px 10px;cursor:pointer}
+input[type=search]{width:100%;cursor:text;background:#121a1c}button:hover,select:hover{border-color:#b7c8c9}button:disabled{opacity:.35}button[aria-pressed=true]{background:#244847;color:#b1f1dc;border-color:#509e90}
+aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}aside{background:#192124;border-right:1px solid #354044}
+header,footer{padding:14px 18px}aside header{display:grid;gap:10px;padding:18px 14px 10px}small,.muted{color:#adbbbd}small{font-size:12px}
+h1,h2{font:600 23px/1.15 Georgia,serif;margin:0}h1{font-size:21px}b,.warm{color:#ffca81}
+.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}#list{overflow:auto;flex:1;padding:0 7px 10px}
+#list button{display:grid;grid-template-columns:32px 1fr 16px;align-items:center;text-align:left;width:100%;background:transparent;border-color:transparent;padding:9px 6px}
+#list button:hover{background:#263336}#list button.active{background:#24413f;border-color:#437a73}#list small{display:block}
+.num{font:12px Consolas,monospace;color:#92abaa}main header{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #344043;flex-wrap:wrap}
+#meta{margin-top:5px;color:#b1c0c3}#notice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 18px;background:#1a2225}
+#notice button{padding:4px 9px}#notice .mark{border-color:#996f3e;color:#ffd299}#notice .selected{background:#6c4822}
+#viewport{flex:1;overflow:auto;min-height:0}#pair{display:flex;position:relative;width:max-content;gap:16px;margin:auto;padding:0}
+figure{margin:0;position:relative;width:var(--w);height:calc(var(--w)*1418/792);background:#222a2e}
+img{width:100%;height:auto;display:block;user-select:none;-webkit-user-drag:none}a{color:#a6e3d8;text-decoration:none}
+#labels{justify-content:center;gap:20px;padding:7px 10px;font-size:13px}#labels input{accent-color:#e4b272;width:150px}
+.split #tts{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}
+.split:after{content:"";position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#ffb958;pointer-events:none}
+.split{cursor:ew-resize;touch-action:none}.ring{position:absolute;width:clamp(23px,calc(var(--w)*.055),110px);aspect-ratio:1;border:2px solid #ffab27;border-radius:50%;box-shadow:0 0 0 1px #34230f,inset 0 0 0 1px #34230f;transform:translate(-50%,-50%);pointer-events:none}
+footer{justify-content:center;border-top:1px solid #344043;padding:10px}footer span{min-width:65px;text-align:center}
+[hidden]{display:none!important}#mobile{display:none}
+@media(max-width:850px){body{grid-template-columns:1fr}aside{display:none;position:fixed;inset:0 12% 0 0;z-index:5;box-shadow:0 0 0 100vw #0007}aside.open{display:flex}#mobile{display:block}main header{padding:8px}h2{font-size:18px}#notice{padding:6px}#labels{gap:8px}#labels input{width:85px}}
+</style>
+<aside id="side"><header><h1>Карты базы</h1>
+<input id="query" type="search" placeholder="Название EN / RU, № или CardID" aria-label="Поиск карт">
+<select id="filter" aria-label="Группа карт"></select>
+<div class="row"><small id="count"></small><small class="warm">● За границей проверки</small></div>
+</header><nav id="list"></nav></aside>
+<main><header><button id="mobile">☰ Карты</button>
+<div><h2 id="title"></h2><div id="meta"></div></div>
+<div class="row"><button id="both">Рядом</button><button id="slider">Слайдер</button>
+<select id="zoom" aria-label="Масштаб Illustrator"><option value="0">Вписать</option><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option></select></div></header>
+<div id="notice"></div>
+<div id="labels" class="row"><a id="openNew" target="_blank">Illustrator · 300 ppi ↗</a>
+<input type="range" id="cut" aria-label="Граница сравнения" value="50"><a id="openOld" target="_blank">Оригинал TTS ↗</a></div>
+<div id="viewport"><div id="pair"><figure id="ai"><img alt="Экспорт Illustrator" id="fresh"></figure><figure id="tts"><img alt="Английская карта TTS" id="old"></figure></div></div>
+<footer class="row"><button id="prev">← Назад</button><span id="position"></span><button id="next">Далее →</button><button id="flag">К замечанию</button><button id="reset">Общий вид</button></footer></main>
+<script>
+const cards=/*DATA*/[];
+const $=id=>document.getElementById(id);
+const groups=[['Все карты',c=>true],['С замечаниями',c=>c.marks.length],['События Свободных народов',c=>c.page<=48],['События Тьмы',c=>c.page>48&&c.page<=96],['Персонажи',c=>c.page>96]];
+for(const [i,[name,fn]] of groups.entries())$('filter').add(new Option(name+' · '+cards.filter(fn).length,i));
+let current=cards.find(c=>c.page===Number(location.hash.slice(1)))||cards.find(c=>c.page===47),rows=cards,split=innerWidth<850,marks=true;
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'');
+function element(tag,text,cls){const node=document.createElement(tag);node.textContent=text;node.className=cls||'';return node}
+function search(){
+ const term=fold($('query').value.trim());
+ rows=cards.filter(groups[+$('filter').value][1]).filter(c=>[c.title,c.combat,c.ru,c.ruCombat,c.card,String(c.page)].some(x=>fold(x).includes(term)));
+ $('count').textContent=rows.length+' из '+cards.length;
+ $('list').replaceChildren();
+ for(const c of rows){
+  const btn=element('button','');const label=element('span',c.title);
+  label.append(element('small',c.combat||c.ru));
+  btn.append(element('span',String(c.page).padStart(3,'0'),'num'),label,element('b',c.marks.length?'●':''));
+  btn.id='p'+c.page;btn.onclick=()=>{select(c);$('side').classList.remove('open')};$('list').append(btn);
+ }
+ if(!rows.length){$('list').append(element('p','Совпадений нет. Измените запрос или фильтр.'));$('position').textContent='0 / 0';$('prev').disabled=$('next').disabled=true;return}
+ select(rows.includes(current)?current:rows[0]);
+}
+function fit(){
+ const v=$('viewport'),scale=+$('zoom').value;
+ const size=scale?current.w*scale:Math.floor(Math.min((v.clientWidth-18)/(split?1:2),(v.clientHeight-7)*current.w/current.h));
+ for(const f of [$('ai'),$('tts')])f.style.height=Math.max(80,size)*current.h/current.w+'px';
+ $('pair').style.setProperty('--w',Math.max(80,size)+'px');
+ $('pair').classList.toggle('split',split);$('cut').hidden=!split;
+ $('slider').setAttribute('aria-pressed',split);$('both').setAttribute('aria-pressed',!split);
+ $('pair').style.setProperty('--pos',$('cut').value+'%');
+}
+function overview(){ $('zoom').value='0';$('viewport').scrollTo(0,0);$('cut').value=50;fit();
+ document.querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'))}
+function focusMark(i){
+ const [x,y]=current.marks[i];
+ split=true;$('zoom').value='2';$('cut').value=100;marks=true;showRings();fit();
+ const v=$('viewport'),f=$('ai');
+ v.scrollTo(x*f.clientWidth-v.clientWidth/2,y*f.clientHeight-v.clientHeight/2);
+ document.querySelectorAll('.mark').forEach((el,j)=>el.classList.toggle('selected',i===j))
+}
+function showRings(){
+ $('ai').querySelectorAll('i').forEach(el=>el.remove());
+ if(marks)for(const [x,y] of current.marks){
+  const m=element('i','','ring');m.style.left=100*x+'%';m.style.top=100*y+'%';$('ai').append(m)
+ }
+ if($('toggle'))$('toggle').textContent=marks?'Скрыть метки':'Показать метки'
+}
+function select(c){
+ current=c;const i=rows.indexOf(c);location.replace('#'+c.page);
+ $('title').textContent=c.title;$('meta').textContent=[c.combat,'Стр. '+c.page,'CardID '+c.card,c.deck+' · ячейка '+c.slot].filter(Boolean).join('   ·   ');
+ $('fresh').src=$('openNew').href='new/'+c.page+'.png';$('old').src=$('openOld').href='tts/'+c.page+'.png';
+ $('position').textContent=(i+1)+' / '+rows.length;$('prev').disabled=i<=0;$('next').disabled=i>=rows.length-1;
+ const note=$('notice');note.replaceChildren();
+ if(c.marks.length){
+  note.append(element('span','Проверка 360 ppi · вне рамки','warm'));
+  c.marks.forEach(([x,y,count],j)=>{
+   const label=c.page===47&&y<.2?'Акцент É':x>.8?'Боевой заголовок':c.page===105?'Титул':c.page<=96?'Курсив':'Текст способности';
+   const btn=element('button',label+' · '+count+' пикс.','mark');btn.onclick=()=>focusMark(j);note.append(btn)
+  });
+  const toggle=element('button','');toggle.id='toggle';toggle.onclick=()=>{marks=!marks;showRings()};note.append(toggle)
+ }else note.append(element('span','Выходов за границы проверки не обнаружено','muted'));
+ showRings();overview();
+ document.querySelector('.active')?.classList.remove('active');const entry=$('p'+c.page);
+ if(entry){entry.classList.add('active');entry.scrollIntoView({block:'nearest'})}
+}
+$('filter').onchange=$('query').oninput=search;
+$('mobile').onclick=()=>$('side').classList.toggle('open');
+$('prev').onclick=()=>select(rows[rows.indexOf(current)-1]);$('next').onclick=()=>select(rows[rows.indexOf(current)+1]);
+$('flag').onclick=()=>{const page=current.page;$('query').value='';$('filter').value='1';search();select(rows.find(c=>c.page>page)||rows[0])};
+$('both').onclick=()=>{split=false;overview()};$('slider').onclick=()=>{split=true;overview()};
+$('reset').onclick=overview;$('zoom').onchange=fit;$('cut').oninput=fit;
+function drag(e){if(split){const b=$('pair').getBoundingClientRect();$('cut').value=100*(e.clientX-b.left)/b.width;fit()}}
+$('pair').onpointerdown=e=>{if(split){$('pair').setPointerCapture(e.pointerId);drag(e)}};
+$('pair').onpointermove=e=>{if(e.buttons)drag(e)};
+addEventListener('resize',fit);
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(e.key==='Escape')overview()});
+search();
+</script></html>
