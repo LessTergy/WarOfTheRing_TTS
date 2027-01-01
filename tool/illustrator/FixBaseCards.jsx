@@ -18,7 +18,7 @@
             if (x < box[0] || x > box[2] || y > box[1] || y < box[3]) continue;
             var value = frame.contents, m = rule.pattern.exec(value);
             if (!m) continue;
-            if (found || !frame.editable || rule.pattern.test(value.slice(m.index + m[0].length))) {
+            if (found || rule.pattern.test(value.slice(m.index + m[0].length))) {
                 throw Error("Проверьте совпадения и блокировку на странице " + rule.page);
             }
             var start = m.index + m[0].indexOf(m[1]);
@@ -34,12 +34,13 @@
     function applyEdit(edit) {
         var frame = edit.frame;
         if (edit.rule.change === "insert") {
-            frame.insertionPoints[edit.start].contents = " участвует";
+            frame.characters[edit.start].contents = " участвует" + frame.contents.charAt(edit.start);
         } else {
             for (var i = edit.start + edit.count - 1; i >= edit.start; i--) {
                 frame.characters[i].remove();
             }
         }
+        app.redraw();
         if (!edit.rule.result.test(frame.contents)) {
             throw Error("Проверьте исправление на странице " + edit.rule.page);
         }
@@ -53,7 +54,16 @@
         if (copy.exists || !src.copy(copy.fsName)) throw Error("Копия уже существует или недоступна для записи.");
         var doc = app.open(copy), edits = [];
         for (var i = 0; i < fixes.length; i++) edits.push(locate(doc, fixes[i]));
-        for (var j = 0; j < edits.length; j++) applyEdit(edits[j]);
+        var layer = edits[0].frame.layer, locked = layer.locked;
+        try {
+            if (locked) layer.locked = false;
+            for (var j = 0; j < edits.length; j++) {
+                if (!edits[j].frame.editable) throw Error("Заблокирован текст на странице " + edits[j].rule.page);
+                applyEdit(edits[j]);
+            }
+        } finally {
+            layer.locked = locked;
+        }
         doc.artboards.setActiveArtboardIndex(21);
         app.redraw();
         alert("Проверьте области 22, 27, 83 и сохраните исправленную копию с совместимостью PDF.");
