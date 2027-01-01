@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Война Кольца · Приёмка RU</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10191c;--panel:#19272b;--stroke:#34464a;--sub:#acc0c0;--gold:#edc482;--mint:#94d9bb;--red:#ffa294}
+body{margin:0;background:var(--bg);color:#eaf1ec;font:15px/1.5 system-ui,sans-serif}
+header{border-bottom:1px solid var(--stroke);background:linear-gradient(115deg,#20363a,#152124 67%)}
+.wrap{max-width:1260px;padding:22px 30px;margin:auto}
+.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font:normal 34px/1.25 Georgia,serif}h2{font-size:21px}h3{font-size:17px}
+.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:700;color:var(--gold);margin-bottom:5px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #46595d;border-radius:7px;background:#203135;padding:7px 11px;max-width:100%}
+button,select,summary{cursor:pointer}button{font-size:14px}button:hover,select:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.primary{color:#172223;background:var(--gold);font-weight:650;border-color:transparent}
+small,.hint,summary{font-size:14px;color:var(--sub)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px}
+aside{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto}
+progress{display:block;width:100%;height:9px;accent-color:var(--mint);margin:10px 0}
+#totals{color:var(--sub);font-variant-numeric:tabular-nums;margin:5px 0 16px;font-size:14px}
+#progress{font-size:19px;color:var(--mint);font-weight:650}
+nav{display:grid;gap:3px;margin-bottom:16px}
+nav button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:transparent;border-color:transparent;gap:9px}
+nav button span{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap;font-size:13px}
+nav button[aria-pressed=true]{background:#293e3f;color:var(--gold)}
+#saved{font-size:13px;color:var(--mint);margin-top:8px}#saved.error,.error{color:var(--red)}
+#session{width:100%;margin-top:5px}textarea,input{background:#101b1e}
+details{margin-top:12px}details p{margin:8px 0;font-size:14px}
+.tools{margin:16px 0}#search{flex:1;min-width:145px}#filter{min-width:155px}
+article{background:var(--panel);border:1px solid var(--stroke);border-left:4px solid #45565b;border-radius:10px;padding:16px 19px;margin:12px 0;scroll-margin-top:12px}
+article[data-state=pass]{border-left-color:var(--mint)}article[data-state=fail]{border-left-color:var(--red)}
+article[data-state=later]{border-left-color:var(--gold)}
+.code{font:600 12px/1.4 monospace;color:var(--gold);letter-spacing:.5px}
+article p{margin-top:10px}article p.expect{background:#122023;padding:10px 12px;border-radius:6px;color:#d7e9de}
+.expect b{color:var(--mint);font-weight:600}
+.actions{margin-top:14px;gap:6px}.actions button{padding:5px 10px;border-radius:6px}
+.actions [aria-pressed=true]{background:#47585d;border-color:#789396}
+.actions [data-mode=pass][aria-pressed=true]{background:#1d503f;color:#c6ffdc;border-color:#6ebe9d}
+.actions [data-mode=fail][aria-pressed=true]{background:#672f2b;color:#ffded6;border-color:var(--red)}
+.actions [data-mode=later][aria-pressed=true]{background:#584321;color:#ffdc9b;border-color:var(--gold)}
+.actions .comment{margin-left:auto;background:transparent;color:var(--gold)}
+textarea{display:block;width:100%;resize:vertical;min-height:84px;margin-top:12px}
+[hidden]{display:none!important}.focus{outline:2px solid var(--gold)}
+#empty{margin:18px 0}#mobile{display:none}
+@media(max-width:850px){
+ .wrap{padding:16px}.layout{display:block}aside{position:static;max-height:none;overflow:visible}
+ nav{display:none}#mobile{display:block;width:100%;margin-bottom:12px}main{margin-top:18px}
+ h1{font-size:28px}.actions .comment{margin-left:0}article{padding:13px}.tools{margin:10px 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="row between">
+ <div><div class="eyebrow">ВОЙНА КОЛЬЦА　 /　 RU　 ·　 P4　 UI8　 B1</div><h1>Проверка игрового стола</h1></div>
+ <div class="row"><button id="backup">Сохранить JSON</button><button id="restore">Загрузить JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="report">Скачать отчёт</button></div>
+</div>
+<p style="margin-top:12px">TTSDevLink → ru → <strong>UI8-324f1e2</strong> → Война Кольца RUS + All DLC</p>
+<p class="hint">Работай на копии. Сохраняй тестовые партии под новыми именами.</p>
+</div></header>
+<div class="wrap layout">
+<aside>
+ <div class="row between"><span id="progress"></span><strong id="percent"></strong></div>
+ <progress id="bar" aria-label="Пройдено"></progress><p id="totals"></p>
+ <nav id="sections" aria-label="Разделы"></nav><select id="mobile" aria-label="Раздел"></select>
+ <label class="hint" for="session">Условия проверки</label>
+ <input id="session" placeholder="Дата, версия TTS, игроки">
+ <p id="saved" role="status"></p>
+ <details><summary>Как сохранить результат</summary>
+ <p>Прогресс сохраняется при каждом изменении в этом браузере по этому адресу. Для другой машины, браузера или адреса скачай JSON и загрузи его там.</p>
+ <p>В отчёт Markdown войдут статусы и замечания. Процент учитывает только пройденные проверки. Старые проверки P4 не засчитываются автоматически.</p>
+ <p>Для локальных команд сборки и облачной синхронизации есть отдельный раздел. Чек-лист сам ничего не запускает.</p>
+ </details>
+</aside>
+<main>
+ <div class="row between"><h2 id="heading"></h2><button id="next">К следующей проверке →</button></div>
+ <div class="tools row">
+ <input type="search" id="search" placeholder="Поиск по тексту, коду, замечаниям" aria-label="Поиск">
+ <select id="filter" aria-label="Фильтр"><option value="all">Все статусы</option><option value="open">Не проверено</option><option value="fail">Сбой</option><option value="later">Позже</option><option value="pass">Пройдено</option><option value="notes">С замечаниями</option></select>
+ <button id="clear">Снять фильтры</button>
+ </div>
+ <p class="hint" id="summary"></p>
+ <div id="list"></div><p id="empty" hidden>Подходящих проверок нет. Сними фильтры или выбери другой раздел.</p>
+</main>
+</div>
+<script src="p4-scenarios.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const build='UI8-324f1e2', sha='703e1d460aebef7ba90896ab2a13e5b170ce31fad1669d6239a800664156ce0d';
+const key='wotr:ru:'+sha+':v1';
+const modes={open:'Не проверено',pass:'Пройдено',fail:'Сбой',later:'Позже'};
+const entries=new Map();
+function add(area,[id,title,action,expect]){
+ if(entries.has(id))throw Error(id);
+ entries.set(id,{id,title,action,expect,area});
+}
+for(const [,items] of p4Groups)for(const item of items)add('P4',item);
+Object.assign(entries.get('A01'),{
+ action:'Открой сведения о сохранении RU. Сверь заголовок и поле Game Name.',
+ expect:'Заголовок «Война Кольца RUS + All DLC», Game Name «Война Кольца (War of the Ring)». Нет искажённых букв.'
+});
+Object.assign(entries.get('A02'),{
+ action:'Запусти новую дуэль 1v1 без дополнений. Сверь русскую карту и справочники. Открой консоль и пройди расстановку войск (SetupUnits).',
+ expect:'Открылось меню «Охоты за Кольцом». Нет остановки на SetupUnits, красных ошибок Lua и пропавших материалов. В Лесном Королевстве войска не перекрывают город.'
+});
+const extra=[
+ ['U01','Стартовое меню','С обычного ракурса обоих игроков проверь приветствие, выбор числа игроков, возврат к меню и продолжение.','Текст читается по-русски, кнопки не перекрываются. Возврат и продолжение не запускают подготовку дважды.'],
+ ['U02','Музыка','В MusicPlayer поочерёдно запусти каждый из трёх треков. Укажи в замечании названия тех, которые не звучат.','Каждый трек загружается и воспроизводится без ошибок.'],
+ ['U03','Компактный стол и настройки','В компактном режиме измени модели и кубики. Сначала отмени, затем повтори и примени. Из двух одинаковых фигур замени одну. Сохрани и загрузи копию.','Отмена возвращает прежний вид. После применения и загрузки изменена только выбранная фигура. Счётчик Братства и грань кубика сохранены.'],
+ ['U04','Все шесть дополнений','Создай новый стол со всеми шестью дополнениями. Пройди SetupUnits. Проверь населённые пункты, Трандуила, Эребор и Хельмову Падь.','Открылось меню «Охоты за Кольцом». Фигуры не закрывают города, накладки совпадают с русской картой.'],
+ ['U05','Проводник и спутники','Проверь выбор «Странник — Дунадан*». На копии партии со всеми дополнениями смени проводника, отдели спутника и проведи Охоту.','Выбран верный спутник, русские имена на кнопках и в чате совпадают с картами. Братство и проводник обновлены, кубик возвращается по правилам.'],
+ ['U06','Командная игра с дополнениями','Повтори C02 и C03 с LoME и без него. В BotF проверь четыре назначения назгулов и резерв.','Выбор скрыт от противников. Верны ведущие, адресаты карт и личных сообщений, позиции назгулов и содержимое резерва.'],
+ ['U07','Армия и боевые панели','Отсортируй армию, затем выполни B03–B05 и F02. С обеих сторон измени порог, пересчитай бросок, открой статистику и сбрось результат.','Численность после сортировки прежняя. Подписи читаемы, пересчёт и статистика отражают результат, после сброса он очищен.'],
+ ['U08','Прежняя партия','Загрузи отдельную копию прежней русской партии. Запиши исходную фазу и попробуй перейти к следующему шагу.','Сохранились встроенный язык, фаза, руки и настройки. Следующий шаг доступен.'],
+ ['U09','Продолжение после перезапуска','Во время C07 сравни русские подписи, настройки и состояния до и после загрузки. Перейди к новому ходу.','Панели и роли восстановлены. Нет пропавших кнопок, неверных получателей и повторной раздачи.']
+];
+for(const item of extra)add('UI8',item);
+for(const item of [
+ ['K01','Базовая раздача','Без дополнений возьми карты персонажей и стратегии обеих сторон. Переверни и сбрось их. Осмотри карту спутника.','Лица читаются целиком, рубашки соответствуют колодам. Нет обрезанных надписей, соседних ячеек и ошибок загрузки.'],
+ ['K02','Тайна руки','С двух мест проверь карту в колоде, при раздаче, в руке и после открытого сброса.','Противник не видит лицо или название скрытой карты. Открытая карта доступна обеим сторонам.'],
+ ['K03','Двойные названия','В колоде персонажей Свободных народов найди «Мертвецы Дунхарга» отдельно по верхнему и боевому заголовкам. Повтори для события Тьмы.','Оба запроса находят одну и ту же карту. Имя содержит оба заголовка через « / ». На карте №22 есть фраза «спутник участвует в битве».'],
+ ['K04','Воины Средиземья','На новом столе включи только WoME. Возьми и сбрось карты обеих фракционных колод. Переверни все шесть планшетов.','У каждого планшета обе стороны одной фракции. У Горцев есть «ввести в игру Дунландцев». Лица и рубашки отображаются верно.'],
+ ['K05','Судьба Эребора','Начни новую партию только с TFoE. Проверь события «Бардинги» и «Орки вновь множатся», их рубашки и карту Гимли.','Подмены соответствуют дополнению, видны целые карты без фрагментов соседних ячеек.'],
+ ['K06','B1.4 · Запуск из Проводника','Вне TTS открой BuildCards.bat двойным щелчком, выбери пункт 1 и дождись итогов.','Меню запускается, результат виден до закрытия окна. Запиши количество файлов и ошибки, если они были.'],
+ ['K07','B1.3 · Google Диск','Отдельно, только при запланированной синхронизации, сверь предварительный список и результат cards:sync. До синхронизации оставь «Позже».','На подключённом диске «Актуальные» соответствуют выгрузке, предыдущие версии сохранены, облачная синхронизация завершена.']
+])add('B1',item);
+const ids=prefix=>[...entries.keys()].filter(id=>id.startsWith(prefix));
+const groups=[
+ ['Первый запуск',['A01','A02','U01','A04','U02','A05','A06']],
+ ['Карты базы',['K01','K02','K03']],
+ ['Настройки и дополнения',['A03','U03','U04','U05',...ids('E').slice(0,2),'K04','E03','K05',...ids('E').slice(3)]],
+ ['Команды и загрузка',['U08',...ids('C').slice(0,3),'U06',...ids('C').slice(3),'U09']],
+ ['Братство и Охота',ids('D')],
+ ['Армии и бой',[...ids('B'),'U07']],
+ ['Политика и победа',ids('F')],
+ ['Гейм-мастер и зритель',ids('G')],
+ ['Вне TTS · инструменты',['K06','K07']]
+];
+const order=groups.flatMap(g=>g[1]);
+if(new Set(order).size!==entries.size||order.length!==entries.size||order.some(id=>!entries.has(id)))throw Error('Проверь состав разделов');
+groups.unshift(['Все проверки',order]);
+
+let state={schema:1,build,sha,session:'',items:{},group:1};
+function decode(text){
+ const x=JSON.parse(text);
+ if(x.schema!==1||x.sha!==sha||x.build!==build||typeof x.session!=='string'||
+    !Number.isInteger(x.group)||!groups[x.group]||!x.items||typeof x.items!=='object'||Array.isArray(x.items))throw Error('format');
+ for(const [id,v] of Object.entries(x.items)){
+  if(!entries.has(id)||!v||!Object.hasOwn(modes,v.status)||typeof v.note!=='string')throw Error('item');
+ }
+ return x;
+}
+function message(text,error=false){
+ $('saved').classList.toggle('error',error);
+ $('saved').textContent=text;
+}
+let canStore=true;
+try{
+ const previous=localStorage.getItem(key);
+ if(previous)state=decode(previous);
+ message(previous?'Прогресс восстановлен':'Автосохранение в этом браузере');
+}catch{
+ canStore=false;
+ message('Не удалось прочитать хранилище. Скачай JSON перед выходом.',true);
+}
+function save(){
+ if(!canStore)return;
+ try{
+  localStorage.setItem(key,JSON.stringify(state));
+  message('Сохранено в браузере · '+new Date().toLocaleTimeString('ru-RU'));
+ }catch{message('Не удалось сохранить в браузере. Скачай JSON перед выходом.',true)}
+}
+function value(id){return state.items[id]??{status:'open',note:''}}
+function make(parent,tag,text='',cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e;
+}
+const count=(items,mode)=>items.filter(id=>value(id).status===mode).length;
+const table=order.filter(id=>!['K06','K07'].includes(id));
+const nav=groups.map(([name,items],i)=>{
+ const btn=make($('sections'),'button',name);
+ btn.onclick=()=>choose(i);
+ return {btn,label:make(btn,'span'),option:new Option(name,String(i))};
+});
+nav.forEach(n=>$('mobile').add(n.option));
+function stats(){
+ const passed=count(table,'pass');
+ $('progress').textContent='В TTS · '+passed+' / '+table.length;
+ $('percent').textContent=Math.floor(passed*100/table.length)+'%';
+ $('bar').max=table.length;$('bar').value=passed;
+ $('totals').textContent='Сбоев '+count(table,'fail')+' · Позже '+count(table,'later')+' · Осталось '+count(table,'open');
+ for(const [i,[name,items]] of groups.entries()){
+  const {btn,label,option}=nav[i];
+  btn.setAttribute('aria-pressed',String(i===state.group));
+  label.textContent=count(items,'pass')+' / '+items.length;
+  option.textContent=name+' · '+label.textContent;
+ }
+ $('mobile').value=state.group;
+ const items=groups[state.group][1];
+ $('summary').textContent='Показано '+$('list').children.length+' из '+items.length+' · Пройдено '+count(items,'pass');
+ $('next').disabled=!order.some(id=>value(id).status==='open');
+}
+function card(id){
+ const item=entries.get(id),v=value(id);
+ const node=make($('list'),'article');node.id='case-'+id;
+ const head=make(node,'div','','row');
+ make(head,'span',item.area+' · '+id,'code');make(head,'h3',item.title);
+ make(node,'p',item.action);
+ const expected=make(node,'p','','expect');
+ make(expected,'b','Ожидается　');expected.append(item.expect);
+ const actions=make(node,'div','','row actions');
+ const controls=Object.entries(modes).map(([mode,title])=>{
+  const btn=make(actions,'button',title);btn.dataset.mode=mode;
+  btn.onclick=()=>{
+   state.items[id]={...value(id),status:mode};
+   save();paint();stats();
+   if(!matches(id))render();
+  };
+  return btn;
+ });
+ const edit=make(actions,'button','','comment');
+ const note=make(node,'textarea','');
+ note.placeholder='Что произошло? Укажи режим, дополнения, ход и действия для повтора.';
+ note.setAttribute('aria-label','Замечание '+id);note.id='note-'+id;
+ edit.setAttribute('aria-controls',note.id);
+ note.value=v.note;note.hidden=!v.note&&v.status!=='fail';
+ function paint(){
+  const current=value(id);
+  node.dataset.state=current.status;
+  for(const btn of controls)btn.setAttribute('aria-pressed',String(btn.dataset.mode===current.status));
+  if(current.status==='fail')note.hidden=false;
+  updateEdit();
+ }
+ function updateEdit(){
+  edit.textContent=note.hidden?(note.value?'Показать замечание':'＋ Замечание'):'Свернуть поле';
+  edit.setAttribute('aria-expanded',String(!note.hidden));
+ }
+ edit.onclick=()=>{note.hidden=!note.hidden;updateEdit();if(!note.hidden)note.focus()};
+ note.oninput=()=>{state.items[id]={...value(id),note:note.value};save()};
+ paint();
+}
+function matches(id){
+ const {status,note}=value(id),f=$('filter').value;
+ const q=$('search').value.trim().toLowerCase();
+ return (f==='all'||f===status||f==='notes'&&note.trim())&&
+   [...Object.values(entries.get(id)),note].join(' ').toLowerCase().includes(q);
+}
+function render(){
+ const [name,items]=groups[state.group];
+ $('heading').textContent=name;
+ const visible=items.filter(matches);
+ $('list').replaceChildren();visible.forEach(card);$('empty').hidden=!!visible.length;
+ stats();
+}
+function choose(group){
+ state.group=group;$('filter').value='all';$('search').value='';
+ save();render();window.scrollTo(0,0);
+}
+$('mobile').onchange=()=>choose(Number($('mobile').value));
+$('search').oninput=render;$('filter').onchange=render;
+$('clear').onclick=()=>choose(state.group);
+$('next').onclick=()=>{
+ const visible=[...$('list').children];
+ const current=visible.findIndex(e=>e.classList.contains('focus'));
+ const target=visible.slice(current+1).find(e=>e.dataset.state==='open');
+ const rest=groups.slice(state.group+1).concat(groups.slice(1,state.group+1));
+ const id=target?.id.slice(5)??rest.flatMap(g=>g[1]).find(k=>value(k).status==='open');
+ if(!id)return;
+ if(!target)choose(groups.findIndex((g,i)=>i>0&&g[1].includes(id)));
+ document.querySelectorAll('.focus').forEach(e=>e.classList.remove('focus'));
+ const node=$('case-'+id);node.classList.add('focus');node.scrollIntoView({block:'center'});
+};
+$('session').value=state.session;
+$('session').oninput=()=>{state.session=$('session').value;save()};
+function download(ext,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const link=document.createElement('a');link.href=url;
+ link.download='WotR-RU-'+build+'-'+new Date().toISOString().slice(0,19).replaceAll(':','-')+'.'+ext;
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+$('backup').onclick=()=>download('json',JSON.stringify(state,null,2),'application/json');
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return;
+ try{
+  const loaded=decode(await file.text());
+  if(!confirm('Заменить текущие отметки и замечания данными из файла? Пройдено '+countImported(loaded)+' из '+order.length+'.'))return;
+  state=loaded;$('session').value=state.session;canStore=true;choose(state.group);
+ }catch{message('Файл повреждён или относится к другой сборке. Прогресс сохранён без изменений.',true)}
+ finally{$('file').value=''}
+};
+function countImported(data){return Object.values(data.items).filter(v=>v.status==='pass').length}
+$('report').onclick=()=>{
+ const lines=['# Война Кольца · Приёмка RU',build+' · '+new Date().toLocaleString('ru-RU'),'SHA-256 '+sha,state.session,
+  'В TTS пройдено '+count(table,'pass')+' из '+table.length+'. Сбоев '+count(table,'fail')+'. Отложено '+count(table,'later')+'.'];
+ for(const [name,items] of groups.slice(1)){
+  lines.push('## '+name);
+  for(const id of items){
+   const {title,area,expect}=entries.get(id),{status,note}=value(id);
+   lines.push('- '+area+' · '+id+' · **'+modes[status]+'** · '+title);
+   if(status==='fail')lines.push('  Ожидалось — '+expect);
+   if(note.trim())lines.push('  > '+note.trim().replaceAll('\n','\n  > '));
+  }
+ }
+ download('md',lines.join('\n\n'),'text/markdown;charset=utf-8');
+};
+render();
+</script>
+</body>
+</html>
