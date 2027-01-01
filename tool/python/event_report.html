@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B4.8 · Подбор пресетов</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#efeee8;font:15px/1.5 system-ui}
+main{max-width:1340px;margin:auto;padding:20px}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}h1,h2,h3{margin:.4em 0;line-height:1.2}h1{font-size:23px}
+a,small,label{color:#a7ceca}a{text-underline-offset:4px}small{font-size:14px}
+button,select{background:#223034;color:inherit;font:inherit;border:1px solid #45565a;border-radius:6px;padding:7px 12px;cursor:pointer;max-width:100%}
+button[aria-pressed=true],button:hover{background:#513b20;border-color:#efbb78;color:#ffda9d}
+nav{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 20px}nav button{padding:5px 9px}
+section{padding:15px 0;border-top:1px solid #354247}.warn{color:#ffc57c}.good{color:#8fdbbd}
+p{margin:7px 0}.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+canvas{width:100%;display:block;background:#ece9de;border-radius:4px;margin-top:6px}
+#stats{font-variant-numeric:tabular-nums;margin:10px 0 16px}
+@media(max-width:800px){.panels{grid-template-columns:1fr}main{padding:12px}}
+</style>
+<main>
+<header><h1>B4.8 · Подбор типографики</h1><a id="link">Полная карта со слайдером ↗</a></header>
+<p id="stats"></p>
+<div class="row"><label for="filter">Карты</label><select id="filter">
+<option value="different">Отличается пресет</option><option value="geometry">Отличается геометрия</option>
+<option value="uncertain">Нужна проверка алгоритма</option><option value="all">Все карты</option></select></div>
+<nav id="list"></nav>
+<h2 id="heading"></h2><p id="warnings" class="warn"></p>
+<small>Выберите пробу для каждого абзаца. Слева показан оригинал, в центре утверждённый PNG, справа набор Illustrator на светлом фоне. В пробах сохранены ручные переносы. Оценка сходства используется для сортировки.</small>
+<div id="blocks"></div>
+</main>
+<script>
+const {summary,cards,presets}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const roles={upper:'Верхнее описание',upperCondition:'Условие розыгрыша',discard:'Курсив',battleCondition:'Боевое условие',battle:'Боевое описание'};
+const num=v=>String(v).replace('.',',');
+function make(tag,text,parent,cls=''){
+ const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e;
+}
+function draw(canvas,file,paint){
+ const im=new Image();canvas.dataset.file=file;
+ im.onload=()=>{if(canvas.dataset.file===file)paint(canvas.getContext('2d'),im)};
+ im.onerror=()=>{canvas.parentElement.append('Ошибка загрузки '+file)};im.src=file+'.png';
+}
+function block(n,b){
+ const s=make('section','',$('blocks'));
+ make('h3',b.index+' · '+roles[b.role],s);
+ const status=b.place===1?'Совпадение':b.place?'Утверждённый пресет на месте №'+b.place:'Утверждённый пресет отсутствует в подборе';
+ make('p',b.approved+' · '+[status,...b.issues].join(' · '),s,b.place===1&&!b.issues.length?'good':'warn');
+ if(!b.options.length){make('p','Ни одна проба не поместилась.',s,'warn');return}
+ const bar=make('div','',s,'row'),info=make('p','',s),geo=make('small','',s);
+ const panels=make('div','',s,'panels');
+ const y=Math.round(b.box[1]/.24)-12;
+ const height=Math.max(Math.round(b.box[3]/.24),...b.options.map(o=>o.crop[4]))+27;
+ const canvases=['Оригинал TTS','Утверждено','Проба Illustrator'].map(label=>{
+  const col=make('div','',panels);make('small',label,col);const c=make('canvas','',col);
+  c.width=600;c.height=height;return c;
+ });
+ ['t','a'].forEach((key,i)=>draw(canvases[i],key+n,(ctx,im)=>ctx.drawImage(im,96,y,600,height,0,0,600,height)));
+ const buttons=b.options.map((o,i)=>{
+  const btn=make('button',(i+1)+' · '+o.preset+(o.preset===b.approved?' ✓':''),bar);
+  btn.onclick=()=>{
+   buttons.forEach(el=>el.setAttribute('aria-pressed',el===btn));
+   const [size,lead,w,l]=presets[o.preset], [sheet,x,top,width,h]=o.crop;
+   info.textContent=num(size)+' / '+num(lead)+' pt · Word '+w+'% · Letter '+l+'% · Сходство '+num(o.score.toFixed(3));
+   geo.textContent='Y рамки в AI '+num(b.box[1])+' pt · по TTS ≈ '+num(o.y)+' pt · отступы строк, pt (AI → проба) '+b.indents.join(' / ')+' → '+o.indents.join(' / ');
+   draw(canvases[2],sheet,(ctx,im)=>{
+    ctx.clearRect(0,0,600,height);
+    const step=lead/.24;
+    o.indents.forEach((v,j)=>{
+     const dy=Math.round(j*step),hh=Math.min(h,Math.round((j+1)*step))-dy;
+     ctx.drawImage(im,x,top+dy,width,hh,(b.role.startsWith('battle')?26:21)+Math.round(v/.24),12+dy,width,hh);
+    });
+   });
+  };return btn;
+ });
+ buttons[0].click();
+}
+function show(n){
+ const c=cards[n];location.replace('#'+n);
+ $('link').href='../galliard.html?just61=A#'+n;
+ $('heading').textContent='№'+n+' · '+c.title;
+ $('warnings').textContent=c.warnings.join(' · ');
+ $('blocks').replaceChildren();c.blocks.forEach(b=>block(n,b));
+ for(const b of $('list').children)b.setAttribute('aria-pressed',b.textContent===n);
+}
+function filter(){
+ const pages=summary[$('filter').value]||Object.keys(cards);
+ $('list').replaceChildren();$('blocks').replaceChildren();
+ for(const n of pages)make('button',n,$('list')).onclick=()=>show(n);
+ if(pages.length)show(pages.includes(location.hash.slice(1))?location.hash.slice(1):pages[0]);
+ else{$('heading').textContent='Нет карт';$('warnings').textContent='';$('link').removeAttribute('href')}
+}
+$('stats').textContent='Совпали все пресеты на '+(summary.pages-summary.different.length)+' из '+summary.pages+' карт · '+(summary.places[1]||0)+' из '+summary.blocks+' блоков · Заголовки исключены из подбора';
+if(!summary.different.length||location.hash&&!summary.different.includes(location.hash.slice(1)))$('filter').value='all';
+$('filter').onchange=filter;filter();
+</script>
+</html>
