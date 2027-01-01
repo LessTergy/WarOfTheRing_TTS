@@ -445,7 +445,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 48,
       "layout": "event",
-      "enName": "Thranduil's Archers",
+      "enName": "Thranduil’s Archers",
       "ru": {
         "title": "Лучники Трандуила",
         "combatTitle": "Доблесть"
@@ -454,7 +454,7 @@
         {
           "field": "title",
           "version": "cea766b60344c6e2b1da2c0a76ae2634da5da2d8f91bceb2a97016ad608295e1",
-          "draft": "Thranduil's Archers",
+          "draft": "Thranduil’s Archers",
           "reviewedBy": "Codex"
         },
         {
@@ -593,7 +593,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 39,
       "layout": "event",
-      "enName": "Celeborn's Galadhrim",
+      "enName": "Celeborn’s Galadhrim",
       "ru": {
         "title": "Галадрим Келеборна",
         "combatTitle": "Дневной свет"
@@ -602,7 +602,7 @@
         {
           "field": "title",
           "version": "7dc9862c1dedab94f8b799676f5c020bab494020696f4b5ec29d406949bf4d70",
-          "draft": "Celeborn's Galadhrim",
+          "draft": "Celeborn’s Galadhrim",
           "reviewedBy": "Codex"
         },
         {
@@ -815,7 +815,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 37,
       "layout": "event",
-      "enName": "Cirdan's Ships",
+      "enName": "Cirdan’s Ships",
       "ru": {
         "title": "Корабли Кирдана",
         "combatTitle": "В атаку!"
@@ -824,7 +824,7 @@
         {
           "field": "title",
           "version": "1ce1e02d23bd63786a146966ddb5069aa6256aa08010571e295514226b63c484",
-          "draft": "Cirdan's Ships",
+          "draft": "Cirdan’s Ships",
           "reviewedBy": "Codex"
         },
         {
@@ -852,7 +852,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 30,
       "layout": "event",
-      "enName": "Faramir's Rangers",
+      "enName": "Faramir’s Rangers",
       "ru": {
         "title": "Следопыты Фарамира",
         "combatTitle": "Стена щитов"
@@ -861,7 +861,7 @@
         {
           "field": "title",
           "version": "399e971156491a20bb5cc517bc3f57bd80fa5ae5b078036ad83f296cadd6de98",
-          "draft": "Faramir's Rangers",
+          "draft": "Faramir’s Rangers",
           "reviewedBy": "Codex"
         },
         {
@@ -889,7 +889,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 46,
       "layout": "event",
-      "enName": "Dain Ironfoot's Guard",
+      "enName": "Dain Ironfoot’s Guard",
       "ru": {
         "title": "Стража Даина Железностопа",
         "combatTitle": "Доблесть"
@@ -898,7 +898,7 @@
         {
           "field": "title",
           "version": "be5b952588626dd5cc47a452d1abe0972fdc668703df447bd62c69f1ca489cdb",
-          "draft": "Dain Ironfoot's Guard",
+          "draft": "Dain Ironfoot’s Guard",
           "reviewedBy": "Codex"
         },
         {
@@ -926,7 +926,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 43,
       "layout": "event",
-      "enName": "King Brand's Men",
+      "enName": "King Brand’s Men",
       "ru": {
         "title": "Люди короля Бранда",
         "combatTitle": "Стена щитов"
@@ -935,7 +935,7 @@
         {
           "field": "title",
           "version": "96935e87228f7771d8042a0b25de5ab33f7ae76055eee9b4a7275e8cbe17bb6c",
-          "draft": "King Brand's Men",
+          "draft": "King Brand’s Men",
           "reviewedBy": "Codex"
         },
         {
@@ -2351,7 +2351,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 51,
       "layout": "event",
-      "enName": "Denethor's Folly",
+      "enName": "Denethor’s Folly",
       "ru": {
         "title": "Безумие Денетора",
         "combatTitle": "Коварство Ортханка"
@@ -2360,7 +2360,7 @@
         {
           "field": "title",
           "version": "2ca3e2a6f29d27a1815ab8b36285ba025b091055e8c1cf6bc5cac2c53bc20208",
-          "draft": "Denethor's Folly",
+          "draft": "Denethor’s Folly",
           "reviewedBy": "Codex"
         },
         {
@@ -4472,7 +4472,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 78,
       "layout": "event",
-      "enName": "Isildur's Bane",
+      "enName": "Isildur’s Bane",
       "ru": {
         "title": "Проклятье Исилдура",
         "combatTitle": "Беспощадные, как смерть"
@@ -4481,7 +4481,7 @@
         {
           "field": "title",
           "version": "ecc58f2987d6c9ae8b028c71b6b5768833f606b8e809e317f997ff415a899f1d",
-          "draft": "Isildur's Bane",
+          "draft": "Isildur’s Bane",
           "reviewedBy": "Codex"
         },
         {
@@ -4530,7 +4530,7 @@
         {
           "field": "combatTitle",
           "version": "bcde4b04f89825880a6f950ebc923d94ffce4793a81774e7cd81434aa3f9df4b",
-          "draft": "They Are Terrible",
+          "draft": "They are Terrible",
           "reviewedBy": "Codex"
         },
         {
@@ -4641,7 +4641,7 @@
         {
           "field": "combatTitle",
           "version": "371735ec947799e1f103401b7592d3a37ebb9cd87dc280e208c75f9a293ae0bf",
-          "draft": "They Are Terrible",
+          "draft": "They are Terrible",
           "reviewedBy": "Codex"
         },
         {
@@ -4678,7 +4678,7 @@
         {
           "field": "combatTitle",
           "version": "3a4a3f66b1bc3ff2651c20190d258d283b61899eea4ee703dcb1381a697a3f0e",
-          "draft": "They Are Terrible",
+          "draft": "They are Terrible",
           "reviewedBy": "Codex"
         },
         {
@@ -4974,7 +4974,7 @@
         {
           "field": "combatTitle",
           "version": "5ebbf45bc60e0e3a5fd27bbdbf079ffb31c6093b05b9153b8abe132f7608f2eb",
-          "draft": "Durin's Bane",
+          "draft": "Durin’s Bane",
           "reviewedBy": "Codex"
         },
         {
@@ -5027,7 +5027,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 73,
       "layout": "event",
-      "enName": "Shelob's Lair",
+      "enName": "Shelob’s Lair",
       "ru": {
         "title": "Логово Шелоб",
         "combatTitle": "Одно для Темного Властелина"
@@ -5036,7 +5036,7 @@
         {
           "field": "title",
           "version": "918208eed47033b46e1533eea3551bc9b6615ce8b53f309f7ab078c5efe7dcd3",
-          "draft": "Shelob's Lair",
+          "draft": "Shelob’s Lair",
           "reviewedBy": "Codex"
         },
         {
@@ -6189,7 +6189,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 8,
       "layout": "event",
-      "enName": "Wizard's Staff",
+      "enName": "Wizard’s Staff",
       "ru": {
         "title": "Посох Волшебника",
         "combatTitle": "Служитель Тайного Огня"
@@ -6198,13 +6198,13 @@
         {
           "field": "title",
           "version": "8c5cee6f44c29878ff1d519ac4a88ac0c01b25bf327be6620f6440ba9e12f37d",
-          "draft": "Wizard's Staff",
+          "draft": "Wizard’s Staff",
           "reviewedBy": "Codex"
         },
         {
           "field": "effect",
           "version": "49b3b28c29ea78b40ecd39aa92288cb8e8074625642372cef354160c617f91a5",
-          "draft": "**Play on the table if Gandalf the Grey is in the Fellowship.**\nYou may discard \"Wizard's Staff\" to prevent the Shadow player from drawing a Hunt tile.\n*You must discard this card from the table immediately if Gandalf the Grey leaves the Fellowship.*",
+          "draft": "**Play on the table if Gandalf the Grey is in the Fellowship.**\nYou may discard \"Wizard’s Staff\" to prevent the Shadow player from drawing a Hunt tile.\n*You must discard this card from the table immediately if Gandalf the Grey leaves the Fellowship.*",
           "reviewedBy": "Codex"
         },
         {
@@ -6226,7 +6226,7 @@
       "file": "War of the Ring Second Edition.ai",
       "page": 12,
       "layout": "event",
-      "enName": "Bilbo's Song",
+      "enName": "Bilbo’s Song",
       "ru": {
         "title": "Песнь Бильбо",
         "combatTitle": "Судьбоносный удар"
@@ -6235,7 +6235,7 @@
         {
           "field": "title",
           "version": "f676226884c1f983953546827d8cdbf3383823ab02187b94a5991eee0bc7edba",
-          "draft": "Bilbo's Song",
+          "draft": "Bilbo’s Song",
           "reviewedBy": "Codex"
         },
         {
@@ -6395,7 +6395,7 @@
         {
           "field": "combatTitle",
           "version": "dd228b37b8cae797f617364d6ac323eb96acbd81ea2d443fcc6dadea79628340",
-          "draft": "Ents' Rage",
+          "draft": "Ents’ Rage",
           "reviewedBy": "Codex"
         },
         {
