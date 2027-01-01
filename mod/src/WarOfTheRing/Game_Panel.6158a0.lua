@@ -3655,7 +3655,7 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dúnadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
@@ -3708,7 +3708,7 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dúnadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
@@ -3761,7 +3761,7 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dúnadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
@@ -3814,7 +3814,7 @@ function CreateStartingGuideMenu()
                 {
                     click_function = "ChooseDunadan",
                     function_owner = self,
-                    label = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+                    label = --[[ui:setup.dunadan]]"Strider: Dúnadan*",
                     position = { 0, 0.1, 0.3 },
                     width = 1600,
                     height = 150,
@@ -4359,7 +4359,7 @@ local companionCaptions = {
     ["Gandalf the Grey: The Grey Wanderer"] = --[[ui:setup.gandalf]]"Gandalf the Grey: The Grey Wanderer",
     ["Gandalf the Grey: Keeper of Narya*"] = --[[ui:setup.narya]]"Gandalf the Grey: Keeper of Narya*",
     ["Strider: Ranger of the North"] = --[[ui:setup.strider]]"Strider: Ranger of the North",
-    ["Strider: Dunadan*"] = --[[ui:setup.dunadan]]"Strider: Dunadan*",
+    ["Strider: Dunadan*"] = --[[ui:setup.dunadan]]"Strider: Dúnadan*",
     ["Legolas: Son of Thranduil"] = --[[ui:setup.legolas]]"Legolas: Son of Thranduil",
     ["Legolas: Elven Prince*"] = --[[ui:setup.prince]]"Legolas: Elven Prince*",
     ["Gimli: Son of Gloin"] = --[[ui:setup.gimli]]"Gimli: Son of Gloin",

@@ -12,19 +12,43 @@ const { test, mock } = require("node:test");
 // Keep current edition checks separate from the frozen P2L saves.
 const controls = {
     en: {
-        rest: "3a7857edfbe65e653f3191f039492261d4656e89152432b27843e604f7e49204",
-        panel: "c8f571bfd68d5963a654c1d789e8a5099bc6521a14f65845452151d18fb4f0d8",
+        rest: "69c428409eef4e4161109149d40293ccb6c85ae5184147348f785937358bbb38",
+        panel: "d6cc2c3340f2bc370aad225f10edeab3932e9b5689c11d8afad31067ab4bbbb8",
         preferences: "ab7a01aad6bbc3a6166103cf16c047b367098df0000ffeb9eccb9f033b6eeb91"
     },
     ru: {
-        rest: "059b26691c5085e273b7821eb2dd4cb0e901bbb8db2af329980d256b5c7fa5c6",
+        rest: "f2e9a1abfb44bee7832a38d03762d3e4d67d955c0c2fd524a72b98f4c6baffae",
         panel: "45af0c99153a35be04e72ba6faa9c3f938948ea5dff208b6897c0157deeea0ba",
         preferences: "14f396168b2b23dc08a37035b77d3480eae260c00dbd4dc203f44c7cc7cf1dbf"
     }
 };
 
+// Compare the compiled cards with the catalog independently of the name builder.
+function verifyEventNames(language: keyof typeof controls, objects: any[]) {
+    const { cards } = fs.readJsonSync("mod/locales/cards/catalog.json");
+    const events = Object.keys(cards).filter(key => cards[key].layout === "event");
+    assert.strictEqual(events.length, 145);
+    for (const key of events) {
+        const [deck, guid, id] = key.split("/");
+        const entries = deck === guid ? objects : objects.find(o => o.GUID === deck)?.ContainedObjects;
+        const matches = entries?.filter((item: any) => item.GUID === guid && item.CardID === Number(id));
+        assert.strictEqual(matches?.length, 1, key);
+        const card = cards[key];
+        const heading = (field: string) => {
+            if (language === "ru") return card.ru[field];
+            const value = card.fields.find((item: any) => item.field === field);
+            return value.text ?? value.draft;
+        };
+        const title = heading("title");
+        const combat = heading("combatTitle");
+        assert.ok(title && combat && title !== combat, key);
+        assert.strictEqual(matches[0].Nickname, title + " / " + combat, key);
+    }
+}
+
 function verifyEdition(language: keyof typeof controls, data: string) {
     const save = JSON.parse(data);
+    verifyEventNames(language, save.ObjectStates);
     if (language === "ru") {
         const publications = new Map([["0b9dcc", "Reminder v1.10"], ["74ba38", "Almanac"]]);
         const check = (item: any) => {
@@ -54,6 +78,12 @@ function verifyEdition(language: keyof typeof controls, data: string) {
         const profile = new Map<string, string>(fs.readJsonSync("mod/locales/ru.json"));
         const original = new Map(Object.keys(templates).map(key => [profile.get(key), templates[key]]));
         const tiles = fs.readJsonSync("tests/factionTileUrls.json");
+        const history = fs.readJsonSync("mod/legacy-textures.json");
+        for (const [key, oldUrl] of Object.entries({ ...templates, ...tiles })) {
+            assert.ok(history.some((entry: any) =>
+                entry.key === key && entry.oldUrl === oldUrl && entry.newUrl === profile.get(key)
+            ), "Missing RU publication record for " + key);
+        }
         const sides = new Map(Object.keys(tiles).map(key => [profile.get(key), tiles[key]]));
         let tileFaces = 0;
         let faces = 0;

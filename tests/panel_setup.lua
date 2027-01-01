@@ -17,7 +17,7 @@ return function(scenario, t)
         for _, guide in ipairs({
             {"ChooseKeeperOfNarya", "Gandalf the Grey: Keeper of Narya*", "Гэндальф Серый — Хранитель Нарья*"},
             {"ChooseRangerOfTheNorth", "Strider: Ranger of the North", "Странник — Следопыт Севера"},
-            {"ChooseDunadan", "Strider: Dunadan*", "Странник — Дунадан*"},
+            {"ChooseDunadan", "Strider: Dúnadan*", "Странник — Дунадан*"},
             {"ChooseTheGreyWanderer", "Gandalf the Grey: The Grey Wanderer", "Гэндальф Серый — Серый Странник"},
         }) do
             game.wait(0.1)
